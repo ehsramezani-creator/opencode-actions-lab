@@ -1,2 +1,34 @@
-# opencode-actions-lab
-Isolated laboratory for testing OpenCode in GitHub Actions with zero-cost models
+# OpenCode Actions Lab
+
+An isolated, private test repository for validating OpenCode in GitHub Actions.
+
+## Safety rules
+
+- This repository is separate from all existing project repositories.
+- No existing repository is modified by this lab.
+- No paid model, paid fallback, or automatic model selection is allowed.
+- No model/API credentials are used in the initial setup workflow.
+- Workflows are manual-only until cost and billing safeguards are verified.
+- A private-repository GitHub Actions run may consume the account's included minutes or incur charges after the allowance. Do not trigger workflows until this is checked.
+
+## Current status
+
+1. Repository created.
+2. A manual-only CLI installation verification workflow is being prepared.
+3. No model request has been made.
+4. No OpenCode/Zen API key or billing method is configured by this repository.
+5. The model catalog and account billing controls must be verified before an inference test.
+
+## Planned test sequence
+
+- [ ] Verify Actions billing allowance for this private repository.
+- [ ] Run the install/version-only workflow (no model call).
+- [ ] Verify the current OpenCode free-model catalog and exact model identifier.
+- [ ] Verify that Zen auto-reload is disabled and no paid fallback is configured.
+- [ ] Add a repository secret only if needed and only after those checks.
+- [ ] Run one small, explicitly selected free-model test.
+- [ ] Verify the run used the intended model and incurred $0 model/API cost.
+
+## Local environment
+
+The user's Windows machine already has OpenCode CLI v2.2.6 and GitHub CLI v2.96.0 installed. GitHub CLI authentication was confirmed. No local installation changes are required.
