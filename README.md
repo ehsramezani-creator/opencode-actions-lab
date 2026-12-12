@@ -14,7 +14,7 @@ An isolated, private test repository for validating OpenCode in GitHub Actions.
 ## Current status
 
 1. Repository created.
-2. A manual-only CLI installation verification workflow is being prepared.
+2. A manual-only CLI installation verification workflow is committed at `.github/workflows/opencode-install-check.yml`.
 3. No model request has been made.
 4. No OpenCode/Zen API key or billing method is configured by this repository.
 5. The model catalog and account billing controls must be verified before an inference test.
