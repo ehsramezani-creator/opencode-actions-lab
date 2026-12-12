@@ -1,6 +1,6 @@
 # OpenCode Actions Lab
 
-An isolated, private test repository for validating OpenCode in GitHub Actions.
+An isolated, public test repository for validating OpenCode in GitHub Actions.
 
 ## Safety rules
 
@@ -9,7 +9,7 @@ An isolated, private test repository for validating OpenCode in GitHub Actions.
 - No paid model, paid fallback, or automatic model selection is allowed.
 - No model/API credentials are used in the initial setup workflow.
 - Workflows are manual-only until cost and billing safeguards are verified.
-- A private-repository GitHub Actions run may consume the account's included minutes or incur charges after the allowance. Do not trigger workflows until this is checked.
+- This is a public repository. Standard GitHub-hosted runners for public repositories are generally free; verify GitHub's current Actions billing terms before enabling any non-standard runner or paid service.
 
 ## Current status
 
@@ -21,7 +21,7 @@ An isolated, private test repository for validating OpenCode in GitHub Actions.
 
 ## Planned test sequence
 
-- [ ] Verify Actions billing allowance and spending limit for this private repository before any run.
+- [x] Repository visibility confirmed as public. Standard GitHub-hosted runner workflow remains manual-only.
 - [ ] Run the install/version-only workflow (no model call).
 - [ ] Verify the current OpenCode free-model catalog and exact model identifier.
 - [ ] Verify that Zen auto-reload is disabled and no paid fallback is configured.
