@@ -1,0 +1,29 @@
+name: OpenCode CLI installation check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opencode-install-check
+  cancel-in-progress: true
+
+jobs:
+  install-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pinned OpenCode CLI
+        run: npm install --global opencode-ai@2.2.6
+
+      - name: Verify CLI
+        run: |
+          opencode --version
+          test "$(opencode --version)" = "opencode v2.2.6"
