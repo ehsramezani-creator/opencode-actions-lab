@@ -20,10 +20,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install pinned OpenCode CLI
-        run: npm install --global opencode-ai@2.2.6
+      - name: Install official OpenCode CLI
+        run: npm install --global @opencode/cli@2.2.6
 
-      - name: Verify CLI
+      - name: Verify exact CLI version
+        shell: bash
         run: |
+          set -euo pipefail
           opencode --version
           test "$(opencode --version)" = "opencode v2.2.6"
