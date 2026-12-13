@@ -47,3 +47,17 @@ This repository is not a bridge to the Windows machine through GitHub Actions. T
 - [ ] Run supervised end-to-end acceptance tests.
 
 Do not mark a test complete until its actual output has been inspected and recorded.
+
+
+## Historical local test evidence (from the user's setup log, 2026-12-12/13)
+
+The following tests were previously reported from the Windows working copy; they have not been rerun from this GitHub checkout:
+
+- The local `local-agent/Invoke-ApprovedRequest.ps1` passed a PowerShell parser check.
+- The exact interactive `SEND` gate was exercised; cancellation prevented a request from being sent.
+- OpenCode CLI v2.5.1 returned successful responses from the then-selected model `opencode/deepseek-v4.1-flash-free`. This is historical availability evidence only; it does not prove current free availability or billing status.
+- A secret-file read attempt was explicitly denied.
+- In temporary ASK-mode tests, Shell and Edit requests were rejected automatically in non-interactive runs; the original deny configuration was restored. Interactive approval behavior and OS-level sandboxing were not proven.
+- The last recorded local Git state had a modified `LOCAL-AGENT-POLICY.md` and untracked `Invoke-ApprovedRequest.ps1`, `opencode.json`, and backups. No commit/push was reported.
+
+These local files must be reconciled before changes are made. Their absence from this GitHub branch does not mean they are absent from the user's PC.
