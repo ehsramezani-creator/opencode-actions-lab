@@ -22,8 +22,23 @@ This repository is not a bridge to the Windows machine through GitHub Actions. T
 2. That GitHub-hosted workflow installs and checks `@opencode/cli@2.2.6`. This is the workflow's pinned test version, not the current Windows installation version.
 3. The read-only Windows queue monitor is `local-agent/Watch-Requests.ps1`. It polls open issues labelled `opencode:ready` and displays them.
 4. The monitor has in-memory duplicate suppression only; a restart can display an issue again.
-5. The GitHub copy of `local-agent/Invoke-ApprovedRequest.ps1` was not present at the last remote inspection. Reconcile local and remote files before adding or replacing it.
+5. The GitHub copy of the complete Windows Local Agent implementation has not yet been reconciled with the local working tree. In particular, do not infer that local Publisher or handoff changes are present in this branch.
 6. No GitHub Actions model request or inference has been made by this repository.
+
+## Local Agent implementation status
+
+The following status reflects the user's reported local test outputs. It is not a claim that the corresponding local code has been committed or pushed to GitHub.
+
+- [x] Runner outcomes: success, failure, and timeout tests passed.
+- [x] Supervised OpenCode handoff: the exact `SEND` approval was exercised for Issue #8; OpenCode completed with exit code 0.
+- [x] Publisher isolated tests: success, failed attempt, API failure, redaction, idempotency, leak blocking, and read-back mismatch handling all passed after the ANSI-normalization change.
+- [x] End-to-end acceptance test: previously completed and confirmed. This stage is not pending and should not be rerun merely because the Publisher read-back defect was subsequently investigated.
+- [ ] Live publication/read-back verification using the corrected Publisher: pending. The existing Issue #8 comment (ID `7679344393`) is preserved; do not repost to that issue.
+- [ ] Reconcile the local implementation and tests with the GitHub branch before claiming the implementation is available from this repository.
+
+The ANSI-normalization change removes both actual ANSI escape sequences and caret-escaped representations from result text before publication. The local syntax check, direct normalization test, real execution-log test, and isolated Publisher suite passed. These tests do not by themselves prove a successful live publication with the corrected Publisher.
+
+Do not mark a test complete until its actual output has been inspected and recorded. Preserve the separate human approval gates: `SEND` authorizes the approved OpenCode task only; publication requires a separate exact `PUBLISH` approval.
 
 ## Windows local environment (last user-confirmed state)
 
