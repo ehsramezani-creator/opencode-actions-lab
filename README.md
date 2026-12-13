@@ -48,8 +48,9 @@ A later defect was found in the Publisher's read-back comparison: ANSI escape se
 - Local syntax validation, direct normalization checks, a real execution-log normalization check, and the isolated Publisher test suite passed.
 - The isolated suite covered success, failed attempt, API failure, redaction, idempotency, leak blocking, and read-back mismatch handling. These are isolated/mock tests, not live GitHub publication evidence.
 - Issue #8 already contains comment ID `7679344393`. Preserve it; do not repost or retry publication to Issue #8.
-- Issue #9 is a dedicated controlled verification request. OpenCode completed the no-code-change task with exit code 0 after exact `SEND`; it reported `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`. No publication has been performed to Issue #9.
-- A single live publication with the corrected Publisher and a successful GitHub read-back hash comparison would validate this follow-up only. It is optional and is not required to claim the four acceptance stages complete. If a publication attempt creates a comment but read-back fails, do not repost or create a second comment.
+- Issue #9 was used for the dedicated controlled verification. OpenCode completed the no-code-change task with exit code 0 after exact `SEND`; it reported `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`.
+- The corrected Publisher was then run once with exact `PUBLISH`. GitHub created comment `7680712268`, but the Publisher's read-back hash verification failed with `content mismatch`. ChatGPT independently fetched Issue #9 and confirmed exactly one comment exists with the expected issue/attempt marker and result string. This is a created publication with failed integrity verification; it is not a successful corrected-Publisher verification.
+- Do not rerun the Publisher, repost, or create another comment on Issue #9. Preserve comment `7680712268`. The failure requires offline diagnosis of the comparison/serialization path before any further publication test. This optional follow-up does not reopen the four completed acceptance stages.
 
 ## Local Agent implementation status
 
