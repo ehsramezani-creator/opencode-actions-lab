@@ -1,89 +1,89 @@
 # OpenCode Actions Lab
 
-An isolated test repository for two separate experiments:
-- a manual GitHub Actions CLI-install check; and
-- a Windows Local Agent that reads GitHub Issues and displays requests for supervised local handling.
+An isolated Windows Local Agent experiment connecting ChatGPT, GitHub Issues, a supervised local OpenCode run, and a separately approved GitHub result publication.
 
-This repository is not a bridge to the Windows machine through GitHub Actions. The Windows Local Agent runs locally.
+This is **not** a GitHub Actions bridge to the Windows machine. The agent and OpenCode execute locally on Windows. GitHub Actions is used only for the separate manual CLI-install check.
+
+## Start here
+
+For repeatable operating instructions, read **[LOCAL-AGENT-USER-GUIDE.md](LOCAL-AGENT-USER-GUIDE.md)** first. It documents the normal request lifecycle, approval gates, commands, verification, troubleshooting, and known limitations.
+
+Related references:
+- [LOCAL-AGENT-POLICY.md](LOCAL-AGENT-POLICY.md) — security boundaries and approval rules.
+- [LOCAL-AGENT-IMPLEMENTATION-STATUS.md](LOCAL-AGENT-IMPLEMENTATION-STATUS.md) — verified state and evidence.
+
+## Architecture
+
+`ChatGPT → GitHub Issue → Windows Local Agent → OpenCode → local result artifact/state → separately approved Publisher → GitHub Issue comment → ChatGPT read-back`
+
+The GitHub issue is a request transport, not an execution environment. Issue text is untrusted input. The Local Agent must review the request and require an exact interactive `SEND` before submitting it to OpenCode. The Publisher separately requires exact interactive `PUBLISH`.
 
 ## Safety rules
 
-- This repository is separate from production project repositories.
-- No production repository is modified by this lab.
-- No paid model, paid fallback, or automatic model selection is allowed.
-- No model/API credentials are used by the CLI-install workflow.
-- The CLI-install workflow is manual-only and performs no model inference.
-- Issue content is untrusted input. The Local Agent monitor only displays it; it does not execute issue content or call OpenCode.
-- A local interactive approval is required before any model submission or consequential local action.
-- `SEND` authorizes only the specifically reviewed OpenCode task. It does not authorize GitHub publication.
-- GitHub publication requires a separate exact `PUBLISH` approval.
+- Keep this lab separate from production repositories.
+- Do not use paid models or automatic paid fallback.
+- Select an exact model ID only after checking current availability, price, limits, and data-retention terms. Historical free availability is not a guarantee of current free availability.
+- The queue monitor is read-only: it displays issues labelled `opencode:ready`; it does not execute them or call OpenCode.
+- `SEND` approves only the reviewed OpenCode task. It does not approve publication, file changes beyond the task, or Git operations.
+- `PUBLISH` approves one reviewed result comment only. It does not approve commit/push.
+- Commit and push require their own explicit approval.
+- If a comment was created but read-back verification fails, preserve it. Never retry or post a duplicate automatically.
 
-## Current repository status
+## Four-stage acceptance
 
-1. The manual-only workflow is at `.github/workflows/opencode-install-check.yml`.
-2. That GitHub-hosted workflow installs and checks `@opencode/cli@2.2.6`. This is the workflow's pinned test version, not the current Windows installation version.
-3. The read-only Windows queue monitor is `local-agent/Watch-Requests.ps1`. It polls open issues labelled `opencode:ready` and displays them.
-4. The monitor has in-memory duplicate suppression only; a restart can display an issue again.
-5. The GitHub copy of the complete Windows Local Agent implementation has not yet been reconciled with the local working tree. Do not infer that local Publisher or handoff changes are present in this branch.
-6. No GitHub Actions model request or inference has been made by this repository.
-
-## Four-stage workflow acceptance status
-
-The four agreed acceptance stages have already been completed and confirmed:
+The four agreed acceptance stages were completed and confirmed:
 
 | Stage | Acceptance scope | Status |
 |---|---|---|
 | 1 | Runner success, failure, and timeout outcomes | PASS |
 | 2 | Workspace access and supervised real OpenCode execution with exact `SEND` | PASS |
-| 3 | Publish an execution result to GitHub and retrieve/read it in ChatGPT | PASS — previously demonstrated |
-| 4 | Complete supervised end-to-end cycle | PASS — previously confirmed |
+| 3 | Publish an execution result to GitHub and retrieve/read it in ChatGPT | PASS |
+| 4 | Complete supervised end-to-end cycle | PASS |
 
-**Do not reopen or rerun Stage 3 or Stage 4 solely because of the later Publisher correction work.** The original acceptance evidence remains valid.
+Do not reopen or rerun Stage 3 or Stage 4 merely because the later Publisher UTF-8 defect was investigated. The Publisher correction was a separate hardening follow-up.
 
-## Separate corrected-Publisher follow-up
+## Publisher UTF-8 correction — live verified
 
-A later defect was found in the Publisher's read-back comparison: ANSI escape sequences and caret-escaped representations could produce a mismatch after GitHub comment publication. This is a follow-up hardening/verification task, not an outstanding item in the four-stage acceptance checklist.
+A real encoding defect was isolated at the PowerShell/native `gh.exe` process boundary. GitHub stored the Unicode comment correctly; PowerShell decoded the native command output incorrectly when `Console.OutputEncoding` was not UTF-8. The corrected Publisher now sets both:
 
-- The local Publisher was updated to strip actual ANSI escape sequences and caret-escaped representations before publication.
-- Local syntax validation, direct normalization checks, a real execution-log normalization check, and the isolated Publisher test suite passed.
-- The isolated suite covered success, failed attempt, API failure, redaction, idempotency, leak blocking, and read-back mismatch handling. These are isolated/mock tests, not live GitHub publication evidence.
-- Issue #8 already contains comment ID `7679344393`. Preserve it; do not repost or retry publication to Issue #8.
-- Issue #9 was used for the dedicated controlled verification. OpenCode completed the no-code-change task with exit code 0 after exact `SEND`; it reported `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`.
-- The corrected Publisher was then run once with exact `PUBLISH`. GitHub created comment `7680712268`, but the Publisher's read-back hash verification failed with `content mismatch`. ChatGPT independently fetched Issue #9 and confirmed exactly one comment exists with the expected issue/attempt marker and result string. This is a created publication with failed integrity verification; it is not a successful corrected-Publisher verification.
-- Issue #10 (two-number PowerShell program) was published once after exact `PUBLISH`. GitHub created comment `7681111549` for attempt `7ec636e4-4eba-4588-a370-d262067d032c`. ChatGPT independently fetched the complete comment and confirmed exactly one comment exists. The Publisher reported a read-back mismatch: expected length 4580, actual length 4674, first differing UTF-16 code-unit index 502 (expected decimal 915 / U+0393, actual decimal 9580 / U+256C). The retrieved body contains visibly garbled character sequences in the execution log, consistent with an encoding/serialization problem; the precise root cause is not yet proven.
-- Do not rerun the Publisher, repost, or create another comment on Issues #9 or #10. Preserve the existing comments. Diagnose the encoding/serialization comparison path offline before any further publication test. This optional follow-up does not reopen the four completed acceptance stages.
+```powershell
+$Utf8NoBom = [Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = $Utf8NoBom
+$OutputEncoding = $Utf8NoBom
+```
 
-## Local Agent implementation status
+This configures native stdout decoding and PowerShell pipeline input for the Publisher process.
 
-The following local test results were reported by the user. They do not prove that the corresponding local code has been committed or pushed to this GitHub branch.
+Verification evidence:
+- Isolated Publisher suite: **8/8 PASS**, including Unicode UTF-8 round-trip.
+- A real GitHub Unicode diagnostic comment on Issue #11 was independently read by ChatGPT as intact. The same native `gh` read-back became an exact match when Console.OutputEncoding was explicitly set to UTF-8.
+- Corrected Publisher source was committed to `main` in commit `e62ca00179e1549f84af56f4d7342b5f67f96691` (file blob `4d5d7ea31225870e6e495e8662c08e0e178dc91a`).
+- Issue #12 completed a new real local execution and publication. OpenCode exit code was 0; state was `completed`; after exact `PUBLISH`, Publisher reported **Published and verified**. ChatGPT independently fetched the sole comment and confirmed its marker, attempt ID, result, and body.
+- Issue #12 comment: `7681488021`; attempt: `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`.
 
-- [x] Runner success/failure/timeout tests.
-- [x] Supervised OpenCode handoff using exact `SEND` for Issue #8.
-- [x] Publisher isolated test suite after ANSI normalization.
-- [x] Four-stage acceptance, including the previously confirmed end-to-end cycle.
-- [ ] Reconcile the local implementation and tests with this GitHub branch before claiming the complete Local Agent implementation is available from this repository.
+Preserve earlier diagnostic/publication comments:
+- Issue #8 comment `7679344393`
+- Issue #9 comment `7680712268`
+- Issue #10 comment `7681111549`
+- Issue #11 diagnostic comment `7681396460`
+- Issue #12 verified comment `7681488021`
 
-## Windows local environment (last user-confirmed state)
+Do not rerun Publisher or repost to Issues #8–#11. Issue #11 was diagnostic-only and has no Local Agent attempt state. Issue #12 is the successful live Publisher verification.
 
-- OpenCode CLI: v2.5.1.
-- GitHub CLI: v2.96.0; authentication was confirmed.
-- The OpenCode provider/model previously selected locally was DeepSeek V4.1 Flash Free. Its current availability and zero-cost status must be rechecked immediately before any new inference; no paid fallback is allowed.
+## Repository synchronization boundary
 
-## GitHub Actions install-check workflow
+The GitHub `main` branch contains the documented Publisher and read-only monitor, but the complete Windows Local Agent working implementation has **not** been reconciled with the local working tree. In particular, `local-agent/Invoke-ApprovedRequest.ps1` and related local configuration/state components were present on the user's PC but were not present in the inspected GitHub `main` tree at the time of this documentation update.
 
-- [x] Repository visibility confirmed as public.
-- [ ] Run the install/version-only workflow (no model call).
-- [ ] Verify the workflow run reports the pinned CLI version v2.2.6.
+Do not infer that a local-only script, configuration, backup, or state file is available from a fresh clone. Preserve local changes; do not run destructive reset/pull/rebase commands against the user's divergent working copy. See the user guide's repository synchronization warning.
 
-## Historical local test evidence (user-reported, 2026-12-12/13)
+## Current local environment (last user-confirmed)
 
-The following tests were reported from the Windows working copy; they have not been rerun from this GitHub checkout:
+- Windows PowerShell 7.7.1 was used in the Local Agent terminal.
+- OpenCode CLI v2.5.1 was installed locally.
+- GitHub CLI v2.96.0 was installed and authenticated.
+- The previously selected model was `opencode/deepseek-v4.1-flash-free`; recheck live price and availability before every new model task.
+- The Publisher's live UTF-8 read-back was verified on 2026-12-14.
 
-- The local `local-agent/Invoke-ApprovedRequest.ps1` passed a PowerShell parser check.
-- The exact interactive `SEND` gate was exercised; cancellation prevented a request from being sent.
-- OpenCode CLI v2.5.1 returned successful responses from the then-selected model `opencode/deepseek-v4.1-flash-free`. This is historical availability evidence only; it does not prove current free availability or billing status.
-- A secret-file read attempt was explicitly denied.
-- In temporary ASK-mode tests, Shell and Edit requests were rejected automatically in non-interactive runs; the original deny configuration was restored. Interactive approval behavior and OS-level sandboxing were not proven.
-- The last recorded local Git state had a modified `LOCAL-AGENT-POLICY.md` and untracked `Invoke-ApprovedRequest.ps1`, `opencode.json`, and backups. No commit/push was reported.
+## GitHub Actions install-check
 
-These local files must be reconciled before changes are made. Their absence from this GitHub branch does not mean they are absent from the user's PC.
+`.github/workflows/opencode-install-check.yml` is a separate manual-only workflow. It installs/checks its pinned `@opencode/cli@2.2.6`; this is not the version installed on the Windows machine. It makes no model request or inference. Its workflow run remains a separate checklist item; do not confuse it with the locally verified workflow above.
