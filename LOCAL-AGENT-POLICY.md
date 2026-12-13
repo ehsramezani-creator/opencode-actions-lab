@@ -1,49 +1,76 @@
-# Execution and model policy
+# Local Agent Execution and Model Policy
 
 ## Architecture
 
-ChatGPT <-> GitHub Issues <-> Windows Local Agent <-> OpenCode local API.
+`ChatGPT ↔ GitHub Issues ↔ Windows Local Agent ↔ OpenCode`
 
-## Stage 1 boundary
+The Local Agent executes on the user's Windows machine. GitHub Actions does not provide remote access to that machine. GitHub Issues transport requests and execution-result comments.
 
-- The Local Agent only polls and displays open issues labelled `opencode:ready`.
-- Issue content is untrusted data and is displayed as text only.
-- No issue content is executed as PowerShell, shell, code, or an OpenCode prompt.
-- No OpenCode API request and no model inference is made.
-- No local project repository is read or modified.
-- No GitHub issue, label, branch, or file is modified by the monitor.
+## Trust boundaries
 
-## Online model preference
+- GitHub issue titles and bodies are untrusted data.
+- The queue monitor only retrieves and displays open issues labelled `opencode:ready`.
+- The monitor does not execute issue text, call OpenCode, modify files, or publish comments.
+- A separate supervised handoff script is responsible for presenting a request and obtaining interactive approval before OpenCode is called.
+- The Publisher is a distinct operation and must obtain its own interactive approval.
+- A GitHub comment is an external write. A commit or push is a separate external write and requires its own approval.
 
-- Ollama/local inference is not part of the initial workflow.
-- The intended first inference provider is the online OpenCode provider using a model whose current catalog entry explicitly shows zero input and output price.
-- A model must be selected by exact ID from the current catalog; no automatic model selection or fallback is allowed.
-- If the selected free model is unavailable, rate-limited, or removed, stop and ask the user. Never switch to a paid model.
-- Recheck current price, availability, and provider data-retention terms before enabling inference. "Free" may be temporary and may have rate limits or data-use conditions.
-- No model call is enabled in Stage 1.
+## Model/provider policy
 
-## Human approval gates
+- Use an exact model identifier selected by the user.
+- Before a new inference, verify current model availability, input/output pricing, limits, and provider data-retention terms.
+- The historical model `opencode/deepseek-v4.1-flash-free` was used successfully, but historical availability does not guarantee current availability or zero cost.
+- No paid model, paid fallback, or automatic model selection is allowed.
+- If the selected model is unavailable, rate-limited, or no longer explicitly free, stop and ask. Do not silently substitute another model.
+- No model call is made by the read-only queue monitor.
 
-1. The user reviews the complete GitHub request.
-2. The exact string `SEND` authorizes only the reviewed task to be sent to OpenCode.
-3. Before any write-capable operation, the user separately approves the exact file/command scope.
-4. GitHub publication requires a separate exact `PUBLISH` approval. `SEND` never implies `PUBLISH`.
-5. Commit and push require separate explicit approval.
-6. If publication creates a comment but read-back verification fails, preserve that comment and do not retry or post a duplicate.
+## Required approval sequence
 
-## Acceptance record
+1. Retrieve the issue and review its complete title/body, repository, issue number, and intended scope.
+2. The Local Agent displays the request as untrusted text.
+3. Exact interactive `SEND` approves only that reviewed task for OpenCode. It does not authorize publication.
+4. Inspect the result artifact and execution state. Confirm the attempt ID, issue number, exit code, and that the result matches the requested scope.
+5. Run the Publisher separately. It validates the issue, required label, request fingerprint, persistent attempt state, and result artifact; it redacts sensitive material and displays the proposed bounded summary.
+6. Only exact interactive `PUBLISH` authorizes creation of one GitHub comment.
+7. The Publisher reads the created comment back and compares normalized text/hash. Independently retrieve the issue comments when validating the workflow.
+8. Commit/push, if ever requested, requires a new and separate explicit approval.
 
-The four-stage acceptance workflow is already complete:
+Never treat `SEND` as `PUBLISH`. Never treat `PUBLISH` as commit/push approval.
+
+## Publisher UTF-8 requirement
+
+The Publisher must force UTF-8 at the native `gh.exe` boundary:
+
+```powershell
+$Utf8NoBom = [Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = $Utf8NoBom
+$OutputEncoding = $Utf8NoBom
+```
+
+- `[Console]::OutputEncoding` controls decoding of native process stdout in PowerShell.
+- `$OutputEncoding` controls encoding of PowerShell pipeline text sent to native processes.
+- Keep this setting inside the Publisher process; do not rely on an interactive shell's prior encoding state.
+- The corrected Publisher was live-verified on Issue #12 after exact `PUBLISH`: GitHub comment created, Publisher read-back passed, and ChatGPT independently fetched the single expected comment.
+- Corrected Publisher commit: `e62ca00179e1549f84af56f4d7342b5f67f96691`.
+
+## Idempotency and failed publication rules
+
+- The Publisher must use persistent attempt state and the recorded comment ID to detect an already-published attempt.
+- If the Publisher reports a comment was created but its read-back/hash check fails, do not rerun it and do not create another comment.
+- Preserve the created comment. Independently fetch the GitHub comment and diagnose the failure without another POST.
+- Never run Publisher on diagnostic-only issues or on an issue without a valid matching completed/failed attempt record.
+- Historical comments on Issues #8–#11 must be preserved. Issue #12 is the successful live verification and must not be reposted.
+
+## Four-stage acceptance record
+
+The four agreed stages remain complete:
 - Stage 1: Runner success/failure/timeout — PASS.
-- Stage 2: Workspace access and supervised OpenCode execution with exact `SEND` — PASS.
-- Stage 3: GitHub publication and ChatGPT read-back — PASS, previously demonstrated.
-- Stage 4: supervised end-to-end cycle — PASS, previously confirmed.
+- Stage 2: workspace access and supervised OpenCode execution with exact `SEND` — PASS.
+- Stage 3: GitHub publication and ChatGPT read-back — PASS.
+- Stage 4: complete supervised end-to-end cycle — PASS.
 
-The corrected-Publisher live read-back check tracked through Issue #9 is separate, optional follow-up validation. It does not change the completed acceptance status above.
+The UTF-8 Publisher correction was separate follow-up hardening. Its real live POST/read-back was verified on Issue #12 and does not reopen or replace the four-stage acceptance record.
 
-## Corrected-Publisher attempt record (2026-12-14)
+## Repository synchronization caveat
 
-- Issue #9 received one publication attempt after exact `PUBLISH` approval. GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 / attempt marker. The Publisher reported `content mismatch`.
-- Issue #10 received one publication attempt after exact `PUBLISH` approval. GitHub created comment ID `7681111549` for attempt `7ec636e4-4eba-4588-a370-d262067d032c`; independent ChatGPT read-back retrieved the complete comment and confirmed exactly one comment exists. The Publisher reported `content mismatch`: expected length 4580, actual length 4674, first differing index 502 (expected U+0393, actual U+256C). The retrieved execution log contains garbled character sequences. Encoding/serialization is a likely investigation area, not yet a proven root cause.
-- Preserve both existing comments. Do not retry, repost, or create duplicates on Issues #9 or #10. Diagnose the serialization/encoding and hash comparison offline before any future publication test.
-- These follow-up failures do not invalidate the previously completed four-stage acceptance record.
+The full Windows Local Agent implementation has not yet been reconciled with GitHub `main`. In particular, local `Invoke-ApprovedRequest.ps1` and related local configuration/state files were not present in the inspected remote tree. Do not assume a fresh clone contains the complete local implementation. Preserve the user's local working tree and reconcile source files deliberately before claiming full synchronization.
