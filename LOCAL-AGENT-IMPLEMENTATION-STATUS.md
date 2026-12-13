@@ -3,43 +3,97 @@
 Date: 2026-12-14  
 Repository: `ehsramezani-creator/opencode-actions-lab`
 
-## Four-stage acceptance
+## Current verified state
 
-All four agreed acceptance stages have already been completed and confirmed.
+The four agreed acceptance stages are complete. The separate corrected-Publisher follow-up is also now live-verified on Issue #12.
 
-| Stage | Scope | Status |
+| Item | Status | Evidence |
 |---|---|---|
-| 1 | Runner success, failure, and timeout | PASS |
-| 2 | Workspace access and supervised OpenCode execution with exact `SEND` | PASS |
-| 3 | GitHub publication and ChatGPT read-back | PASS — previously demonstrated |
-| 4 | Complete supervised end-to-end cycle | PASS — previously confirmed |
+| Stage 1: Runner success/failure/timeout | PASS | Previously user-confirmed test results |
+| Stage 2: workspace access + supervised OpenCode with exact `SEND` | PASS | Previously confirmed real execution |
+| Stage 3: GitHub publication + ChatGPT read-back | PASS | Previously confirmed acceptance cycle |
+| Stage 4: supervised end-to-end cycle | PASS | Previously confirmed acceptance cycle |
+| Publisher isolated suite | PASS — 8/8 | Includes Unicode UTF-8 round-trip |
+| Native `gh.exe` UTF-8 boundary | PASS | Real Issue #11 read-back exact after UTF-8 Console.OutputEncoding |
+| Corrected Publisher live POST + Publisher read-back | PASS | Issue #12, comment `7681488021` |
+| Independent ChatGPT read-back of Issue #12 | PASS | Exactly one comment; expected marker, attempt, result, and body verified |
 
-Stages 3 and 4 must not be relabelled pending or rerun merely because of the later corrected-Publisher follow-up.
+## Publisher encoding defect and correction
 
-## Evidence and boundaries
+The defect was not corrupted GitHub storage. GitHub preserved the Unicode comment body correctly. PowerShell's native-process output decoding was the failing boundary: `gh.exe` emitted UTF-8, but the PowerShell console output encoding was not configured to decode it as UTF-8.
 
-- Runner outcome tests: user-reported PASS.
-- Supervised OpenCode execution: exact `SEND` used for Issue #8; exit code 0.
-- Publisher isolated suite after ANSI normalization: all seven scenarios passed (success, failed attempt, API failure, redaction, idempotency, leak blocking, read-back mismatch). These are isolated/mock tests, not a live publication.
-- The previous Stage 3 publication/read-back and Stage 4 end-to-end acceptance were already confirmed before the later Publisher regression investigation.
-- Local test results do not prove that the corresponding local implementation has been committed or pushed to this GitHub branch.
+The Publisher now sets both native stdout decoding and pipeline input encoding at process scope:
 
-## Corrected-Publisher follow-up (separate from acceptance)
+```powershell
+$Utf8NoBom = [Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = $Utf8NoBom
+$OutputEncoding = $Utf8NoBom
+```
 
-A read-back mismatch was observed on Issue #8 after a comment was created. The existing comment ID `7679344393` must be preserved; do not repost to Issue #8.
+Corrected source:
+- Commit: `e62ca00179e1549f84af56f4d7342b5f67f96691`
+- Path: `local-agent/Publish-ExecutionResult.ps1`
+- Blob: `4d5d7ea31225870e6e495e8662c08e0e178dc91a`
 
-The local Publisher was changed to remove actual ANSI escape sequences and caret-escaped representations before publication. Local syntax, normalization, real-log, and isolated Publisher tests passed.
+### Live verification record — Issue #12
 
-Issue #9 was created for a controlled no-code-change verification. OpenCode completed with exit code 0 after exact `SEND` and reported the fixed result string `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`. One controlled publication attempt followed exact `PUBLISH` approval. GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 and attempt marker. The Publisher reported `content mismatch`. Preserve the comment; do not retry or repost.
+- Issue: `#12`
+- Title: `Live verification: Publisher UTF-8 read-back after e62ca00`
+- Attempt: `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`
+- OpenCode exit code: `0`
+- Agent state displayed by Publisher: `completed`
+- Fixed result: `PUBLISHER-UTF8-LIVE-READBACK-VERIFICATION`
+- Exact interactive `PUBLISH`: approved.
+- Publisher output: `Published and verified`
+- Comment ID: `7681488021`
+- Comment URL: https://github.com/ehsramezani-creator/opencode-actions-lab/issues/12#issuecomment-7681488021
+- Independent ChatGPT GitHub fetch: exactly one comment; expected issue/attempt marker and result present; body read successfully.
+- No second comment was posted.
 
-### Issue #10 publication (2026-12-14)
+This is the successful live proof of the corrected Publisher's actual GitHub POST and read-back path. The earlier failed verification attempts remain historical records and are not to be repeated.
 
-The two-number PowerShell program task was completed locally, its tests passed, and the two source files were committed and pushed to `main` in commit `ddf60db52e147bfdd83d81d698d67ad0106b8bda`. After exact `PUBLISH` approval, GitHub created one execution-result comment: ID `7681111549`, for attempt `7ec636e4-4eba-4588-a370-d262067d032c`. ChatGPT independently fetched the complete comment and confirmed exactly one comment exists.
+## Historical comments — preserve, never repost
 
-The Publisher then reported read-back hash mismatch: expected text length 4580, actual length 4674, first differing UTF-16 code-unit index 502 (expected decimal 915 / U+0393; actual decimal 9580 / U+256C). The fetched body contains garbled character sequences in the execution log. This points to an encoding/serialization issue for investigation, but the exact root cause is not established. Preserve the existing comment; do not rerun publication or create a duplicate on Issue #10.
+| Issue | Comment ID | Meaning / instruction |
+|---|---:|---|
+| #8 | `7679344393` | Earlier publication; preserve |
+| #9 | `7680712268` | Earlier read-back mismatch; preserve |
+| #10 | `7681111549` | Earlier read-back mismatch; preserve |
+| #11 | `7681396460` | UTF-8 diagnostic only; do not run Publisher on #11 |
+| #12 | `7681488021` | Successful corrected-Publisher live verification |
 
-The Issue #9 and #10 live Publisher follow-ups remain unverified at the byte-for-byte integrity layer. Diagnose the encoding/serialization and hash-comparison path offline before any further publication test. Neither follow-up reopens the completed four-stage acceptance.
+Never rerun the Publisher on Issues #8, #9, #10, or #11. Never repost the Issue #12 result. If a future publish creates a comment but read-back fails, preserve the comment, independently inspect GitHub, and do not retry.
 
-## Repository synchronization
+## Repository synchronization status
 
-The complete local Windows Local Agent implementation has not yet been reconciled with this GitHub branch. Do not claim that local Publisher/handoff changes or local tests are present in the remote source until they are explicitly reconciled and committed.
+The complete local Windows Local Agent implementation is **not yet reconciled** with GitHub `main`.
+
+Observed remote `main` files include:
+- `local-agent/Publish-ExecutionResult.ps1`
+- `local-agent/Watch-Requests.ps1`
+- `README.md`, `LOCAL-AGENT-POLICY.md`, `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`
+- `Test-Publisher-Isolated.ps1`
+
+The local working copy included `local-agent/Invoke-ApprovedRequest.ps1` and local state/configuration components that were absent from the inspected remote tree. Therefore:
+- A fresh clone is not yet a complete reproduction of the user's Windows Local Agent.
+- Do not claim all local scripts/configuration have been pushed.
+- Do not overwrite or reset the user's divergent local repository.
+- Reconcile local-only code in a separate, controlled task with source-code-only transfer auditing.
+
+## Isolated Publisher test suite
+
+The suite was fetched from GitHub `main` into a temporary worktree and executed after commit `e62ca00`. All eight tests passed:
+1. Publisher success
+2. Failed attempt handling
+3. API failure handling
+4. Redaction
+5. Idempotency
+6. Leak blocking
+7. Read-back mismatch handling
+8. Unicode UTF-8 round-trip
+
+These are isolated tests; the Issue #12 test is the separate real GitHub live verification.
+
+## Next outstanding repository task
+
+Reconcile the complete local Windows implementation with GitHub `main` without losing local changes. The GitHub Actions manual install-check is also separate and remains unchecked unless a successful workflow run is recorded. Neither item changes the completed four-stage acceptance or the successful Publisher live verification.
