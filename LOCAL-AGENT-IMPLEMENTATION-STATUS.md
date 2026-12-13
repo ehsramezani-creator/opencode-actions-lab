@@ -32,7 +32,7 @@ The local Publisher was changed to remove actual ANSI escape sequences and caret
 
 Issue #9 was created for a controlled no-code-change verification. OpenCode completed with exit code 0 after exact `SEND` and reported the fixed result string `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`. No GitHub publication has been made to Issue #9.
 
-One controlled live publication using the corrected Publisher, followed by GitHub read-back and matching SHA256 verification, remains optional follow-up work. It is not a blocker for the four-stage acceptance status. Do not retry or publish a second comment if the first publication succeeds but read-back verification fails.
+One controlled publication attempt using the corrected Publisher was made on Issue #9 after exact PUBLISH approval. GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 and attempt marker. The Publisher nevertheless reported `Comment read-back verification failed: content mismatch`. This optional follow-up remains unverified. Preserve the comment; do not retry, repost, or create a duplicate. Diagnose the serialization/hash comparison offline before any further publication test. This does not reopen the completed four-stage acceptance.
 
 ## Repository synchronization
 
