@@ -513,24 +513,13 @@ ghp_123456789012345678901234
         $Posted = @($global:PublisherTest.Posted)
         $ReadBack = @(
             $global:PublisherTest.Calls |
-                Where-Object { $_ -match '^api repos/.*/issues/comments/\d+
-
-    if (@($Results | Where-Object Result -ne "PASS").Count -gt 0) {
-        throw "ISOLATED PUBLISHER TEST FAILED"
-    }
-
-    Write-Host "ALL PUBLISHER TESTS PASSED" -ForegroundColor Green
-}
-finally {
-    Remove-Item Function:\gh -ErrorAction SilentlyContinue
-    Remove-Item Function:\Read-Host -ErrorAction SilentlyContinue
-    Remove-Variable PublisherTest -Scope Global -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $Root -Recurse -Force -ErrorAction SilentlyContinue
-}
- }
+                Where-Object {
+                    $_.StartsWith("api repos/") -and
+                    $_.Contains("/issues/comments/")
+                }
         ).Count
 
-        $ExpectedBodyContainsUnicode = $Posted.Count -eq 1 -and
+        $UnicodePreserved = $Posted.Count -eq 1 -and
             $Posted[0].Contains($UnicodeSummary)
 
         $JsonRoundTripExact = $false
@@ -549,12 +538,10 @@ finally {
         $Ok = !$Run.Threw -and
             $Posted.Count -eq 1 -and
             $ReadBack -ge 1 -and
-            $ExpectedBodyContainsUnicode -and
+            $UnicodePreserved -and
             $JsonRoundTripExact
 
-        Add-Result "Publisher Unicode UTF-8 round-trip" `
-            $(if ($Ok) { "PASS" } else { "FAIL" }) `
-            "posted=$($Posted.Count); readBack=$ReadBack; unicodePreserved=$ExpectedBodyContainsUnicode; jsonRoundTrip=$JsonRoundTripExact"
+        Add-Result "Publisher Unicode UTF-8 round-trip" $(if ($Ok) { "PASS" } else { "FAIL" }) "posted=$($Posted.Count); readBack=$ReadBack; unicodePreserved=$UnicodePreserved; jsonRoundTrip=$JsonRoundTripExact"
     }
     catch {
         Add-Result "Publisher Unicode UTF-8 round-trip" "FAIL" $_.Exception.Message
