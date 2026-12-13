@@ -176,8 +176,42 @@ $script:PublisherPath = Join-Path $Agent "Publish-ExecutionResult.ps1"
 try {
     $PublisherSource = Get-Content -LiteralPath `
         (Join-Path $PSScriptRoot "local-agent\Publish-ExecutionResult.ps1") -Raw
-    $StateSource = Get-Content -LiteralPath `
-        (Join-Path $PSScriptRoot "local-agent\Request-State.ps1") -Raw
+    # Keep this isolated test self-contained; production state helpers are intentionally
+    # not required because every test writes to its own temporary state directory.
+    $StateSource = @'
+$StateDirectory = Join-Path $HOME "opencode-actions-lab-state"
+
+function Get-RequestFingerprint {
+    param(
+        [Parameter(Mandatory)][string]$Repository,
+        [Parameter(Mandatory)][int]$IssueNumber,
+        [Parameter(Mandatory)][string]$Title,
+        [Parameter(Mandatory)][string]$Body
+    )
+    $Data = [string]::Join([char]10, @($Repository, $IssueNumber, $Title, $Body))
+    $Bytes = [Text.Encoding]::UTF8.GetBytes($Data)
+    $Hash = [Security.Cryptography.SHA256]::HashData($Bytes)
+    return [Convert]::ToHexString($Hash).ToLowerInvariant()
+}
+
+function Read-AgentState {
+    $Path = Join-Path $StateDirectory "requests.json"
+    if (!(Test-Path -LiteralPath $Path)) {
+        return [pscustomobject]@{ requests = @() }
+    }
+    return Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
+}
+
+function Save-AgentState {
+    param([Parameter(Mandatory)][object]$State)
+    $Path = Join-Path $StateDirectory "requests.json"
+    $Json = $State | ConvertTo-Json -Depth 20
+    [IO.File]::WriteAllText($Path, $Json, [Text.UTF8Encoding]::new($false))
+}
+
+function Enter-AgentLock { return $true }
+function Exit-AgentLock { }
+'@
 
     if (!$PublisherSource -or !$StateSource) {
         throw "Publisher source files are missing."
