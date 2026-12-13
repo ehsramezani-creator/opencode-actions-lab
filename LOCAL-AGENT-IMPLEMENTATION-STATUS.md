@@ -30,9 +30,15 @@ A read-back mismatch was observed on Issue #8 after a comment was created. The e
 
 The local Publisher was changed to remove actual ANSI escape sequences and caret-escaped representations before publication. Local syntax, normalization, real-log, and isolated Publisher tests passed.
 
-Issue #9 was created for a controlled no-code-change verification. OpenCode completed with exit code 0 after exact `SEND` and reported the fixed result string `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`. No GitHub publication has been made to Issue #9.
+Issue #9 was created for a controlled no-code-change verification. OpenCode completed with exit code 0 after exact `SEND` and reported the fixed result string `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`. One controlled publication attempt followed exact `PUBLISH` approval. GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 and attempt marker. The Publisher reported `content mismatch`. Preserve the comment; do not retry or repost.
 
-One controlled publication attempt using the corrected Publisher was made on Issue #9 after exact PUBLISH approval. GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 and attempt marker. The Publisher nevertheless reported `Comment read-back verification failed: content mismatch`. This optional follow-up remains unverified. Preserve the comment; do not retry, repost, or create a duplicate. Diagnose the serialization/hash comparison offline before any further publication test. This does not reopen the completed four-stage acceptance.
+### Issue #10 publication (2026-12-14)
+
+The two-number PowerShell program task was completed locally, its tests passed, and the two source files were committed and pushed to `main` in commit `ddf60db52e147bfdd83d81d698d67ad0106b8bda`. After exact `PUBLISH` approval, GitHub created one execution-result comment: ID `7681111549`, for attempt `7ec636e4-4eba-4588-a370-d262067d032c`. ChatGPT independently fetched the complete comment and confirmed exactly one comment exists.
+
+The Publisher then reported read-back hash mismatch: expected text length 4580, actual length 4674, first differing UTF-16 code-unit index 502 (expected decimal 915 / U+0393; actual decimal 9580 / U+256C). The fetched body contains garbled character sequences in the execution log. This points to an encoding/serialization issue for investigation, but the exact root cause is not established. Preserve the existing comment; do not rerun publication or create a duplicate on Issue #10.
+
+The Issue #9 and #10 live Publisher follow-ups remain unverified at the byte-for-byte integrity layer. Diagnose the encoding/serialization and hash-comparison path offline before any further publication test. Neither follow-up reopens the completed four-stage acceptance.
 
 ## Repository synchronization
 
