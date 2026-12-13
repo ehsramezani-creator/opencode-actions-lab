@@ -1,34 +1,49 @@
 # OpenCode Actions Lab
 
-An isolated, public test repository for validating OpenCode in GitHub Actions.
+An isolated test repository for two separate experiments:
+- a manual GitHub Actions CLI-install check; and
+- a Windows Local Agent that reads GitHub Issues and displays requests for supervised local handling.
+
+This repository is not a bridge to the Windows machine through GitHub Actions. The Windows Local Agent runs locally.
 
 ## Safety rules
 
-- This repository is separate from all existing project repositories.
-- No existing repository is modified by this lab.
+- This repository is separate from production project repositories.
+- No production repository is modified by this lab.
 - No paid model, paid fallback, or automatic model selection is allowed.
-- No model/API credentials are used in the initial setup workflow.
-- Workflows are manual-only until cost and billing safeguards are verified.
-- This is a public repository. Standard GitHub-hosted runners for public repositories are generally free; verify GitHub's current Actions billing terms before enabling any non-standard runner or paid service.
+- No model/API credentials are used by the CLI-install workflow.
+- The CLI-install workflow is manual-only and performs no model inference.
+- Issue content is untrusted input. The Local Agent monitor only displays it; it does not execute issue content or call OpenCode.
+- A local interactive approval is required before any model submission or consequential local action.
 
-## Current status
+## Current repository status
 
-1. Repository created.
-2. A manual-only CLI installation verification workflow is committed at `.github/workflows/opencode-install-check.yml`. It installs the official `@opencode/cli` npm package pinned to v2.2.6 (the previous draft used the obsolete `opencode-ai` package; that was corrected before execution).
-3. No model request has been made.
-4. No OpenCode/Zen API key or billing method is configured by this repository.
-5. The model catalog and account billing controls must be verified before an inference test.
+1. The manual-only workflow is at `.github/workflows/opencode-install-check.yml`.
+2. That GitHub-hosted workflow installs and checks `@opencode/cli@2.2.6`. This is the workflow's pinned test version, not the current Windows installation version.
+3. The read-only Windows queue monitor is `local-agent/Watch-Requests.ps1`. It polls open issues labelled `opencode:ready` and displays them.
+4. The monitor has in-memory duplicate suppression only; a restart can display an issue again.
+5. The GitHub copy of `local-agent/Invoke-ApprovedRequest.ps1` was not present at the last remote inspection. Reconcile local and remote files before adding or replacing it.
+6. No GitHub Actions model request or inference has been made by this repository.
 
-## Planned test sequence
+## Windows local environment (last user-confirmed state)
 
-- [x] Repository visibility confirmed as public. Standard GitHub-hosted runner workflow remains manual-only.
+- OpenCode CLI: v2.5.1.
+- GitHub CLI: v2.96.0; authentication was confirmed.
+- The OpenCode provider/model previously selected locally was DeepSeek V4.1 Flash Free. Its current availability and zero-cost status must be rechecked immediately before any new inference; no paid fallback is allowed.
+
+## GitHub Actions install-check workflow
+
+- [x] Repository visibility confirmed as public.
 - [ ] Run the install/version-only workflow (no model call).
-- [ ] Verify the current OpenCode free-model catalog and exact model identifier.
-- [ ] Verify that Zen auto-reload is disabled and no paid fallback is configured.
-- [ ] Add a repository secret only if needed and only after those checks.
-- [ ] Run one small, explicitly selected free-model test.
-- [ ] Verify the run used the intended model and incurred $0 model/API cost.
+- [ ] Verify the workflow run reports the pinned CLI version v2.2.6.
 
-## Local environment
+## Local Agent implementation status
 
-The user's Windows machine already has OpenCode CLI v2.2.6 and GitHub CLI v2.96.0 installed. GitHub CLI authentication was confirmed. No local installation changes are required.
+- [x] Read-only monitor exists in GitHub.
+- [ ] Reconcile the GitHub files with the Windows working tree.
+- [ ] Implement durable request-state tracking and duplicate handling.
+- [ ] Verify the local interactive approval gate against OpenCode CLI v2.5.1.
+- [ ] Implement restricted OpenCode handoff and result posting.
+- [ ] Run supervised end-to-end acceptance tests.
+
+Do not mark a test complete until its actual output has been inspected and recorded.
