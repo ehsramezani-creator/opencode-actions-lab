@@ -504,6 +504,62 @@ ghp_123456789012345678901234
         Add-Result "Publisher read-back mismatch" "FAIL" $_.Exception.Message
     }
 
+    # 8. Unicode: preserve multilingual text through file, JSON, POST, and read-back.
+    try {
+        Reset-GhMock
+        $UnicodeSummary = "UTF-8 round-trip: فارسی | Ελληνικά | naïve café | Καλημέρα | ✓ → — • 😀"
+        $Request = New-TestRequest -ResultText $UnicodeSummary
+        $Run = Invoke-Publisher -IssueNumber $Request.IssueNumber
+        $Posted = @($global:PublisherTest.Posted)
+        $ReadBack = @(
+            $global:PublisherTest.Calls |
+                Where-Object { $_ -match '^api repos/.*/issues/comments/\d+
+
+    if (@($Results | Where-Object Result -ne "PASS").Count -gt 0) {
+        throw "ISOLATED PUBLISHER TEST FAILED"
+    }
+
+    Write-Host "ALL PUBLISHER TESTS PASSED" -ForegroundColor Green
+}
+finally {
+    Remove-Item Function:\gh -ErrorAction SilentlyContinue
+    Remove-Item Function:\Read-Host -ErrorAction SilentlyContinue
+    Remove-Variable PublisherTest -Scope Global -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $Root -Recurse -Force -ErrorAction SilentlyContinue
+}
+ }
+        ).Count
+
+        $ExpectedBodyContainsUnicode = $Posted.Count -eq 1 -and
+            $Posted[0].Contains($UnicodeSummary)
+
+        $JsonRoundTripExact = $false
+        if ($Posted.Count -eq 1) {
+            $PayloadJson = @{ body = $Posted[0] } | ConvertTo-Json -Compress
+            $PayloadBytes = [Text.Encoding]::UTF8.GetBytes($PayloadJson)
+            $DecodedJson = [Text.Encoding]::UTF8.GetString($PayloadBytes)
+            $DecodedBody = [string](($DecodedJson | ConvertFrom-Json).body)
+            $JsonRoundTripExact = [string]::Equals(
+                $Posted[0],
+                $DecodedBody,
+                [StringComparison]::Ordinal
+            )
+        }
+
+        $Ok = !$Run.Threw -and
+            $Posted.Count -eq 1 -and
+            $ReadBack -ge 1 -and
+            $ExpectedBodyContainsUnicode -and
+            $JsonRoundTripExact
+
+        Add-Result "Publisher Unicode UTF-8 round-trip" `
+            $(if ($Ok) { "PASS" } else { "FAIL" }) `
+            "posted=$($Posted.Count); readBack=$ReadBack; unicodePreserved=$ExpectedBodyContainsUnicode; jsonRoundTrip=$JsonRoundTripExact"
+    }
+    catch {
+        Add-Result "Publisher Unicode UTF-8 round-trip" "FAIL" $_.Exception.Message
+    }
+
     $Results | Format-Table Test, Result, Detail -Wrap -AutoSize
 
     if (@($Results | Where-Object Result -ne "PASS").Count -gt 0) {
