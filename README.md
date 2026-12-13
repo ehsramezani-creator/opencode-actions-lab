@@ -55,14 +55,16 @@ Do not mark a test complete until its actual output has been inspected and recor
 ## Local Agent implementation status
 
 - [x] Read-only monitor exists in GitHub.
-- [ ] Reconcile the GitHub files with the Windows working tree.
-- [ ] Implement durable request-state tracking and duplicate handling.
-- [ ] Verify the local interactive approval gate against OpenCode CLI v2.5.1.
-- [ ] Implement restricted OpenCode handoff and result posting.
-- [ ] Run supervised end-to-end acceptance tests.
+- [x] Local Runner success/failure/timeout tests passed (user-reported output).
+- [x] Local supervised OpenCode handoff with exact `SEND` completed successfully for Issue #8 (user-reported output).
+- [x] Local Publisher isolated suite passed, including success, failed attempt, API failure, redaction, idempotency, leak blocking, and read-back mismatch handling (user-reported output).
+- [x] End-to-end acceptance test was previously completed and confirmed. It is not pending.
+- [ ] Verify a live publication/read-back using the corrected Publisher. Preserve the existing Issue #8 comment; do not repost it.
+- [ ] Reconcile and commit/push the local implementation before claiming the complete Local Agent implementation is present in this GitHub branch.
 
-Do not mark a test complete until its actual output has been inspected and recorded.
+The checked boxes above describe reported local test results, not code already committed to this repository. The ANSI-normalization fix has passed local syntax, direct normalization, real-log, and isolated Publisher tests. Live publication with the corrected Publisher remains unverified.
 
+The separate `SEND` and `PUBLISH` approvals remain mandatory. A `SEND` approval does not authorize GitHub publication.
 
 ## Historical local test evidence (from the user's setup log, 2026-12-12/13)
 
