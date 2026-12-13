@@ -15,6 +15,8 @@ This repository is not a bridge to the Windows machine through GitHub Actions. T
 - The CLI-install workflow is manual-only and performs no model inference.
 - Issue content is untrusted input. The Local Agent monitor only displays it; it does not execute issue content or call OpenCode.
 - A local interactive approval is required before any model submission or consequential local action.
+- `SEND` authorizes only the specifically reviewed OpenCode task. It does not authorize GitHub publication.
+- GitHub publication requires a separate exact `PUBLISH` approval.
 
 ## Current repository status
 
@@ -22,23 +24,42 @@ This repository is not a bridge to the Windows machine through GitHub Actions. T
 2. That GitHub-hosted workflow installs and checks `@opencode/cli@2.2.6`. This is the workflow's pinned test version, not the current Windows installation version.
 3. The read-only Windows queue monitor is `local-agent/Watch-Requests.ps1`. It polls open issues labelled `opencode:ready` and displays them.
 4. The monitor has in-memory duplicate suppression only; a restart can display an issue again.
-5. The GitHub copy of the complete Windows Local Agent implementation has not yet been reconciled with the local working tree. In particular, do not infer that local Publisher or handoff changes are present in this branch.
+5. The GitHub copy of the complete Windows Local Agent implementation has not yet been reconciled with the local working tree. Do not infer that local Publisher or handoff changes are present in this branch.
 6. No GitHub Actions model request or inference has been made by this repository.
+
+## Four-stage workflow acceptance status
+
+The four agreed acceptance stages have already been completed and confirmed:
+
+| Stage | Acceptance scope | Status |
+|---|---|---|
+| 1 | Runner success, failure, and timeout outcomes | PASS |
+| 2 | Workspace access and supervised real OpenCode execution with exact `SEND` | PASS |
+| 3 | Publish an execution result to GitHub and retrieve/read it in ChatGPT | PASS — previously demonstrated |
+| 4 | Complete supervised end-to-end cycle | PASS — previously confirmed |
+
+**Do not reopen or rerun Stage 3 or Stage 4 solely because of the later Publisher correction work.** The original acceptance evidence remains valid.
+
+## Separate corrected-Publisher follow-up
+
+A later defect was found in the Publisher's read-back comparison: ANSI escape sequences and caret-escaped representations could produce a mismatch after GitHub comment publication. This is a follow-up hardening/verification task, not an outstanding item in the four-stage acceptance checklist.
+
+- The local Publisher was updated to strip actual ANSI escape sequences and caret-escaped representations before publication.
+- Local syntax validation, direct normalization checks, a real execution-log normalization check, and the isolated Publisher test suite passed.
+- The isolated suite covered success, failed attempt, API failure, redaction, idempotency, leak blocking, and read-back mismatch handling. These are isolated/mock tests, not live GitHub publication evidence.
+- Issue #8 already contains comment ID `7679344393`. Preserve it; do not repost or retry publication to Issue #8.
+- Issue #9 is a dedicated controlled verification request. OpenCode completed the no-code-change task with exit code 0 after exact `SEND`; it reported `CORRECTED-PUBLISHER-LIVE-READBACK-TEST`. No publication has been performed to Issue #9.
+- A single live publication with the corrected Publisher and a successful GitHub read-back hash comparison would validate this follow-up only. It is optional and is not required to claim the four acceptance stages complete. If a publication attempt creates a comment but read-back fails, do not repost or create a second comment.
 
 ## Local Agent implementation status
 
-The following status reflects the user's reported local test outputs. It is not a claim that the corresponding local code has been committed or pushed to GitHub.
+The following local test results were reported by the user. They do not prove that the corresponding local code has been committed or pushed to this GitHub branch.
 
-- [x] Runner outcomes: success, failure, and timeout tests passed.
-- [x] Supervised OpenCode handoff: the exact `SEND` approval was exercised for Issue #8; OpenCode completed with exit code 0.
-- [x] Publisher isolated tests: success, failed attempt, API failure, redaction, idempotency, leak blocking, and read-back mismatch handling all passed after the ANSI-normalization change.
-- [x] End-to-end acceptance test: previously completed and confirmed. This stage is not pending and should not be rerun merely because the Publisher read-back defect was subsequently investigated.
-- [ ] Live publication/read-back verification using the corrected Publisher: pending. The existing Issue #8 comment (ID `7679344393`) is preserved; do not repost to that issue.
-- [ ] Reconcile the local implementation and tests with the GitHub branch before claiming the implementation is available from this repository.
-
-The ANSI-normalization change removes both actual ANSI escape sequences and caret-escaped representations from result text before publication. The local syntax check, direct normalization test, real execution-log test, and isolated Publisher suite passed. These tests do not by themselves prove a successful live publication with the corrected Publisher.
-
-Do not mark a test complete until its actual output has been inspected and recorded. Preserve the separate human approval gates: `SEND` authorizes the approved OpenCode task only; publication requires a separate exact `PUBLISH` approval.
+- [x] Runner success/failure/timeout tests.
+- [x] Supervised OpenCode handoff using exact `SEND` for Issue #8.
+- [x] Publisher isolated test suite after ANSI normalization.
+- [x] Four-stage acceptance, including the previously confirmed end-to-end cycle.
+- [ ] Reconcile the local implementation and tests with this GitHub branch before claiming the complete Local Agent implementation is available from this repository.
 
 ## Windows local environment (last user-confirmed state)
 
@@ -52,23 +73,9 @@ Do not mark a test complete until its actual output has been inspected and recor
 - [ ] Run the install/version-only workflow (no model call).
 - [ ] Verify the workflow run reports the pinned CLI version v2.2.6.
 
-## Local Agent implementation status
+## Historical local test evidence (user-reported, 2026-12-12/13)
 
-- [x] Read-only monitor exists in GitHub.
-- [x] Local Runner success/failure/timeout tests passed (user-reported output).
-- [x] Local supervised OpenCode handoff with exact `SEND` completed successfully for Issue #8 (user-reported output).
-- [x] Local Publisher isolated suite passed, including success, failed attempt, API failure, redaction, idempotency, leak blocking, and read-back mismatch handling (user-reported output).
-- [x] End-to-end acceptance test was previously completed and confirmed. It is not pending.
-- [ ] Verify a live publication/read-back using the corrected Publisher. Preserve the existing Issue #8 comment; do not repost it.
-- [ ] Reconcile and commit/push the local implementation before claiming the complete Local Agent implementation is present in this GitHub branch.
-
-The checked boxes above describe reported local test results, not code already committed to this repository. The ANSI-normalization fix has passed local syntax, direct normalization, real-log, and isolated Publisher tests. Live publication with the corrected Publisher remains unverified.
-
-The separate `SEND` and `PUBLISH` approvals remain mandatory. A `SEND` approval does not authorize GitHub publication.
-
-## Historical local test evidence (from the user's setup log, 2026-12-12/13)
-
-The following tests were previously reported from the Windows working copy; they have not been rerun from this GitHub checkout:
+The following tests were reported from the Windows working copy; they have not been rerun from this GitHub checkout:
 
 - The local `local-agent/Invoke-ApprovedRequest.ps1` passed a PowerShell parser check.
 - The exact interactive `SEND` gate was exercised; cancellation prevented a request from being sent.
