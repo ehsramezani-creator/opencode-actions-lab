@@ -1,9 +1,11 @@
 # Execution and model policy
 
 ## Architecture
+
 ChatGPT <-> GitHub Issues <-> Windows Local Agent <-> OpenCode local API.
 
 ## Stage 1 boundary
+
 - The Local Agent only polls and displays open issues labelled `opencode:ready`.
 - Issue content is untrusted data and is displayed as text only.
 - No issue content is executed as PowerShell, shell, code, or an OpenCode prompt.
@@ -12,6 +14,7 @@ ChatGPT <-> GitHub Issues <-> Windows Local Agent <-> OpenCode local API.
 - No GitHub issue, label, branch, or file is modified by the monitor.
 
 ## Online model preference
+
 - Ollama/local inference is not part of the initial workflow.
 - The intended first inference provider is the online OpenCode provider using a model whose current catalog entry explicitly shows zero input and output price.
 - A model must be selected by exact ID from the current catalog; no automatic model selection or fallback is allowed.
@@ -19,8 +22,21 @@ ChatGPT <-> GitHub Issues <-> Windows Local Agent <-> OpenCode local API.
 - Recheck current price, availability, and provider data-retention terms before enabling inference. "Free" may be temporary and may have rate limits or data-use conditions.
 - No model call is enabled in Stage 1.
 
-## Human approval gates for later stages
-1. User reviews the complete GitHub request.
-2. User explicitly approves sending it to OpenCode.
-3. Before any write-capable operation, user separately approves the exact file/command scope.
-4. Commit and push require separate explicit approval.
+## Human approval gates
+
+1. The user reviews the complete GitHub request.
+2. The exact string `SEND` authorizes only the reviewed task to be sent to OpenCode.
+3. Before any write-capable operation, the user separately approves the exact file/command scope.
+4. GitHub publication requires a separate exact `PUBLISH` approval. `SEND` never implies `PUBLISH`.
+5. Commit and push require separate explicit approval.
+6. If publication creates a comment but read-back verification fails, preserve that comment and do not retry or post a duplicate.
+
+## Acceptance record
+
+The four-stage acceptance workflow is already complete:
+- Stage 1: Runner success/failure/timeout — PASS.
+- Stage 2: Workspace access and supervised OpenCode execution with exact `SEND` — PASS.
+- Stage 3: GitHub publication and ChatGPT read-back — PASS, previously demonstrated.
+- Stage 4: supervised end-to-end cycle — PASS, previously confirmed.
+
+The corrected-Publisher live read-back check tracked through Issue #9 is separate, optional follow-up validation. It does not change the completed acceptance status above.
