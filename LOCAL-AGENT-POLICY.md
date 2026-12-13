@@ -40,3 +40,11 @@ The four-stage acceptance workflow is already complete:
 - Stage 4: supervised end-to-end cycle — PASS, previously confirmed.
 
 The corrected-Publisher live read-back check tracked through Issue #9 is separate, optional follow-up validation. It does not change the completed acceptance status above.
+
+## Corrected-Publisher attempt record (2026-12-14)
+
+- Issue #9 received one publication attempt after exact `PUBLISH` approval.
+- GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 / attempt marker.
+- The Publisher nevertheless reported `Comment read-back verification failed: content mismatch`.
+- Preserve the existing comment. Do not retry, repost, or create a duplicate. Diagnose the serialization/hash comparison offline before any future publication test.
+- This follow-up failure does not invalidate the previously completed four-stage acceptance record.
