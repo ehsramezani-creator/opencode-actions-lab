@@ -43,8 +43,7 @@ The corrected-Publisher live read-back check tracked through Issue #9 is separat
 
 ## Corrected-Publisher attempt record (2026-12-14)
 
-- Issue #9 received one publication attempt after exact `PUBLISH` approval.
-- GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 / attempt marker.
-- The Publisher nevertheless reported `Comment read-back verification failed: content mismatch`.
-- Preserve the existing comment. Do not retry, repost, or create a duplicate. Diagnose the serialization/hash comparison offline before any future publication test.
-- This follow-up failure does not invalidate the previously completed four-stage acceptance record.
+- Issue #9 received one publication attempt after exact `PUBLISH` approval. GitHub created comment ID `7680712268`; independent ChatGPT read-back confirmed exactly one comment with the expected Issue #9 / attempt marker. The Publisher reported `content mismatch`.
+- Issue #10 received one publication attempt after exact `PUBLISH` approval. GitHub created comment ID `7681111549` for attempt `7ec636e4-4eba-4588-a370-d262067d032c`; independent ChatGPT read-back retrieved the complete comment and confirmed exactly one comment exists. The Publisher reported `content mismatch`: expected length 4580, actual length 4674, first differing index 502 (expected U+0393, actual U+256C). The retrieved execution log contains garbled character sequences. Encoding/serialization is a likely investigation area, not yet a proven root cause.
+- Preserve both existing comments. Do not retry, repost, or create duplicates on Issues #9 or #10. Diagnose the serialization/encoding and hash comparison offline before any future publication test.
+- These follow-up failures do not invalidate the previously completed four-stage acceptance record.
