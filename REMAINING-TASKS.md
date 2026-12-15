@@ -2,14 +2,6 @@
 
 Last updated: 2026-12-15
 
-## Completed evidence (removed from the open checklist)
-
-- The four original acceptance stages remain accepted; corrected Publisher live verification on Issue #12 passed, including Publisher and independent ChatGPT read-back.
-- PR #16 (Local Agent source transfer and clone-path fixes) and PR #20 (documentation reconciliation) are merged.
-- Stage 5 prepared-clone Runner test on Issue #19 passed with exact `SEND`; do not reuse Issues #17–#19.
-- Stage 6 VS Code live-output test on Issue #13 passed: Runner completed, stdout/stderr-tagged output was streamed to the attempt-specific `.live.txt`, `liveOutputFile` was recorded in persistent state, and the user confirmed live display in the Local Agent Monitor. Attempt: `f6e96e7f-9b4f-43f7-a384-3b741c666151`.
-- Watcher PowerShell parsing and isolated tests of both issue-edit branches passed. These were not live polling/real-process tests.
-
 ## Open tasks
 
 ### 1. Live Watcher process-safety acceptance — highest priority
@@ -21,7 +13,9 @@ Last updated: 2026-12-15
 PR #21: https://github.com/ehsramezani-creator/opencode-actions-lab/pull/21  
 Branch: `fix/watcher-noninterrupting`
 
-**Approval boundary:** A new GitHub test Issue and its title/body edits are external writes. Do not create or modify one until explicitly approved. Do not reuse Issue #13 or any prior approval.
+Issue #23 was executed successfully with exact `SEND` while the Watcher was running, but its title was not changed before the Runner completed. Therefore it provides Runner execution evidence only—not evidence that the Watcher preserves a live child process or transitions the edited Issue after completion. Do not reuse Issue #23 or its approval.
+
+**Approval boundary:** Creating a new GitHub test Issue and changing its title/body are external writes; obtain explicit approval before each new test cycle. Do not reuse prior approvals.
 
 ### 2. Fresh-clone Stage 6 security and reproducibility
 - [ ] Verify runtime permission allow/deny enforcement.
