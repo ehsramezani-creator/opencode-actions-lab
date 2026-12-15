@@ -3,8 +3,7 @@
 Last updated: 2026-12-16
 
 ## Priority 1 — Fresh-clone security and reproducibility
-- [ ] Test OpenCode permission enforcement with safe runtime probes, including .env access protection.
-- [ ] Confirm the pinned model, no automatic/paid fallback, and current availability, pricing, limits, and data-retention terms before any inference.
+- [ ] Test OpenCode runtime permission enforcement with safe probes, including protection against reading/editing .env files and bypasses through shell.
 - [ ] Test synthetic-canary redaction through Runner saved output and the actual Publisher path.
 - [ ] Verify clean-clone reproducibility without copying credentials, machine state, logs, or backups.
 - [ ] Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
