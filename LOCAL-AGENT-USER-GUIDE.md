@@ -8,7 +8,7 @@ This guide records the practical operating sequence demonstrated in the Windows 
 |---|---|---|
 | ChatGPT | Drafts/reviews requests and independently reads GitHub results | Does not execute commands on the Windows PC |
 | GitHub Issue | Carries the task and `opencode:ready` queue label | Issue text is untrusted input |
-| `Watch-Requests.ps1` | Polls and displays eligible open issues | Does not submit tasks to OpenCode or publish; the version currently on `main` can terminate a tracked process if issue content changes |
+| `Watch-Requests.ps1` | Polls issues and maintains persistent request/notification state | Stateful: writes `requests.json` under the shared lock; does not invoke OpenCode or publish; the version on `main` can terminate a tracked process if issue content changes |
 | `Invoke-ApprovedRequest.ps1` | Local supervised handoff from an issue to OpenCode | Requires exact interactive `SEND` |
 | OpenCode CLI | Performs the approved local task | Uses the selected model; verify current pricing/availability first |
 | Result artifact + persistent state | Records attempt, issue, state, and execution output | Required by Publisher |
@@ -39,7 +39,7 @@ The above versions and model are historical user-confirmed values, not a guarant
 
 PR #16 is merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`) and transferred the Local Agent source implementation, including the supervised handoff, state/recovery, Watcher, Publisher, tests, and VS Code extension. Runner and isolated-test clone paths were corrected; the extension's Home-based state/log paths align with Runner and Request-State.
 
-The Watcher on `main` can terminate a tracked process if the related Issue changes. PR #21 proposes to defer that review until the running attempt ends. PowerShell parsing and isolated branch tests passed. Issue #24 verified the post-completion `changed-needs-review` transition and stale-metadata clearing, but the title edit occurred one second before Runner completion and the expected in-run deferral message was not observed. Live child-process preservation during an observed in-run edit remains unverified. PR #21 is still a draft and its change is not in `main`.
+The Watcher is stateful: it acquires the shared lock, updates persistent `requests.json`, and stores notification-suppression flags. It does not invoke OpenCode or publish GitHub comments. The Watcher on `main` can terminate a tracked process if the related Issue changes. PR #21 proposes to defer that review until the running attempt ends. PowerShell parsing and isolated branch tests passed. Issue #25 exercised the actual Windows Watcher: after the title edit, the expected in-run deferral message appeared twice; the Runner completed normally; and the final state became `changed-needs-review` with stale approval/attempt/process metadata cleared. A separate T3 snapshot immediately after the edit was not captured, so PID/fingerprint invariance during that exact interval was not independently sampled. PR #21 is still a draft and its change is not in `main`.
 
 The prepared clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. Do not assume a fresh clone contains these files. Preserve local changes; do not run destructive reset/clean/pull/rebase commands against a dirty or divergent working tree.
 
@@ -71,7 +71,7 @@ From the repository root, the monitor script is:
 .\local-agent\Watch-Requests.ps1
 ```
 
-It polls open issues labelled `opencode:ready` and displays them. It does not submit work to OpenCode or publish comments. The Watcher version currently on `main` can terminate a tracked process when issue content changes, so do not treat it as strictly read-only. A non-interrupting correction has been made in the Stage 6 working clone but is not yet committed or merged; verify that correction is present before describing the Watcher as observational. It has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution. Automatic sign-in startup is intentionally disabled; do not recreate the removed Scheduled Task.
+It polls open issues labelled `opencode:ready`, maintains persistent request state in `requests.json` under the shared lock, and persists notification-suppression flags. It does not submit work to OpenCode or publish comments. The Watcher version currently on `main` can terminate a tracked process when issue content changes; PR #21 proposes the non-interrupting correction. Duplicate-notification suppression is persisted in request state, not only in memory. Displaying an issue does not approve execution. Automatic sign-in startup is intentionally disabled; do not recreate the removed Scheduled Task.
 
 ### Step C — Submit to OpenCode (exact SEND)
 
@@ -221,7 +221,7 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 
 ## 9. What is not yet complete
 
-- Live Windows process-preservation acceptance of the non-interrupting Watcher correction in PR #21. Issue #24 verified only the post-completion review transition; use a new dedicated Issue with enough runtime for the Watcher to poll after the edit, then review PR #21 and merge only with separate explicit approval.
+- Runner changed-fingerprint stale process-identity cleanup and regression coverage; see `REMAINING-TASKS.md`. Issue #25 has completed the actual Watcher in-run deferral and post-completion transition test. PR #21 remains a draft and requires separate explicit approval before merge.
 - Remaining fresh-clone Stage 6 checks: permission enforcement, model no-fallback, redaction, reproducibility, Publisher approval/read-back, and final supervised integration.
 - VS Code task/restart and child-process lifecycle acceptance. Live output display and attempt-specific output registration passed on Issue #13; do not repeat that test.
 - Optional manual GitHub Actions CLI-install workflow confirmation, if that separate CI check is required.
