@@ -45,7 +45,7 @@ Acceptance checklist:
 - [ ] Verify independent stdout/stderr capture through the actual Runner path, not only the standalone probe.
 - [ ] Verify request fingerprint, single execution, persistent state, lock handling, and safe recovery behavior.
 - [ ] Verify Publisher exact `PUBLISH` gate, one-comment behavior, read-back/hash check, and no-retry handling. Use a new dedicated test issue; never reuse #17, #18, or #19.
-- [ ] Verify Watcher startup registration and persistence after sign-out/restart; do not claim this from manual polling.
+- [ ] Verify manual Watcher launch and its issue-change process-termination behavior; automatic startup registration/persistence is intentionally out of scope.
 - [ ] Verify VS Code live activity output and task behavior, including restart.
 - [ ] Verify fresh-clone reproducibility and document all required local configuration without committing credentials or machine-specific secrets.
 - [ ] Perform one supervised final end-to-end run with explicit `SEND` and separate explicit `PUBLISH`, then independently read back the result from GitHub.
@@ -121,6 +121,17 @@ This is the successful live proof of the corrected Publisher's actual GitHub POS
 | #12 | `7681488021` | Successful corrected-Publisher live verification |
 
 Never rerun the Publisher on Issues #8, #9, #10, or #11. Never repost the Issue #12 result. If a future publish creates a comment but read-back fails, preserve the comment, independently inspect GitHub, and do not retry.
+
+## Static source review findings — 2026-12-15
+
+The PR #16 source review was static only; no Windows runtime test was performed during that review.
+
+- **Clone blocker 1:** `Invoke-ApprovedRequest.ps1` hardcodes `$HOME\opencode-actions-lab`, so it is not clone-independent.
+- **Clone blocker 2:** `Test-Runner-Isolated.ps1` reads Runner source from the original `$HOME\opencode-actions-lab` path instead of the current clone.
+- **Watcher policy mismatch:** `Watch-Requests.ps1` can terminate a tracked process when an issue changes; it is not strictly read-only. Watcher remains manual-start only; automatic startup is not required.
+- **VS Code path decision:** `vscode-extension/extension.js` resolves state/log locations under Home rather than the active workspace. Align this deliberately with the intended clone model.
+
+These are unresolved findings, not runtime test results. PR #16 must not be considered merge-ready until the clone blockers and policy/path decisions are resolved.
 
 ## Repository synchronization status
 
