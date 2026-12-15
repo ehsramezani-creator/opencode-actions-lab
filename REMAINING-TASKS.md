@@ -1,70 +1,48 @@
 # Remaining Tasks — OpenCode Automation
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
-## Current status at a glance
+## Completed work — removed from the open checklist
+- Original four acceptance stages: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end.
+- PR #16 source transfer and clone-path corrections; PR #20 documentation alignment.
+- Publisher UTF-8 live verification on Issue #12, including Publisher read-back and independent ChatGPT read-back.
+- VS Code live-output display and attempt-specific output registration on Issue #13. Do not repeat.
+- Watcher actual Windows issue-edit runtime test on Issue #25: in-run deferral was observed, Runner completed normally, and final state became changed-needs-review with stale approval/attempt/process metadata cleared. The missing intermediate T3 snapshot remains a documented evidence limitation.
+- Stage 5 prepared-clone Runner stream test: child stdout/stderr markers were captured independently without cross-contamination.
+- Prepared-clone Runner regression test: fingerprint reconciliation cleared stale approval, attempt, and four process identity fields; dedicated regression test PASS; isolated success/failure/timeout tests PASS.
 
-- Four original acceptance stages: **PASS — already accepted; do not repeat without a specific failure or invalidating change.**
-- Static review of PR #16: the required source files and Request-State dependency are present; fixed model/no-fallback logic, SEND/PUBLISH gates, fingerprint checks, Publisher idempotency, process cleanup, Recovery validation, locking, and redaction were confirmed in code.
-- PR #16: **MERGED** into `main` on 2026-12-15. Runner and isolated-test clone paths were corrected; VS Code State/Log paths were confirmed aligned with Runner/Request-State. Watcher issue-change behavior remains unresolved. Full final code review was not evidenced before merge.
-- Documentation PR #20 remains open; its four project documents have now been corrected on the PR branch. Merge remains pending separate approval.
-- Watcher: **manual start is the chosen operating mode**. Automatic Windows sign-in startup is intentionally not required; do not recreate the removed Scheduled Task unless the user changes this decision.
-- Fresh-clone acceptance: **partial**. Latest recorded Master Test Suite result is 24 PASS, 0 FAIL, 7 NOT VERIFIED. NOT VERIFIED items are not passes.
-- VS Code live monitor: core display was exercised earlier, but final clone-integrated runtime acceptance remains open.
-- Issue #17: execution evidence exists, but its issue body prohibited Publisher/publication while a result comment was nevertheless created. This is a policy/evidence contradiction; do not count Issue #17 as a clean policy-compliant E2E pass and do not rerun it.
+## Remaining work
 
-## Remaining checklist
+### Priority 1 — Fresh-clone security and reproducibility
+- [ ] Verify runtime permission allow/deny enforcement using a controlled, non-destructive probe.
+- [ ] Verify exact model pinning and absence of automatic/paid fallback; confirm current availability, price, limits, and retention before any inference.
+- [ ] Verify Runner saved-output and Publisher redaction with synthetic canary strings only.
+- [ ] Verify clean-clone configuration/reproducibility without copying credentials, machine state, logs, or backups.
+- [ ] Re-run only the historical NOT VERIFIED checks; preserve the 24 PASS / 0 FAIL / 7 NOT VERIFIED baseline as historical evidence.
 
-### 1. Remaining PR #16 follow-up — OPEN
-- [ ] Resolve Watcher policy: `Watch-Requests.ps1` can terminate an existing process when Issue content changes. The user chose to defer this correction; keep it open and do not claim the Watcher is strictly read-only.
-- [ ] Complete/document a full final code review of PR #16. The PR was merged, but the attempted `gh pr diff 16 --stat` command was unsupported and the full diff review was not evidenced.
-- Evidence: PR #16 is `MERGED`; merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`; merged at `2026-12-15T19:08:39Z`. The user ran the checks in clone `C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage6-20261215-222635`. The isolated Runner test was simulated (mock CLI), not a real OpenCode runtime test.
+### Priority 2 — VS Code and child-process lifecycle
+- [ ] Verify VS Code task execution and extension/Watcher restart behavior.
+- [ ] Verify child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
+- Issue #13 live output display/attempt-specific output registration is accepted and closed; do not repeat it.
 
-### 2. Reconcile documentation into `main` — OPEN
-- [ ] Re-read the updated PR branch and merge the documentation update only after the checklist and root documentation agree; merge requires separate user approval.
-- Evidence: PR #20 is open, base `main`, head `docs/stage5-clone-acceptance-stage6`; its head advanced through documentation commits `66c26b7c6e706c08cf883cf08bf39625e1fde489`, `9657101716387bf302f9cc9b05951147e50caeb7`, `78bb27ff5044a752de63075c1e8c5589c0f9b9fd`, and `157b984201c429c32d1038016a43e22f2e8fbcc2`. Verify current PR metadata before merging.
+### Priority 3 — Clone Publisher and supervised integration
+- [ ] Verify clone-specific exact PUBLISH gate, single-comment behavior, read-back/hash check, and independent ChatGPT read-back on a new dedicated test Issue.
+- [ ] After priorities 1–2, run only necessary supervised integration with separate exact SEND and PUBLISH approvals.
+- [ ] Preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
+- [ ] Never reuse Issues #8–#12 or #17–#25.
 
-### 3. Finish fresh-clone installation/runtime acceptance — IN PROGRESS
-- [ ] Resolve the seven NOT VERIFIED checks using the actual suite report as the authority; do not convert them to PASS without evidence.
-- [ ] Provide and validate the required safe OpenCode project configuration in the clone; do not copy secrets or blindly import local-only configuration.
-- [ ] Verify deny-by-default/runtime permission enforcement, fixed model/no fallback, saved-output redaction, current model availability/cost, and clone-local paths.
-- [ ] Verify Watcher and VS Code tasks/extensions in the clone without depending on files from the original working copy.
-- [ ] Re-run only the failed or NOT VERIFIED clone-specific checks, not the four previously accepted stages.
+### Priority 4 — Optional repository workflow
+- [ ] Run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
 
-### 4. Complete VS Code live-monitor acceptance — OPEN
-- [ ] Reload the final clone extension version and verify that it follows the agreed clone-local state/log paths.
-- [ ] Verify real live output and request-state updates from an actual supervised run; do not use simulated output.
-- [ ] Confirm stdout/stderr capture behavior and cleanup/no leftover child process as part of this focused runtime test.
-- No SEND, PUBLISH, commit, or push is implied by this checklist item.
+## Open pull requests and boundaries
+- PR #21 Watcher non-interrupting correction: actual Issue #25 Windows runtime test passed; PR remains draft and unmerged. Review/merge requires separate explicit approval.
+- PR #26 Runner fingerprint reconciliation: implementation and focused/isolated tests are complete in the prepared Windows clone. Only PR-branch parity rerun and review/merge remain; do not list the completed implementation/tests as open work. PR remains draft and unmerged.
+- PR #22 contains this documentation update and remains unmerged.
 
-### 5. Final clone-based supervised integration — OPEN, LIMITED SCOPE
-- [ ] After tasks 1–4 are complete, perform one controlled integration test in the prepared clone only where required.
-- [ ] Obtain exact interactive `SEND` approval before any OpenCode execution.
-- [ ] Obtain separate exact interactive `PUBLISH` approval before any GitHub result comment.
-- [ ] Preserve the issue, attempt, exit code, result artifact, publication comment ID, and independent read-back evidence.
-- [ ] Do not repeat Issues #8–#12 or #17. Issue #12 remains the successful corrected-Publisher live verification; Issue #17 has the policy contradiction described above.
-- The four original acceptance stages are already accepted; this item is only for the remaining clone-specific integration gaps.
-
-## Explicitly out of scope unless the user changes the decision
-
-- Automatic Windows sign-in startup for Watcher. The Scheduled Task was removed by user choice; start Watcher manually when using the chain.
-- Automatic SEND approval, automatic OpenCode execution, automatic PUBLISH approval, or automatic GitHub publication.
-- Any commit/push or PR merge not covered by the user's explicit instruction.
-
-## Verified evidence to preserve
-
-- Original four acceptance stages: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised E2E — all previously accepted PASS. Do not rerun without a concrete reason.
-- Corrected Publisher live verification: Issue #12, attempt `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`, comment `7681488021`; Publisher reported `Published and verified`, and ChatGPT independently read back the same comment.
-- Notification runtime checks: READY FOR SEND on Issue #1 and READY FOR PUBLISH on Issue #2.
-- Fresh-clone baseline: `C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage5-20261215-143519`, branch `sync/local-agent-source-only`, HEAD `a955edb0dfe860726c967b1ec8706b527b1ab45f`.
-- Latest Master Test Suite record: 24 PASS / 0 FAIL / 7 NOT VERIFIED. Keep the report and do not overstate the result.
-- Issue #17 attempt `8673b5f1-7082-43a9-a6ac-8c61bbedd962`; comment `7732604585`. The issue body explicitly prohibited Publisher/publication, while a comment was created. Preserve the evidence, do not repeat the issue, and do not call it a clean policy-compliant E2E pass.
-
-## Safety and execution rules
-
-- Exact `SEND` authorizes only the reviewed execution. It does not authorize publication or Git operations.
-- Exact `PUBLISH` authorizes only the reviewed result publication. It does not authorize commit/push.
-- Notifications are informational only and never constitute approval.
-- Preserve local changes/backups. No destructive reset, clean, pull, or rebase against the user's divergent working copy without a safe plan and explicit approval.
-- Distinguish source-code synchronization from execution-result publication.
-- Mark a task complete only when its own evidence exists.
+## Operating constraints
+- Watcher is manual-start only; automatic Windows sign-in startup is intentionally out of scope.
+- Notifications are informational, never approval.
+- Exact SEND authorizes only reviewed execution. Exact PUBLISH authorizes only reviewed publication. Neither authorizes Git commit/push. PR merge requires separate explicit approval.
+- Preserve local changes, backups, credentials, state, and logs. No destructive reset/clean/pull/rebase against a divergent working tree.
+- Issue #17 contains a publication-policy contradiction; do not count it as a clean policy-compliant E2E pass.
+- Do not reuse historical test Issues #8–#25.
