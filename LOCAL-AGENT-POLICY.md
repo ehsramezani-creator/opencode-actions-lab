@@ -74,3 +74,19 @@ The UTF-8 Publisher correction was separate follow-up hardening. Its real live P
 ## Repository synchronization caveat
 
 The full Windows Local Agent implementation has not yet been reconciled with GitHub `main`. In particular, local `Invoke-ApprovedRequest.ps1` and related local configuration/state files were not present in the inspected remote tree. Do not assume a fresh clone contains the complete local implementation. Preserve the user's local working tree and reconcile source files deliberately before claiming full synchronization.
+
+## Live-output and child-process diagnostic record — Issue #15
+
+The following behavior was verified on the Windows Local Agent:
+
+- The VS Code Local Agent Monitor displays OpenCode output live.
+- The runner captures OpenCode process output and writes it to the attempt's live-output file with [STDOUT] / [STDERR] labels.
+- Issue #15 executed one inline child PowerShell command without reading an external file.
+- Both child markers appeared: CHILD_STDOUT_MARKER and CHILD_STDERR_MARKER.
+- The child command ended with explicit exit 0; OpenCode reported successful invocation. The child exit code was not independently queried.
+- OpenCode exposed the child's output as one combined capture. Therefore independent preservation/routing of child stdout versus child stderr remains unverified.
+
+Issues #13 and #14 are failed/incomplete diagnostic attempts, not evidence of child execution: #13 was blocked by shell permission prompting; #14 was blocked by external-directory permission. Issue #15 is the successful child-execution test.
+
+No Publisher was run and no GitHub comment was created for Issue #15. Diagnostic SEND approval does not imply PUBLISH approval. Preserve this distinction in any future report.
+
