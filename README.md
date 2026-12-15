@@ -93,7 +93,7 @@ Do not infer that a local-only script, configuration, backup, or state file is a
 
 **Stage 5 prepared-clone Runner acceptance: PASS.** A prepared clone passed the direct OpenCode probe and the supervised Runner path using one-time Issue #19 and exact `SEND`. The exact probe ran once with exit status 0; the child stdout and stderr markers were independently captured with no cross-contamination. The Master Test Suite result was 24 PASS, 0 FAIL, 7 NOT VERIFIED.
 
-This does not yet prove pristine-clone installation, Watcher startup persistence, VS Code live behavior, or Publisher acceptance in the clone. The clone's Runner/State patches, local `opencode.json`, and runtime artifacts remain local-only and uncommitted. Do not infer they are present in `main`.
+This does not yet prove pristine-clone installation, manual Watcher issue-change behavior, VS Code live behavior, or Publisher acceptance in the clone. Automatic Watcher startup is intentionally out of scope. The clone's Runner/State patches, local `opencode.json`, and runtime artifacts remain local-only and uncommitted. Do not infer they are present in `main`.
 
 **Stage 6 comprehensive acceptance has started.** It covers model fallback and permission enforcement, redaction, actual Runner stream separation, persistent state/recovery, Publisher approval/read-back, manual Watcher behavior, VS Code live behavior, pristine-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Watcher automatic startup is explicitly out of scope; validate only manual start and its actual issue-change behavior.
 
