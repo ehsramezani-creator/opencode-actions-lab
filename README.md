@@ -87,3 +87,21 @@ Do not infer that a local-only script, configuration, backup, or state file is a
 ## GitHub Actions install-check
 
 `.github/workflows/opencode-install-check.yml` is a separate manual-only workflow. It installs/checks its pinned `@opencode/cli@2.2.6`; this is not the version installed on the Windows machine. It makes no model request or inference. Its workflow run remains a separate checklist item; do not confuse it with the locally verified workflow above.
+
+## Local Agent live-output verification — Issues #13–#15
+
+The Windows Local Agent live-output diagnostic was completed through Issue #15.
+
+| Check | Result |
+|---|---|
+| VS Code Local Agent Monitor live display | PASS |
+| OpenCode process stdout/stderr capture and live-file recording | PASS |
+| Child PowerShell process execution | PASS — Issue #15 |
+| Child stdout and stderr marker production | PASS — both markers observed |
+| Independent child stdout/stderr buffer separation | NOT PROVEN — OpenCode exposed a combined capture |
+| Child exit code | Reported as 0; inferred from explicit exit 0 and successful invocation, not independently queried |
+
+Issue #13 and #14 were earlier incomplete attempts: #13 was blocked by OpenCode permission prompting; #14 was blocked by external-directory permission. Issue #15 avoided external files and successfully ran the inline child command. No Publisher action or GitHub result comment was performed for these diagnostics.
+
+The result proves that child-process output reaches the Local Agent's live capture. It does not prove that the child's two streams remain separately identifiable after OpenCode's shell-tool capture. Do not describe child-stream separation as verified.
+
