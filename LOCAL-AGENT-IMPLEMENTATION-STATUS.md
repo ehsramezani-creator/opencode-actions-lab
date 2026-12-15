@@ -112,7 +112,7 @@ Never rerun the Publisher on Issues #8, #9, #10, or #11. Never repost the Issue 
 | Child stdout marker produced and observed | PASS | `CHILD_STDOUT_MARKER` |
 | Child stderr marker produced and observed | PASS | `CHILD_STDERR_MARKER` |
 | Child exit code | REPORTED 0 | Explicit exit 0 and successful invocation; no independent parent-side query |
-| Independent child stdout/stderr separation | NOT VERIFIED | OpenCode exposed one combined child-output capture |
+| Independent child stdout/stderr separation through the prepared-clone Runner | PASS — Stage 5 prepared-clone Runner test captured child stdout/stderr independently without cross-contamination. Issue #15's combined capture remains historical diagnostic evidence only. | OpenCode exposed one combined child-output capture |
 | Publisher / GitHub comment | NOT RUN | No `PUBLISH` approval; no comment created |
 
 Diagnostic attempts:
