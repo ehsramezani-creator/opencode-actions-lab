@@ -242,7 +242,7 @@ The following checks were performed on the Windows machine:
 - The command ended with explicit exit 0; the reported child exit code is based on the explicit exit and successful invocation, not an independent parent-side exit-code query.
 - The VS Code live monitor and Local Agent live-output file showed the captured output.
 
-**Important limitation:** OpenCode returned the child's stdout and stderr in one combined capture. The markers prove both streams produced output and that output was not lost, but do not prove independent child-stream separation. The Local Agent's `[STDOUT]` / `[STDERR]` labels identify the outer OpenCode process streams.
+**Historical diagnostic limitation:** Issue #15 exposed the child's stdout and stderr as one combined OpenCode capture; that specific diagnostic did not prove independent child-stream separation. A later Stage 5 prepared-clone Runner acceptance separately captured the child stdout and stderr markers independently without cross-contamination. The Runner stream-separation acceptance is therefore complete; do not treat the earlier Issue #15 limitation as current remaining work.
 
 No Publisher was run for Issues #13–#15. Do not publish these diagnostic issues or treat their completed state as proof that every diagnostic assertion passed. A runner state of `completed` means the OpenCode CLI exited successfully; inspect the result artifact and required markers.
 
@@ -250,6 +250,6 @@ No Publisher was run for Issues #13–#15. Do not publish these diagnostic issue
 
 - The eight implementation/integration files above are content-identical between the local working copy and `publish/remaining-local-agent`; no re-transfer of those files is required based on the recorded comparison.
 - A combined remaining acceptance check for the runner and VS Code monitor may be performed without repeating the completed four-stage acceptance or already-passed live-output checks.
-- Independent child stdout/stderr separation remains unverified. Do not broaden permissions merely to pursue it.
+- Stage 5 prepared-clone Runner stdout/stderr separation is complete. Remaining acceptance is limited to fresh-clone security/reproducibility, VS Code task/restart and child-process lifecycle, clone-specific Publisher approval/read-back, and necessary supervised integration with separate exact SEND and PUBLISH.
 - The manual GitHub Actions install-check is separate and remains unconfirmed until a successful workflow run is recorded.
 - Any commit, push, merge, or promotion to `main` requires separate explicit approval.
