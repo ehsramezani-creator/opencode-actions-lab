@@ -30,10 +30,17 @@ Last updated: 2026-12-16
 - Publisher raw-input detector blocked the unsanitized input; sanitized-output detector accepted the sanitized output.
 - Result: PASS at isolated function level only. Runner saved-output and actual Publisher publication paths remain untested.
 
+## Runtime acceptance queued — Issue #27
+- Created a dedicated clean-clone test issue and added the existing opencode:ready queue label.
+- Issue #27 combines the compatible checks for runtime read/edit enforcement on harmless dummy .env files, shell approval-gate behavior, and synthetic-canary inspection through actual Runner saved result/live-output artifacts.
+- The test requires the owner's exact interactive SEND. Any shell prompt to access dummy secret files must be rejected.
+- Issue #27 does not authorize PUBLISH, Git operations, source changes, or access to real secrets.
+- No Runner execution, model inference, or Publisher action has been performed for Issue #27.
+
 ## Remaining work
-1. OpenCode runtime permission enforcement and .env protection, including shell-bypass probes.
-2. Runner saved-output and actual Publisher-path synthetic-canary tests.
-3. Independent clean-clone reproducibility without credentials or machine-specific state.
+1. Complete Issue #27 runtime permission and Runner saved-output canary acceptance.
+2. Test synthetic-canary redaction through the actual Publisher path; separate exact PUBLISH approval required.
+3. Verify clean-clone reproducibility without credentials or machine-specific state.
 4. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery.
 5. Clone-specific Publisher approval, single-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH approvals.
 6. Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
