@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 
 ## Agreed implementation stages
 
@@ -20,10 +20,14 @@ Last updated: 2026-12-13
 - PR #16 transferred the Local Agent source implementation into GitHub `main`; merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`. Fresh-clone configuration/runtime acceptance remains a separate task.
 - The historical README reconciliation was completed in PR #20; later Stage 6 documentation refinements are tracked separately in PR #22.
 
-## Next required work
+## Remaining Stage 6 work
 
-1. Run a safe Runner validation using a new test request; do not reuse Issue #2.
-2. Run `Test-Publisher-Isolated.ps1` and inspect its output before relying on the publisher.
-3. Perform one supervised publication against a new test issue: enter the exact `PUBLISH` gate, then confirm the read-back-verified comment and recorded state.
-4. Verify ChatGPT can retrieve the published result.
-5. Run and record one complete end-to-end test (Stage 4).
+The four original acceptance stages, Publisher isolated suite, Issue #12 live publication/read-back, and independent ChatGPT read-back are complete. Do not repeat them.
+
+1. Fresh-clone security and reproducibility: verify runtime permission allow/deny, exact model/no fallback, synthetic-canary redaction, current model availability/pricing/limits/retention, and safe clone configuration without credentials or machine state.
+2. VS Code task/restart behavior and child-process cleanup after success, failure, timeout, and interrupted/recovered runs. Do not repeat Issue #13 live-output or Stage 5 stream-separation acceptance.
+3. Clone-specific Publisher acceptance: exact PUBLISH gate, single-comment behavior, read-back/hash check, and independent ChatGPT read-back on a new dedicated Issue.
+4. Only after items 1–3, perform necessary supervised integration with separate exact SEND and PUBLISH approvals.
+5. Optional manual GitHub Actions CLI-install workflow only if that separate CI check is required.
+
+PR #21's Issue #25 Watcher runtime test and PR #26's prepared-clone Runner fingerprint tests are complete. Their remaining PR-specific review/branch-parity/merge gates are separate; neither PR is merged.
