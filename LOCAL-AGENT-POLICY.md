@@ -12,6 +12,8 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 - The Watcher retrieves and displays open issues labelled `opencode:ready`; it does not submit issue text to OpenCode or publish GitHub comments. However, the version on `main` can terminate a tracked process when issue content changes, so it is not strictly read-only.
 - PR #21 (`fix/watcher-noninterrupting`) proposes to leave a running process and its attempt identity untouched when an Issue changes, then defer review until the attempt is no longer running. Windows PowerShell parsing and isolated tests of the extracted change-detection branch passed on 2026-12-15. The live Watcher polling loop and real child-process behavior remain untested; the correction is not yet in `main`.
 - Watcher is started manually. Automatic sign-in startup and the removed Scheduled Task are intentionally out of scope.
+- Stage 6 live VS Code output acceptance passed on Issue #13: attempt-specific output was recorded and the user confirmed live display. This does not establish VS Code task/restart or child-process lifecycle acceptance.
+- The non-interrupting Watcher change in PR #21 has only parser and isolated branch-test evidence. Live polling and real child-process behavior remain unverified; use a new dedicated test Issue only after explicit approval for that external write.
 - A separate supervised handoff script is responsible for presenting a request and obtaining interactive approval before OpenCode is called.
 - The Publisher is a distinct operation and must obtain its own interactive approval.
 - A GitHub comment is an external write. A commit or push is a separate external write and requires its own approval.
