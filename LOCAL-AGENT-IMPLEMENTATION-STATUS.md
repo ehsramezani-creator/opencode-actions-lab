@@ -19,11 +19,17 @@ Last updated: 2026-12-15
 - Isolated execution of the actual extracted change-detection branch passed for both cases: edit while running; edit after completion.
 - These tests did not run the actual Watcher polling loop or a real child process. PR #21 remains a draft and is not merged into `main`. Do not claim full Watcher runtime acceptance.
 
+### Stage 6 VS Code live-output result — PASS
+- Issue #13 completed under exact interactive `SEND`; attempt `f6e96e7f-9b4f-43f7-a384-3b741c666151`.
+- Runner recorded stdout/stderr-tagged output in the attempt-specific `.live.txt` and persisted `liveOutputFile` and `progressAtUtc`.
+- The user confirmed that the Local Agent Monitor displayed output live.
+- This closes live-output display/registration only. Task/restart behavior and child-process cleanup remain open.
+
 ## Remaining acceptance work
 1. Run the actual Watcher in Windows and verify Issue edits during a registered running process do not stop it or alter its active attempt; verify the edit is flagged for review after completion.
 2. Review PR #21 and merge only with separate explicit user approval after runtime acceptance.
 3. Complete the remaining fresh-clone Stage 6 checks: model no-fallback, runtime permission allow/deny, saved-output redaction, current model availability/cost, Publisher approval/read-back, and reproducibility.
-4. Complete VS Code live-monitor/task/restart acceptance using an actual supervised run, including stream capture and process cleanup.
+4. Complete remaining VS Code task/restart and child-process lifecycle acceptance. Live monitor output and stream-file registration are already verified on Issue #13.
 5. Perform only the necessary final supervised integration checks, with separate exact `SEND` and `PUBLISH` approvals.
 6. Run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
 
