@@ -9,8 +9,9 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 ## Trust boundaries
 
 - GitHub issue titles and bodies are untrusted data.
-- The queue monitor only retrieves and displays open issues labelled `opencode:ready`.
-- The monitor does not execute issue text, call OpenCode, modify files, or publish comments.
+- The Watcher retrieves and displays open issues labelled `opencode:ready`; it does not submit issue text to OpenCode or publish GitHub comments.
+- Important behavior: current Watcher code can terminate a tracked process when the corresponding issue content changes. It is therefore not strictly read-only and must be treated as a process-control surface until implementation and policy are aligned.
+- Watcher is started manually. Automatic sign-in startup and the removed Scheduled Task are intentionally out of scope.
 - A separate supervised handoff script is responsible for presenting a request and obtaining interactive approval before OpenCode is called.
 - The Publisher is a distinct operation and must obtain its own interactive approval.
 - A GitHub comment is an external write. A commit or push is a separate external write and requires its own approval.
@@ -22,7 +23,7 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 - The historical model `opencode/deepseek-v4.1-flash-free` was used successfully, but historical availability does not guarantee current availability or zero cost.
 - No paid model, paid fallback, or automatic model selection is allowed.
 - If the selected model is unavailable, rate-limited, or no longer explicitly free, stop and ask. Do not silently substitute another model.
-- No model call is made by the read-only queue monitor.
+- No model call is made by the Watcher.
 
 ## Required approval sequence
 
@@ -84,6 +85,6 @@ This evidence is bounded: the clone contained local-only Runner/State patches, a
 
 Issues #17, #18, and #19 are one-time requests. Never rerun or republish against them.
 
-Stage 6 is now the comprehensive acceptance phase. It must cover runtime permission enforcement (including denied probes), no model fallback, synthetic-canary redaction, actual Runner stream capture, persistent state/recovery, Publisher approval and read-back, Watcher startup persistence, VS Code live output/restart, fresh-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Use new dedicated test issues for any new external-write test; do not create or publish without explicit approval.
+Stage 6 is now the comprehensive acceptance phase. It must cover runtime permission enforcement (including denied probes), no model fallback, synthetic-canary redaction, actual Runner stream capture, persistent state/recovery, Publisher approval and read-back, manual Watcher launch and issue-change process-termination behavior, VS Code live output/restart, fresh-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Use new dedicated test issues for any new external-write test; do not create or publish without explicit approval.
 
 No paid fallback, automatic publication, implicit Git write, or broad permission grant is allowed. A failed or rejected one-time test must not be retried under the same issue.
