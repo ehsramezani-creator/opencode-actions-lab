@@ -222,8 +222,8 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 ## 9. What is not yet complete
 
 - Live Windows runtime acceptance of the non-interrupting Watcher correction in PR #21, followed by review and separately approved merge.
-- Remaining fresh-clone Stage 6 checks, including permission enforcement, model no-fallback, redaction, Publisher approval, and final supervised integration.
-- VS Code live-monitor/task/restart acceptance using an actual supervised run.
+- Remaining fresh-clone Stage 6 checks: permission enforcement, model no-fallback, redaction, reproducibility, Publisher approval/read-back, and final supervised integration.
+- VS Code task/restart and child-process lifecycle acceptance. Live output display and attempt-specific output registration passed on Issue #13; do not repeat that test.
 - Optional manual GitHub Actions CLI-install workflow confirmation, if that separate CI check is required.
 
 The four original acceptance stages and corrected Publisher live verification remain accepted; do not repeat them without a concrete reason.
