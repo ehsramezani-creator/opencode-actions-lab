@@ -8,7 +8,7 @@ This guide records the practical operating sequence demonstrated in the Windows 
 |---|---|---|
 | ChatGPT | Drafts/reviews requests and independently reads GitHub results | Does not execute commands on the Windows PC |
 | GitHub Issue | Carries the task and `opencode:ready` queue label | Issue text is untrusted input |
-| `Watch-Requests.ps1` | Polls and displays eligible open issues | Read-only; does not execute OpenCode |
+| `Watch-Requests.ps1` | Polls issues and maintains persistent request/notification state | Stateful: writes `requests.json` under the shared lock; does not invoke OpenCode or publish; the version on `main` can terminate a tracked process if issue content changes |
 | `Invoke-ApprovedRequest.ps1` | Local supervised handoff from an issue to OpenCode | Requires exact interactive `SEND` |
 | OpenCode CLI | Performs the approved local task | Uses the selected model; verify current pricing/availability first |
 | Result artifact + persistent state | Records attempt, issue, state, and execution output | Required by Publisher |
@@ -37,9 +37,12 @@ The above versions and model are historical user-confirmed values, not a guarant
 
 ## 3. Repository synchronization warning
 
-The GitHub `main` branch was inspected and contains `local-agent/Watch-Requests.ps1` and `local-agent/Publish-ExecutionResult.ps1`, but it did **not** contain the complete local Windows handoff implementation. The user's local working copy had `local-agent/Invoke-ApprovedRequest.ps1` and local configuration/state components.
+PR #16 is merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`) and transferred the Local Agent source implementation, including the supervised handoff, state/recovery, Watcher, Publisher, tests, and VS Code extension. Runner and isolated-test clone paths were corrected; the extension's Home-based state/log paths align with Runner and Request-State.
 
-Therefore, do not assume a fresh clone is ready to run the full workflow. Use the existing, known-good local working copy. Do not run `git reset --hard`, destructive cleanup, blind pull, or rebase against a dirty/diverged working tree. Reconcile local-only source code separately and preserve local changes.
+The Watcher is stateful: it acquires the shared lock, updates persistent `requests.json`, and stores notification-suppression flags. It does not invoke OpenCode or publish GitHub comments. The Watcher on `main` can terminate a tracked process if the related Issue changes. PR #21 proposes to defer that review until the running attempt ends. PowerShell parsing and isolated branch tests passed. Issue #25 exercised the actual Windows Watcher: after the title edit, the expected in-run deferral message appeared twice; the Runner completed normally; and the final state became `changed-needs-review` with stale approval/attempt/process metadata cleared. A separate T3 snapshot immediately after the edit was not captured, so PID/fingerprint invariance during that exact interval was not independently sampled. PR #21 is still a draft and its change is not in `main`.
+
+The prepared clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. Do not assume a fresh clone contains these files. Preserve local changes; do not run destructive reset/clean/pull/rebase commands against a dirty or divergent working tree.
+
 
 ## 4. Normal request lifecycle
 
@@ -65,10 +68,10 @@ Keep the task narrow. Never put secrets in an issue.
 From the repository root, the monitor script is:
 
 ```powershell
-.local-agentWatch-Requests.ps1
+.\local-agent\Watch-Requests.ps1
 ```
 
-It polls open issues labelled `opencode:ready` and displays them. It is read-only and has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution.
+It polls open issues labelled `opencode:ready`, maintains persistent request state in `requests.json` under the shared lock, and persists notification-suppression flags. It does not submit work to OpenCode or publish comments. The Watcher version currently on `main` can terminate a tracked process when issue content changes; PR #21 proposes the non-interrupting correction. Duplicate-notification suppression is persisted in request state, not only in memory. Displaying an issue does not approve execution. Automatic sign-in startup is intentionally disabled; do not recreate the removed Scheduled Task.
 
 ### Step C — Submit to OpenCode (exact SEND)
 
@@ -76,7 +79,7 @@ From the existing local repository working copy:
 
 ```powershell
 Set-Location "C:\Users\ehsra\opencode-actions-lab"
-.local-agent\Invoke-ApprovedRequest.ps1 -IssueNumber <ISSUE_NUMBER>
+.\local-agent\Invoke-ApprovedRequest.ps1 -IssueNumber <ISSUE_NUMBER>
 ```
 
 Replace `<ISSUE_NUMBER>` with the actual issue number.
@@ -216,10 +219,54 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 | #11 | `7681396460` | UTF-8 diagnostic only; no Local Agent attempt state |
 | #12 | `7681488021` | Successful live Publisher verification; do not repost |
 
-## 9. What is not yet complete
+## 9. Remaining acceptance work
 
-- The full local Windows implementation has not been reconciled into GitHub `main`; a fresh clone is not yet a complete reproduction.
-- Local-only handoff/configuration/state source files need a deliberate source-code-only audit and controlled synchronization.
-- The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
+The following items are already complete and must not be treated as remaining or repeated: Runner stdout/stderr separation in the prepared clone; actual Windows Watcher issue-edit deferral and post-completion transition on Issue #25 (with the documented missing intermediate T3 snapshot); VS Code live output and attempt-specific output registration on Issue #13; and Runner changed-fingerprint reconciliation with focused regression plus isolated success/failure/timeout tests in the prepared clone. Their evidence is recorded in `REMAINING-TASKS.md` and `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`.
 
-The four-stage acceptance and the corrected Publisher live verification are complete. These remaining repository/CI tasks do not invalidate those results.
+Open work is limited to fresh-clone security/reproducibility, VS Code task/restart and child-process lifecycle, clone-specific Publisher approval/read-back, and only the necessary supervised integration with separate exact SEND and PUBLISH. The optional manual GitHub Actions CLI-install workflow is required only if that separate CI check is desired. PR #21 and PR #26 remain draft/unmerged; PR review/integration is separate from the completed tests. The four original acceptance stages and corrected Publisher live verification remain accepted; do not repeat them without a concrete reason.
+
+
+## 10. Stage 5 fresh-clone result (2026-12-15)
+
+A prepared clone was tested at:
+
+```text
+C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage5-20261215-143519
+```
+
+Verified:
+- Master Test Suite: 24 PASS, 0 FAIL, 7 NOT VERIFIED.
+- Direct OpenCode execution of the restricted probe: PASS.
+- Runner-mediated execution using fresh Issue #19 and exact `SEND`: PASS.
+- Exact probe executed once; child exit code 0; stdout/stderr markers were independently captured without cross-contamination.
+- Runner log: `.stage5-runtime\logs\issue-19-b62e8b59-7448-4d0a-8cb0-7a5586db4a1e.txt`.
+
+Do not reuse Issues #17, #18, or #19. Each was a one-time execution request.
+
+Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone had local-only Runner/State changes, local `opencode.json`, and runtime files; those were not committed or pushed. This Stage 5 test alone does not prove manual Watcher issue-change behavior, VS Code live UI, or Publisher acceptance in that clone. Those first two items were separately accepted later: Watcher issue-edit deferral on Windows in Issue #25, and VS Code live-output display/attempt-specific registration on Issue #13. Clone-specific Publisher acceptance and VS Code task/restart plus child-process lifecycle remain open. Watcher auto-start is intentionally out of scope.
+
+## 11. Stage 6 — comprehensive acceptance
+
+Stage 6 is in progress. Completed acceptance items are closed: prepared-clone Runner stdout/stderr separation; actual Windows Watcher issue-edit deferral and post-completion transition on Issue #25 (with the documented intermediate-snapshot limitation); VS Code live output and attempt-specific output registration on Issue #13; and Runner fingerprint reconciliation with focused regression plus isolated success/failure/timeout tests in the prepared clone. Do not repeat these tests.
+
+Remaining required work:
+1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, synthetic-canary redaction, current availability/price/limits/retention, and safe configuration without credentials or machine state.
+2. VS Code task execution and extension/Watcher restart behavior; child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
+3. Clone-specific Publisher exact PUBLISH gate, single-comment behavior, read-back/hash check, and independent ChatGPT read-back on a new dedicated test Issue.
+4. Only after the preceding checks, necessary supervised integration with separate exact SEND and PUBLISH approvals.
+5. Optional manual GitHub Actions CLI-install workflow only if that separate CI check is required.
+
+Do not claim Stage 6 complete until the remaining items have evidence. Do not reuse Issues #8–#25. No automatic publication, paid fallback, or implicit Git writes.
+
+
+## Stage 6 current remaining priorities
+
+Runner changed-fingerprint reconciliation is complete and tested in the prepared Windows clone: stale approval, attempt, and process identity metadata are cleared; the focused regression test and isolated Runner success/failure/timeout suite passed. PR #26 carries the change and remains draft/unmerged; rerunning the tests against that PR branch is a separate PR-validation gate, not an open implementation task.
+
+Remaining acceptance priority:
+1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, synthetic-canary redaction, current model availability/price/limits/retention, and safe configuration without copying credentials or machine state.
+2. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery. Do not repeat Issue #13 live-output acceptance.
+3. Clone Publisher exact PUBLISH, one-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH.
+4. Optional manual GitHub Actions CLI-install workflow only if required.
+
+PR #21's actual Watcher runtime test on Issue #25 passed with the documented intermediate-snapshot limitation; PR #21 remains draft/unmerged. Watcher remains manually started; do not recreate automatic sign-in startup.
