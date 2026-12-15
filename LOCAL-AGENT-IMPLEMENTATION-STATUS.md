@@ -129,8 +129,8 @@ Do not interpret the Local Agent request state `completed` by itself as proof th
 | Local Agent source files on working branch | COMPLETE — 8/8 MATCH | No re-transfer required |
 | VS Code extension and task files on working branch | COMPLETE — 3/3 MATCH | No re-transfer required |
 | Documentation consistency | Updated in this documentation commit | Review this branch's resulting commit |
-| Combined remaining runner/VS Code acceptance check | PENDING | Run once, scoped only to remaining acceptance criteria; do not repeat Stages 1–4 or passed diagnostics |
-| Independent child stdout/stderr separation | NOT VERIFIED | Leave as a documented limitation unless a safe, narrow test is justified |
+| Remaining VS Code/child-process lifecycle acceptance | PENDING | Verify VS Code task execution/restart and child-process cleanup after success, failure, timeout, and interrupted/recovered runs. Do not repeat Issue #13 live-output or Stage 5 stream-separation acceptance. |
+| Independent child stdout/stderr separation through the prepared-clone Runner | PASS | Stage 5 prepared-clone Runner test captured child stdout/stderr independently without cross-contamination; Issue #15's combined capture is historical diagnostic evidence only. |
 | GitHub Actions manual install-check | NOT VERIFIED | Confirm a successful manual workflow run only if required |
 | Promotion/merge to `main` | NOT DONE | Requires separate review and explicit approval |
 
