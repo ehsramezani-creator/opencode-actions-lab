@@ -39,7 +39,7 @@ The above versions and model are historical user-confirmed values, not a guarant
 
 PR #16 is merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`) and transferred the Local Agent source implementation, including the supervised handoff, state/recovery, Watcher, Publisher, tests, and VS Code extension. Runner and isolated-test clone paths were corrected; the extension's Home-based state/log paths align with Runner and Request-State.
 
-The Watcher on `main` can terminate a tracked process if the related Issue changes. PR #21 proposes to defer that review until the running attempt ends. PowerShell parsing and isolated branch tests passed. Issue #23 completed under exact `SEND` while the Watcher was running, but its title was not changed before completion; therefore live process-preservation and post-completion review behavior remain untested. PR #21 is still a draft and its change is not in `main`.
+The Watcher on `main` can terminate a tracked process if the related Issue changes. PR #21 proposes to defer that review until the running attempt ends. PowerShell parsing and isolated branch tests passed. Issue #24 verified the post-completion `changed-needs-review` transition and stale-metadata clearing, but the title edit occurred one second before Runner completion and the expected in-run deferral message was not observed. Live child-process preservation during an observed in-run edit remains unverified. PR #21 is still a draft and its change is not in `main`.
 
 The prepared clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. Do not assume a fresh clone contains these files. Preserve local changes; do not run destructive reset/clean/pull/rebase commands against a dirty or divergent working tree.
 
@@ -221,7 +221,7 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 
 ## 9. What is not yet complete
 
-- Live Windows runtime acceptance of the non-interrupting Watcher correction in PR #21. Issue #23 was consumed without an edit during its running window; use a new dedicated Issue after explicit approval, then review PR #21 and merge only with separate explicit approval.
+- Live Windows process-preservation acceptance of the non-interrupting Watcher correction in PR #21. Issue #24 verified only the post-completion review transition; use a new dedicated Issue with enough runtime for the Watcher to poll after the edit, then review PR #21 and merge only with separate explicit approval.
 - Remaining fresh-clone Stage 6 checks: permission enforcement, model no-fallback, redaction, reproducibility, Publisher approval/read-back, and final supervised integration.
 - VS Code task/restart and child-process lifecycle acceptance. Live output display and attempt-specific output registration passed on Issue #13; do not repeat that test.
 - Optional manual GitHub Actions CLI-install workflow confirmation, if that separate CI check is required.
