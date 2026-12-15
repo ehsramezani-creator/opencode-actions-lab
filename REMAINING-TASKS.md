@@ -1,19 +1,21 @@
 # Remaining Tasks — OpenCode Automation
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 ## Open tasks
 
-### 1. Live Watcher process-preservation acceptance — highest priority
-- [ ] On Windows, run the actual Watcher with a new dedicated supervised request that remains active long enough for at least one Watcher poll after the Issue title is edited.
-- [ ] While Runner is confirmed `running`, record the attempt ID, PID, and active fingerprint; edit the Issue title; verify the Watcher reports that it deferred the edit and that the child process and all three identifiers remain unchanged.
-- [ ] After Runner completion, verify `changed-needs-review` and cleared approval, attempt, and process metadata.
-- [ ] Review PR #21; merge only after runtime evidence and separate explicit approval.
+### 1. Runner/Watcher lifecycle hardening and documentation alignment — highest priority
+- [ ] Fix the Runner's changed-fingerprint reconciliation path so it clears stale `processId`, `processStartTimeUtc`, `processPath`, and `processRegisteredAtUtc` together with `approvalAtUtc` and `attemptId`.
+- [ ] Add a focused regression test proving all stale approval/attempt/process identity fields are cleared when changed content is reconciled before a new execution.
+- [ ] Update the five operator documents to describe the Watcher accurately as a stateful, persistent monitor: it writes `requests.json`, uses the shared lock, and persists notification-suppression flags, while never invoking OpenCode or publishing GitHub comments.
+- [ ] Correct the User Guide Watcher command path and replace the obsolete "in-memory duplicate suppression" description with persistent-state behavior.
+- [ ] Run the combined PowerShell parser, focused state-transition tests, and existing relevant isolated tests against the prepared Windows clone.
+
+**Completed Issue #25 runtime evidence:** The initial T3 snapshot showed state `running`, attempt `ebb0ba84-760d-4499-ac87-3c8fc7a4dce1`, PID `16284`, and fingerprint `217d2ba8dc468cb642e9cfd85b0317d859d9a88264a4db09297173a62b968859`; the child was `opencode-cli`. After the title edit, the actual T1 Watcher printed `ISSUE CHANGED WHILE RUNNING — review after completion.` twice, then `CHANGED REQUEST #25 — REVIEW REQUIRED`. T2 completed normally and saved the result artifact. Final T3 showed `changed-needs-review` with `approvalAtUtc`, `attemptId`, and `processId` cleared. This confirms the live Watcher deferred the edit and did not interrupt the Runner. A separate T3 snapshot immediately after the edit was not captured, so unchanged PID/fingerprint values during that exact interval were not independently sampled.
 
 PR #21: https://github.com/ehsramezani-creator/opencode-actions-lab/pull/21  
-Branch: `fix/watcher-noninterrupting`
-
-**Latest test evidence:** On Issue #24, the Runner live artifact recorded state `running`, attempt `0daa013f-d425-46ed-960e-096297e89bed`, and PID `2036`. The Issue title was edited at 20:08:16 and the Runner completed at 20:08:17. The Watcher later displayed `CHANGED REQUEST #24 — REVIEW REQUIRED`; the final persistent record was `changed-needs-review` with approval, attempt, PID, and process identity fields cleared. This verifies the post-completion review transition. It does **not** verify preservation during an active run: the expected `ISSUE CHANGED WHILE RUNNING — review after completion.` message was not observed, and the one-second edit-to-completion window was too short to establish that the Watcher polled while the process was active. Do not reuse Issue #24.
+Branch: `fix/watcher-noninterrupting`  
+PR #21 remains a draft and unmerged. Review/merge requires separate explicit approval.
 
 ### 2. Fresh-clone Stage 6 security and reproducibility
 - [ ] Verify runtime permission allow/deny enforcement.
@@ -21,12 +23,12 @@ Branch: `fix/watcher-noninterrupting`
 - [ ] Verify saved-output and Publisher redaction with synthetic canary strings only.
 - [ ] Check current model availability, price, limits, and retention terms before any new inference.
 - [ ] Verify safe configuration and reproducibility without copying credentials, machine state, logs, or backups.
-- [ ] Re-run only previously unverified checks; preserve the historical 24 PASS / 0 FAIL / 7 NOT VERIFIED report.
+- [ ] Resolve only the previously unverified checks; preserve the historical 24 PASS / 0 FAIL / 7 NOT VERIFIED report.
 
-### 3. Remaining VS Code and process lifecycle acceptance
+### 3. VS Code and child-process lifecycle acceptance
 - [ ] Verify task execution and extension/Watcher restart behavior.
 - [ ] Verify child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
-- Live output display and attempt-specific output registration were verified on Issue #13; do not repeat that test.
+- Live output display and attempt-specific output registration passed on Issue #13; do not repeat that test.
 
 ### 4. Clone-specific Publisher and supervised integration
 - [ ] Verify the clone's separate exact `PUBLISH` gate, one-comment behavior, read-back/hash check, and independent ChatGPT read-back on a new dedicated test Issue.
@@ -44,3 +46,4 @@ Branch: `fix/watcher-noninterrupting`
 - `SEND` authorizes only the reviewed execution. `PUBLISH` authorizes only the reviewed result publication. Neither authorizes Git commit/push. PR merge requires separate explicit approval.
 - Preserve local changes, backups, credentials, state, and logs. No destructive reset/clean/pull/rebase against the user's divergent working tree.
 - Issue #17 contains a publication-policy contradiction; preserve its evidence and do not count it as a clean policy-compliant E2E pass.
+- Issues #23–#25 are completed one-time runtime tests; do not reuse them.
