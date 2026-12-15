@@ -1,0 +1,91 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "description": "GitHub issue number",
+      "id": "issueNumber",
+      "type": "promptString"
+    },
+    {
+      "description": "Issue number to recover",
+      "id": "recoveryIssueNumber",
+      "type": "promptString"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Local Agent: Start Watcher",
+      "problemMatcher": [],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\local-agent\\Watch-Requests.ps1"
+      ],
+      "command": "pwsh",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "type": "process"
+    },
+    {
+      "label": "Local Agent: Run Approved Request",
+      "problemMatcher": [],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\local-agent\\Invoke-ApprovedRequest.ps1",
+        "-IssueNumber",
+        "${input:issueNumber}"
+      ],
+      "command": "pwsh",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "type": "process"
+    },
+    {
+      "label": "Local Agent: Publish Execution Result",
+      "problemMatcher": [],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\local-agent\\Publish-ExecutionResult.ps1",
+        "-IssueNumber",
+        "${input:issueNumber}"
+      ],
+      "command": "pwsh",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "type": "process"
+    },
+    {
+      "label": "Local Agent: Recover Interrupted Request",
+      "problemMatcher": [],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\local-agent\\Recover-InterruptedRequest.ps1",
+        "-IssueNumber",
+        "${input:recoveryIssueNumber}"
+      ],
+      "command": "pwsh",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "type": "process"
+    }
+  ]
+}

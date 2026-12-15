@@ -1,0 +1,37 @@
+{
+  "name": "local-agent-monitor",
+  "displayName": "Local Agent Monitor",
+  "description": "Live read-only monitor for the Windows Local Agent",
+  "version": "0.2.0",
+  "publisher": "local-agent",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "localAgentRequests",
+          "name": "Local Agent"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "localAgent.refresh",
+        "title": "Local Agent: Refresh"
+      },
+      {
+        "command": "localAgent.showDetails",
+        "title": "Local Agent: Show Live Execution"
+      }
+    ]
+  }
+}
