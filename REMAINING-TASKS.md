@@ -5,20 +5,22 @@ Last updated: 2026-12-15
 ## Current status at a glance
 
 - Four original acceptance stages: **PASS — already accepted; do not repeat without a specific failure or invalidating change.**
-- READY FOR SEND / READY FOR PUBLISH notifications: **PASS in the tested Windows runtime**; latest implementation still needs to reach `main`.
-- Source implementation: **not merged to `main`**; PR #16 is open.
-- Documentation update: PR #20 is open; this checklist is maintained here as the current task source.
+- Static review of PR #16: the required source files and Request-State dependency are present; fixed model/no-fallback logic, SEND/PUBLISH gates, fingerprint checks, Publisher idempotency, process cleanup, Recovery validation, locking, and redaction were confirmed in code.
+- PR #16 is **not ready to merge**: two clone-compatibility blockers remain, plus one Watcher policy alignment and one VS Code path decision.
+- Documentation PR #20 remains open.
 - Watcher: **manual start is the chosen operating mode**. Automatic Windows sign-in startup is intentionally not required; do not recreate the removed Scheduled Task unless the user changes this decision.
 - Fresh-clone acceptance: **partial**. Latest recorded Master Test Suite result is 24 PASS, 0 FAIL, 7 NOT VERIFIED. NOT VERIFIED items are not passes.
-- VS Code live monitor: code and core display have been exercised, but final clone-integrated runtime acceptance remains open.
+- VS Code live monitor: core display was exercised earlier, but final clone-integrated runtime acceptance remains open.
 - Issue #17: execution evidence exists, but its issue body prohibited Publisher/publication while a result comment was nevertheless created. This is a policy/evidence contradiction; do not count Issue #17 as a clean policy-compliant E2E pass and do not rerun it.
 
 ## Remaining checklist
 
-### 1. Reconcile and merge Local Agent source into `main` — OPEN
-- [ ] Review PR #16 and confirm the source files and their dependencies are complete and mutually compatible.
-- [ ] Resolve any main-branch dependency gaps (including the Publisher's dependency on `Request-State.ps1`) before merging.
-- [ ] Merge PR #16 only after review; no destructive changes to the user's local working tree.
+### 1. Resolve PR #16 blockers, then merge Local Agent source into `main` — OPEN
+- [ ] Make Runner repository/workspace path clone-compatible; `Invoke-ApprovedRequest.ps1` currently hardcodes `$HOME\opencode-actions-lab`.
+- [ ] Make `Test-Runner-Isolated.ps1` load the Runner source from the current clone rather than hardcoding the original home repository.
+- [ ] Resolve Watcher policy: `Watch-Requests.ps1` can terminate an existing process when Issue content changes, which conflicts with the documented strictly read-only monitor contract. Decide and align implementation/documentation.
+- [ ] Decide and align VS Code extension state/log path resolution: `extension.js` currently resolves these under Home rather than the active clone workspace.
+- [ ] Re-review the changed areas after fixes, then merge PR #16 only after review; no destructive changes to the user's local working tree.
 - [ ] Verify the resulting `main` tree and merge commit SHA.
 - Evidence: PR #16 is open, base `main`, head `sync/local-agent-source-only`, head SHA `a955edb0dfe860726c967b1ec8706b527b1ab45f`.
 
@@ -40,12 +42,9 @@ Last updated: 2026-12-15
 - [ ] Re-run only the failed or NOT VERIFIED clone-specific checks, not the four previously accepted stages.
 
 ### 4. Complete VS Code live-monitor acceptance — OPEN
-- [x] Extension files and four VS Code tasks exist in the prepared clone.
-- [x] Extension was opened and showed Local Agent requests and request detail/output information in earlier runtime testing.
-- [x] Child-process test emitted both stdout and stderr markers; the Runner capture combined the streams, so independent stream separation in the Runner remains unproven.
-- [ ] Reload the final clone extension version and verify that it follows the clone-local state/log paths.
+- [ ] Reload the final clone extension version and verify that it follows the agreed clone-local state/log paths.
 - [ ] Verify real live output and request-state updates from an actual supervised run; do not use simulated output.
-- [ ] Confirm cleanup/no leftover child process as part of this focused runtime test.
+- [ ] Confirm stdout/stderr capture behavior and cleanup/no leftover child process as part of this focused runtime test.
 - No SEND, PUBLISH, commit, or push is implied by this checklist item.
 
 ### 5. Final clone-based supervised integration — OPEN, LIMITED SCOPE
