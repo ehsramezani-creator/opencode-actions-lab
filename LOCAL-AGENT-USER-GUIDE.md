@@ -79,7 +79,7 @@ From the existing local repository working copy:
 
 ```powershell
 Set-Location "C:\Users\ehsra\opencode-actions-lab"
-.local-agent\Invoke-ApprovedRequest.ps1 -IssueNumber <ISSUE_NUMBER>
+.\local-agent\Invoke-ApprovedRequest.ps1 -IssueNumber <ISSUE_NUMBER>
 ```
 
 Replace `<ISSUE_NUMBER>` with the actual issue number.
