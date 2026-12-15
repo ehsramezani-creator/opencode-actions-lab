@@ -73,4 +73,4 @@ The UTF-8 Publisher correction was separate follow-up hardening. Its real live P
 
 ## Repository synchronization caveat
 
-The full Windows Local Agent implementation has not yet been reconciled with GitHub `main`. In particular, local `Invoke-ApprovedRequest.ps1` and related local configuration/state files were not present in the inspected remote tree. Do not assume a fresh clone contains the complete local implementation. Preserve the user's local working tree and reconcile source files deliberately before claiming full synchronization.
+PR #16 transferred the Local Agent source implementation into GitHub `main` on 2026-12-15 (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). The source-transfer task is complete. A fresh clone is still not a zero-configuration reproduction because safe project configuration and machine-specific state/log data remain local; do not copy credentials or claim pristine-clone runtime acceptance without evidence. Preserve local changes and avoid destructive synchronization.
