@@ -7,9 +7,9 @@ Last updated: 2026-12-13
 | Stage | Status | Evidence / remaining work |
 |---|---|---|
 | 1. Runner tests | COMPLETE | Success, failure and timeout tests passed. |
-| 2. OpenCode execution with SEND | PARTIAL | Real OpenCode execution and Workspace access succeeded. Audit primary and fallback writes passed isolated tests. A complete Runner execution after the Audit fix remains unverified. |
-| 3. GitHub result exchange | IMPLEMENTED — LIVE NOT VERIFIED | Separate `local-agent/Publish-ExecutionResult.ps1` with its own exact `PUBLISH` gate, OPEN + `opencode:ready` + unchanged-fingerprint revalidation, bounded and redacted completed/failed summaries, API read-back verification, idempotency, locking, and audit logging. `Test-Publisher-Isolated.ps1` covers success, failed-attempt publication, API failure, redaction, idempotency, leak blocking, and read-back mismatch without a real approved request. No live GitHub comment was published. |
-| 4. End-to-end test | NOT STARTED | The complete ChatGPT → GitHub Issue → Windows Agent → OpenCode → GitHub result → ChatGPT cycle has not been validated. |
+| 2. OpenCode execution with SEND | COMPLETE | Supervised OpenCode execution with exact SEND was accepted; later prepared-clone Runner execution also passed on Issue #19. |
+| 3. GitHub result exchange | COMPLETE — LIVE VERIFIED | Issue #12 completed a real supervised execution and separately approved publication. Publisher read-back and independent ChatGPT read-back passed; comment `7681488021`, attempt `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`. |
+| 4. End-to-end test | COMPLETE — ACCEPTED | The original supervised end-to-end acceptance was previously accepted PASS. Issue #17 is not counted as a clean policy-compliant E2E run because its body prohibited publication while a result comment was created. |
 
 ## Current constraints
 
@@ -17,8 +17,8 @@ Last updated: 2026-12-13
 - Do not commit or push without explicit authorization.
 - Keep the configured model: `opencode/deepseek-v4.1-flash-free`.
 - Preserve existing local changes and backups.
-- GitHub `main` does not yet contain the complete local agent implementation.
-- The GitHub README and local implementation must be reconciled before publishing.
+- PR #16 transferred the Local Agent source implementation into GitHub `main`; merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`. Fresh-clone configuration/runtime acceptance remains a separate task.
+- The historical README reconciliation was completed in PR #20; later Stage 6 documentation refinements are tracked separately in PR #22.
 
 ## Next required work
 
