@@ -15,14 +15,15 @@ Last updated: 2026-12-15
 
 ## Remaining checklist
 
-### 1. Resolve PR #16 blockers, then merge Local Agent source into `main` — OPEN
-- [ ] Make Runner repository/workspace path clone-compatible; `Invoke-ApprovedRequest.ps1` currently hardcodes `$HOME\opencode-actions-lab`.
-- [ ] Make `Test-Runner-Isolated.ps1` load the Runner source from the current clone rather than hardcoding the original home repository.
-- [ ] Resolve Watcher policy: `Watch-Requests.ps1` can terminate an existing process when Issue content changes, which conflicts with the documented strictly read-only monitor contract. Decide and align implementation/documentation.
-- [ ] Decide and align VS Code extension state/log path resolution: `extension.js` currently resolves these under Home rather than the active clone workspace.
-- [ ] Re-review the changed areas after fixes, then merge PR #16 only after review; no destructive changes to the user's local working tree.
-- [ ] Verify the resulting `main` tree and merge commit SHA.
-- Evidence: PR #16 is open, base `main`, head `sync/local-agent-source-only`, head SHA `a955edb0dfe860726c967b1ec8706b527b1ab45f`.
+### 1. Resolve PR #16 blockers, then merge Local Agent source into `main` — PARTIALLY COMPLETE
+- [x] Make Runner repository/workspace path clone-compatible; `Invoke-ApprovedRequest.ps1` now derives the repository root from `$PSScriptRoot`.
+- [x] Make `Test-Runner-Isolated.ps1` load the Runner source from the current clone using `$PSScriptRoot`.
+- [ ] Resolve Watcher policy: `Watch-Requests.ps1` can terminate an existing process when Issue content changes. The user chose to defer this correction; keep it open and do not claim the Watcher is strictly read-only.
+- [x] Confirm VS Code extension State/Log paths align with Runner and Request-State. They intentionally use `$HOME\opencode-actions-lab-state` and `$HOME\opencode-actions-lab-logs`; no clone-local path change was required.
+- [ ] Complete/document a full final code review of PR #16. The PR was merged, but the attempted `gh pr diff 16 --stat` command was unsupported and the full diff review was not evidenced.
+- [x] Merge PR #16 into `main` after the user's exact `MERGE` approval.
+- [x] Verify the resulting `main` commit and record the merge commit SHA: `d06f93530b8bb0b00962c5477f572d011b76ebe3`.
+- Evidence: PR #16 is `MERGED`; merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`; merged at `2026-12-15T19:08:39Z`. The user ran the checks in clone `C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage6-20261215-222635`. The isolated Runner test was simulated (mock CLI), not a real OpenCode runtime test.
 
 ### 2. Reconcile documentation into `main` — OPEN
 - [x] Review PR #20 against the latest verified facts in this checklist.
