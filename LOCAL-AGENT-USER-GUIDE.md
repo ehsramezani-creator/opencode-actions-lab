@@ -223,3 +223,40 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 - The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
 
 The four-stage acceptance and the corrected Publisher live verification are complete. These remaining repository/CI tasks do not invalidate those results.
+
+
+## 10. Stage 5 fresh-clone result (2026-12-15)
+
+A prepared clone was tested at:
+
+```text
+C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage5-20261215-143519
+```
+
+Verified:
+- Master Test Suite: 24 PASS, 0 FAIL, 7 NOT VERIFIED.
+- Direct OpenCode execution of the restricted probe: PASS.
+- Runner-mediated execution using fresh Issue #19 and exact `SEND`: PASS.
+- Exact probe executed once; child exit code 0; stdout/stderr markers were independently captured without cross-contamination.
+- Runner log: `.stage5-runtime\logs\issue-19-b62e8b59-7448-4d0a-8cb0-7a5586db4a1e.txt`.
+
+Do not reuse Issues #17, #18, or #19. Each was a one-time execution request.
+
+Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone has local-only changes to Runner/State scripts, local `opencode.json`, and runtime files. Those were not committed or pushed. This test does not prove Watcher auto-start/restart, VS Code live UI, or Publisher acceptance in the clone.
+
+## 11. Stage 6 — comprehensive acceptance (started)
+
+Stage 6 is the integrated acceptance phase. Its remaining work is:
+
+1. Run the complete Master Test Suite against the final intended source state and retain its JSON report.
+2. Verify model pinning/no fallback and runtime permission allow/deny behavior.
+3. Verify saved-output and Publisher redaction using synthetic canary strings only.
+4. Verify stdout/stderr separation through the actual Runner.
+5. Verify state persistence, duplicate prevention, locking, and recovery.
+6. Test Publisher's separate exact `PUBLISH` gate, one-comment behavior, and read-back/hash verification on a new dedicated test issue.
+7. Verify Watcher startup persistence after sign-out/restart.
+8. Verify VS Code live activity output and task/restart behavior.
+9. Verify reproducibility from a pristine clone, while keeping machine-specific config, credentials, backups, logs, and state out of Git.
+10. Complete one final supervised end-to-end cycle using exact `SEND`, then separately exact `PUBLISH`, followed by independent ChatGPT read-back.
+
+Do not claim Stage 6 complete until every required item has evidence. No retries on Issues #17–#19, no automatic publication, no paid fallback, and no implicit Git writes.
