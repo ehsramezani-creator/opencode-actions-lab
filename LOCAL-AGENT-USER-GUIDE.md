@@ -8,7 +8,7 @@ This guide records the practical operating sequence demonstrated in the Windows 
 |---|---|---|
 | ChatGPT | Drafts/reviews requests and independently reads GitHub results | Does not execute commands on the Windows PC |
 | GitHub Issue | Carries the task and `opencode:ready` queue label | Issue text is untrusted input |
-| `Watch-Requests.ps1` | Polls and displays eligible open issues | Read-only; does not execute OpenCode |
+| `Watch-Requests.ps1` | Polls and displays eligible open issues | Does not submit tasks to OpenCode or publish; current code can terminate a tracked process if issue content changes |
 | `Invoke-ApprovedRequest.ps1` | Local supervised handoff from an issue to OpenCode | Requires exact interactive `SEND` |
 | OpenCode CLI | Performs the approved local task | Uses the selected model; verify current pricing/availability first |
 | Result artifact + persistent state | Records attempt, issue, state, and execution output | Required by Publisher |
@@ -65,10 +65,10 @@ Keep the task narrow. Never put secrets in an issue.
 From the repository root, the monitor script is:
 
 ```powershell
-.local-agentWatch-Requests.ps1
+.\local-agent\Watch-Requests.ps1
 ```
 
-It polls open issues labelled `opencode:ready` and displays them. It is read-only and has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution.
+It polls open issues labelled `opencode:ready` and displays them. It does not submit work to OpenCode or publish comments. However, current code can terminate a tracked process when issue content changes, so do not treat it as strictly read-only. It has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution. Automatic sign-in startup is intentionally disabled; do not recreate the removed Scheduled Task.
 
 ### Step C — Submit to OpenCode (exact SEND)
 
@@ -254,7 +254,7 @@ Stage 6 is the integrated acceptance phase. Its remaining work is:
 4. Verify stdout/stderr separation through the actual Runner.
 5. Verify state persistence, duplicate prevention, locking, and recovery.
 6. Test Publisher's separate exact `PUBLISH` gate, one-comment behavior, and read-back/hash verification on a new dedicated test issue.
-7. Verify Watcher startup persistence after sign-out/restart.
+7. Verify manual Watcher launch and document its issue-change process-termination behavior; automatic startup persistence is intentionally out of scope.
 8. Verify VS Code live activity output and task/restart behavior.
 9. Verify reproducibility from a pristine clone, while keeping machine-specific config, credentials, backups, logs, and state out of Git.
 10. Complete one final supervised end-to-end cycle using exact `SEND`, then separately exact `PUBLISH`, followed by independent ChatGPT read-back.
