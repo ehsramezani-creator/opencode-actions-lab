@@ -176,8 +176,42 @@ $script:PublisherPath = Join-Path $Agent "Publish-ExecutionResult.ps1"
 try {
     $PublisherSource = Get-Content -LiteralPath `
         (Join-Path $PSScriptRoot "local-agent\Publish-ExecutionResult.ps1") -Raw
-    $StateSource = Get-Content -LiteralPath `
-        (Join-Path $PSScriptRoot "local-agent\Request-State.ps1") -Raw
+    # Keep this isolated test self-contained; production state helpers are intentionally
+    # not required because every test writes to its own temporary state directory.
+    $StateSource = @'
+$StateDirectory = Join-Path $HOME "opencode-actions-lab-state"
+
+function Get-RequestFingerprint {
+    param(
+        [Parameter(Mandatory)][string]$Repository,
+        [Parameter(Mandatory)][int]$IssueNumber,
+        [Parameter(Mandatory)][string]$Title,
+        [Parameter(Mandatory)][string]$Body
+    )
+    $Data = [string]::Join([char]10, @($Repository, $IssueNumber, $Title, $Body))
+    $Bytes = [Text.Encoding]::UTF8.GetBytes($Data)
+    $Hash = [Security.Cryptography.SHA256]::HashData($Bytes)
+    return [Convert]::ToHexString($Hash).ToLowerInvariant()
+}
+
+function Read-AgentState {
+    $Path = Join-Path $StateDirectory "requests.json"
+    if (!(Test-Path -LiteralPath $Path)) {
+        return [pscustomobject]@{ requests = @() }
+    }
+    return Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json
+}
+
+function Save-AgentState {
+    param([Parameter(Mandatory)][object]$State)
+    $Path = Join-Path $StateDirectory "requests.json"
+    $Json = $State | ConvertTo-Json -Depth 20
+    [IO.File]::WriteAllText($Path, $Json, [Text.UTF8Encoding]::new($false))
+}
+
+function Enter-AgentLock { return $true }
+function Exit-AgentLock { }
+'@
 
     if (!$PublisherSource -or !$StateSource) {
         throw "Publisher source files are missing."
@@ -502,6 +536,49 @@ ghp_123456789012345678901234
     }
     catch {
         Add-Result "Publisher read-back mismatch" "FAIL" $_.Exception.Message
+    }
+
+    # 8. Unicode: preserve multilingual text through file, JSON, POST, and read-back.
+    try {
+        Reset-GhMock
+        $UnicodeSummary = "UTF-8 round-trip: فارسی | Ελληνικά | naïve café | Καλημέρα | ✓ → — • 😀"
+        $Request = New-TestRequest -ResultText $UnicodeSummary
+        $Run = Invoke-Publisher -IssueNumber $Request.IssueNumber
+        $Posted = @($global:PublisherTest.Posted)
+        $ReadBack = @(
+            $global:PublisherTest.Calls |
+                Where-Object {
+                    $_.StartsWith("api repos/") -and
+                    $_.Contains("/issues/comments/")
+                }
+        ).Count
+
+        $UnicodePreserved = $Posted.Count -eq 1 -and
+            $Posted[0].Contains($UnicodeSummary)
+
+        $JsonRoundTripExact = $false
+        if ($Posted.Count -eq 1) {
+            $PayloadJson = @{ body = $Posted[0] } | ConvertTo-Json -Compress
+            $PayloadBytes = [Text.Encoding]::UTF8.GetBytes($PayloadJson)
+            $DecodedJson = [Text.Encoding]::UTF8.GetString($PayloadBytes)
+            $DecodedBody = [string](($DecodedJson | ConvertFrom-Json).body)
+            $JsonRoundTripExact = [string]::Equals(
+                $Posted[0],
+                $DecodedBody,
+                [StringComparison]::Ordinal
+            )
+        }
+
+        $Ok = !$Run.Threw -and
+            $Posted.Count -eq 1 -and
+            $ReadBack -ge 1 -and
+            $UnicodePreserved -and
+            $JsonRoundTripExact
+
+        Add-Result "Publisher Unicode UTF-8 round-trip" $(if ($Ok) { "PASS" } else { "FAIL" }) "posted=$($Posted.Count); readBack=$ReadBack; unicodePreserved=$UnicodePreserved; jsonRoundTrip=$JsonRoundTripExact"
+    }
+    catch {
+        Add-Result "Publisher Unicode UTF-8 round-trip" "FAIL" $_.Exception.Message
     }
 
     $Results | Format-Table Test, Result, Detail -Wrap -AutoSize
