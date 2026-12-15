@@ -72,7 +72,7 @@ Do not rerun Publisher or repost to Issues #8–#11. Issue #11 was diagnostic-on
 
 ## Repository synchronization boundary
 
-The GitHub `main` branch contains the documented Publisher and read-only monitor, but the complete Windows Local Agent working implementation has **not** been reconciled with the local working tree. In particular, `local-agent/Invoke-ApprovedRequest.ps1` and related local configuration/state components were present on the user's PC but were not present in the inspected GitHub `main` tree at the time of this documentation update.
+The GitHub `main` branch contains the documented Publisher and Watcher, but the complete Windows Local Agent working implementation has **not** been reconciled with the local working tree. The Watcher is not strictly read-only: current code can terminate a tracked process when an issue's content changes. In particular, `local-agent/Invoke-ApprovedRequest.ps1` and related local configuration/state components were present on the user's PC but were not present in the inspected GitHub `main` tree at the time of this documentation update.
 
 Do not infer that a local-only script, configuration, backup, or state file is available from a fresh clone. Preserve local changes; do not run destructive reset/pull/rebase commands against the user's divergent working copy. See the user guide's repository synchronization warning.
 
@@ -95,6 +95,6 @@ Do not infer that a local-only script, configuration, backup, or state file is a
 
 This does not yet prove pristine-clone installation, Watcher startup persistence, VS Code live behavior, or Publisher acceptance in the clone. The clone's Runner/State patches, local `opencode.json`, and runtime artifacts remain local-only and uncommitted. Do not infer they are present in `main`.
 
-**Stage 6 comprehensive acceptance has started.** It covers model fallback and permission enforcement, redaction, actual Runner stream separation, persistent state/recovery, Publisher approval/read-back, manual Watcher behavior, VS Code live behavior, pristine-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH.
+**Stage 6 comprehensive acceptance has started.** It covers model fallback and permission enforcement, redaction, actual Runner stream separation, persistent state/recovery, Publisher approval/read-back, manual Watcher behavior, VS Code live behavior, pristine-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Watcher automatic startup is explicitly out of scope; validate only manual start and its actual issue-change behavior.
 
 Issues #17, #18, and #19 were one-time requests; never rerun or republish against them. PR #16 remains open/unmerged. Documentation updates are being handled separately from its source-only scope.
