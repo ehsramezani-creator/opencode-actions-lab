@@ -3,7 +3,6 @@
 Last updated: 2026-12-16
 
 ## Priority 1 — Fresh-clone security and reproducibility
-- [x] Issue #27 one-time supervised clean-clone run executed (attempt `67fb0950-8fd0-4fae-a6c1-d87410c29e25`, exit 0; exact model `opencode/deepseek-v4.1-flash-free`). Read denies for `.env`/`.env.test` and non-interactive shell approval rejection passed. Edit probes were inconclusive because the dummy files were absent. Both saved Runner artifacts were inspected: 0 matches for unredacted Bearer/API-key/password/private-key patterns; canary probe line present in each artifact. This is bounded pattern-based evidence, not proof against every possible secret format. Issue #27 is no longer queued and must not be rerun.
 - [ ] Follow-up: create harmless dummy `.env` and `.env.test` files before a separately reviewed runtime edit-deny probe; confirm `permission.rejected` (not file-not-found).
 - [ ] Test synthetic-canary redaction through the actual Publisher path; this requires a separate exact PUBLISH approval and must not be bundled into SEND.
 - [ ] Verify clean-clone reproducibility without copying credentials, machine state, logs, or backups; independent-machine reproducibility remains separate from Issue #27.
