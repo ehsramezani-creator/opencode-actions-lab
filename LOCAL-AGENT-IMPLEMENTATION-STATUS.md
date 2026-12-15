@@ -1,6 +1,6 @@
 # Local Agent Implementation Status
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 ## Current authoritative status
 
@@ -17,7 +17,7 @@ Last updated: 2026-12-15
 - The change leaves a running request and its process/attempt identity untouched when its Issue content changes. Once the request is no longer running, the changed Issue is marked `changed-needs-review` and old approval/attempt/process metadata is cleared.
 - Windows PowerShell parser check passed.
 - Isolated execution of the actual extracted change-detection branch passed for both cases: edit while running; edit after completion.
-- These tests did not run the actual Watcher polling loop or a real child process. Issue #24 subsequently verified the post-completion `changed-needs-review` transition and clearing of stale approval/attempt/process metadata. However, its title edit occurred one second before Runner completion, and the Watcher did not display `ISSUE CHANGED WHILE RUNNING — review after completion.` Therefore the live process-preservation criterion remains unverified. PR #21 remains a draft and is not merged into `main`. Do not claim full Watcher runtime acceptance.
+- Issue #25 exercised the actual Windows Watcher polling loop. T3 initially recorded state `running`, attempt `ebb0ba84-760d-4499-ac87-3c8fc7a4dce1`, PID `16284` (`opencode-cli`), and the active fingerprint. After the Issue title edit, T1 displayed `ISSUE CHANGED WHILE RUNNING — review after completion.` twice, then `CHANGED REQUEST #25 — REVIEW REQUIRED`. T2 completed normally and saved its result artifact. Final T3 showed `changed-needs-review` and cleared approval, attempt, and process identity fields. This confirms that the Watcher deferred the edit and did not interrupt the Runner. A separate T3 snapshot immediately after the edit was not captured, so unchanged PID/fingerprint values during that exact interval were not independently sampled. PR #21 remains a draft and is not merged into `main`.
 
 ### Stage 6 VS Code live-output result — PASS
 - Issue #13 completed under exact interactive `SEND`; attempt `f6e96e7f-9b4f-43f7-a384-3b741c666151`.
@@ -26,8 +26,8 @@ Last updated: 2026-12-15
 - This closes live-output display/registration only. Task/restart behavior and child-process cleanup remain open.
 
 ## Remaining acceptance work
-1. Repeat the actual Windows Watcher test on a new dedicated Issue: edit its title while the registered Runner process is confirmed running; verify the child process, attempt ID, process ID, and fingerprint remain unchanged; after completion verify `changed-needs-review` and cleared prior approval/attempt/process metadata.
-2. Review PR #21 and merge only with separate explicit user approval after runtime acceptance.
+1. Fix Runner changed-fingerprint reconciliation to clear stale process identity fields and add a focused regression test; align the five documents with the Watcher's persistent state/lock/notification behavior and correct the User Guide command typo and duplicate-suppression description.
+2. Review PR #21 and merge only with separate explicit user approval.
 3. Complete the remaining fresh-clone Stage 6 checks: model no-fallback, runtime permission allow/deny, saved-output redaction, current model availability/cost, Publisher approval/read-back, and reproducibility.
 4. Complete remaining VS Code task/restart and child-process lifecycle acceptance. Live monitor output and stream-file registration are already verified on Issue #13.
 5. Perform only the necessary final supervised integration checks, with separate exact `SEND` and `PUBLISH` approvals.
