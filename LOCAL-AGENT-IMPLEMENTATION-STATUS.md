@@ -53,7 +53,7 @@ Acceptance checklist:
 
 Safety constraints:
 - Never rerun or republish on Issues #17, #18, or #19; each was a one-time execution request.
-- Do not merge PR #16 or any documentation PR without separate user approval.
+- PR #16 is already merged. Any future PR merge, including PR #20, requires separate explicit user approval.
 - Do not commit `opencode.json`, backups, state, logs, tokens, or machine-specific paths.
 - No paid fallback, no automatic publication, and no implicit Git write.
 - Any test requiring a new GitHub issue or external write must be explicitly scoped and separately approved.
@@ -122,24 +122,22 @@ This is the successful live proof of the corrected Publisher's actual GitHub POS
 
 Never rerun the Publisher on Issues #8, #9, #10, or #11. Never repost the Issue #12 result. If a future publish creates a comment but read-back fails, preserve the comment, independently inspect GitHub, and do not retry.
 
-## Static source review findings — 2026-12-15
+## PR #16 final static review — 2026-12-15
 
-The PR #16 source review was static only; no Windows runtime test was performed during that review.
+PR #16 was merged into `main` at `d06f93530b8bb0b00962c5477f572d011b76ebe3`. The 11-file source transfer was reviewed statically after merge; this was not a Windows runtime acceptance test.
 
-- **Clone blocker 1:** `Invoke-ApprovedRequest.ps1` hardcodes `$HOME\opencode-actions-lab`, so it is not clone-independent.
-- **Clone blocker 2:** `Test-Runner-Isolated.ps1` reads Runner source from the original `$HOME\opencode-actions-lab` path instead of the current clone.
-- **Watcher policy mismatch:** `Watch-Requests.ps1` can terminate a tracked process when an issue changes; it is not strictly read-only. Watcher remains manual-start only; automatic startup is not required.
-- **VS Code path decision:** `vscode-extension/extension.js` resolves state/log locations under Home rather than the active workspace. Align this deliberately with the intended clone model.
+- **Resolved — Runner clone path:** `Invoke-ApprovedRequest.ps1` derives the repository root from `$PSScriptRoot` rather than hardcoding `$HOME\opencode-actions-lab` (commit `3011af32192b11b79af6bb39698b2666acd2feb9`).
+- **Resolved — isolated Runner test path:** `Test-Runner-Isolated.ps1` reads source files relative to `$PSScriptRoot` (commit `fcb01747a2b69e1bf6e2f566cbcd430812e87a63`).
+- **Resolved — VS Code path alignment:** the extension uses Home-based state/log paths, matching Runner and Request-State. This is the chosen shared state location, not a clone-local workspace path.
+- **Still open — Watcher behavior:** the version on `main` can terminate a tracked process when an issue changes. A non-interrupting correction has been applied in the Stage 6 working clone and passed PowerShell parsing and `git diff --check`; it has not yet been behavior-tested, committed, or merged. Watcher remains manual-start only; automatic startup is not required.
 
-These are unresolved findings, not runtime test results. PR #16 must not be considered merge-ready until the clone blockers and policy/path decisions are resolved.
+These are static source findings. Do not interpret them as proof of runtime behavior or as evidence that the pending Watcher correction is already on `main`.
 
 ## Repository synchronization status
 
-The complete local Windows Local Agent implementation is **not yet reconciled** with GitHub `main`.
+PR #16's Local Agent source transfer is merged into GitHub `main`. The Runner clone-path correction, isolated-test path correction, and VS Code shared Home-based state/log path alignment are reflected in the merged source.
 
-PR #16 (`sync/local-agent-source-only`) remains a source-only transfer proposal and is open/unmerged. Documentation is intentionally kept out of that PR. The Stage 5 clone changes and runtime artifacts are also local-only and uncommitted.
-
-Do not claim all local scripts/configuration have been pushed. Do not overwrite or reset the user's divergent local repository. Reconcile source files in a controlled task with source-code-only transfer auditing.
+The Stage 5 clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. The pending non-interrupting Watcher correction is also only in the Stage 6 working clone and is not yet in `main`. Do not claim those local-only items have been pushed. Preserve the user's divergent local repository; do not overwrite or reset it.
 
 ## Isolated Publisher test suite
 
@@ -157,4 +155,4 @@ These are isolated tests; the Issue #12 test is the separate real GitHub live ve
 
 ## Next outstanding repository task
 
-Complete Stage 6 above, then reconcile the complete local Windows implementation with GitHub `main` without losing local changes. The GitHub Actions manual install-check is also separate and remains unchecked unless a successful workflow run is recorded.
+Complete the remaining Stage 6 runtime acceptance, integrate and behavior-test the pending non-interrupting Watcher correction through a separate reviewed source change, and preserve the local-only configuration/artifact boundary. The GitHub Actions manual install-check is separate and remains unchecked unless a successful workflow run is recorded.
