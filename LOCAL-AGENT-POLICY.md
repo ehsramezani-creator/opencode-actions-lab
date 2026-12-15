@@ -97,7 +97,7 @@ Verified on the Windows Local Agent:
 - Issue #15 executed one inline child PowerShell command without reading an external file.
 - Both child markers appeared: `CHILD_STDOUT_MARKER` and `CHILD_STDERR_MARKER`.
 - The command ended with explicit exit 0 and OpenCode reported successful invocation. The child exit code was not independently queried by the parent process.
-- OpenCode exposed the child's output as one combined capture. Independent preservation/routing of child stdout versus child stderr is therefore **not verified**.
+- Historical Issue #15 exposed child output as one combined capture, so that diagnostic alone did not verify independent stream routing. The later Stage 5 prepared-clone Runner acceptance captured child stdout and stderr independently without cross-contamination; that Runner stream-separation acceptance is complete.
 
 Issues #13 and #14 are failed/incomplete diagnostic attempts, not evidence of child execution: #13 was blocked by shell permission prompting; #14 was blocked by external-directory permission denial. Issue #15 is the successful child-execution test.
 
