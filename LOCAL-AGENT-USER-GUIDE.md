@@ -8,7 +8,7 @@ This guide records the practical operating sequence demonstrated in the Windows 
 |---|---|---|
 | ChatGPT | Drafts/reviews requests and independently reads GitHub results | Does not execute commands on the Windows PC |
 | GitHub Issue | Carries the task and `opencode:ready` queue label | Issue text is untrusted input |
-| `Watch-Requests.ps1` | Polls and displays eligible open issues | Does not submit tasks to OpenCode or publish; current code can terminate a tracked process if issue content changes |
+| `Watch-Requests.ps1` | Polls and displays eligible open issues | Does not submit tasks to OpenCode or publish; the version currently on `main` can terminate a tracked process if issue content changes |
 | `Invoke-ApprovedRequest.ps1` | Local supervised handoff from an issue to OpenCode | Requires exact interactive `SEND` |
 | OpenCode CLI | Performs the approved local task | Uses the selected model; verify current pricing/availability first |
 | Result artifact + persistent state | Records attempt, issue, state, and execution output | Required by Publisher |
@@ -68,7 +68,7 @@ From the repository root, the monitor script is:
 .\local-agent\Watch-Requests.ps1
 ```
 
-It polls open issues labelled `opencode:ready` and displays them. It does not submit work to OpenCode or publish comments. However, current code can terminate a tracked process when issue content changes, so do not treat it as strictly read-only. It has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution. Automatic sign-in startup is intentionally disabled; do not recreate the removed Scheduled Task.
+It polls open issues labelled `opencode:ready` and displays them. It does not submit work to OpenCode or publish comments. The Watcher version currently on `main` can terminate a tracked process when issue content changes, so do not treat it as strictly read-only. A non-interrupting correction has been made in the Stage 6 working clone but is not yet committed or merged; verify that correction is present before describing the Watcher as observational. It has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution. Automatic sign-in startup is intentionally disabled; do not recreate the removed Scheduled Task.
 
 ### Step C — Submit to OpenCode (exact SEND)
 
@@ -218,8 +218,9 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 
 ## 9. What is not yet complete
 
-- The full local Windows implementation has not been reconciled into GitHub `main`; a fresh clone is not yet a complete reproduction.
-- Local-only handoff/configuration/state source files need a deliberate source-code-only audit and controlled synchronization.
+- PR #16 has been merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`), transferring the Local Agent source files and the Runner/isolated-test clone-path corrections.
+- The prepared Stage 5 clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only; a fresh clone still needs its own safe configuration and runtime acceptance.
+- The non-interrupting Watcher correction is currently only in the Stage 6 working clone and has not yet been committed or merged.
 - The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
 
 The four-stage acceptance and the corrected Publisher live verification are complete. These remaining repository/CI tasks do not invalidate those results.
