@@ -218,7 +218,7 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 
 ## 9. What is not yet complete
 
-- The full local Windows implementation has not been reconciled into GitHub `main`; a fresh clone is not yet a complete reproduction.
+- PR #16 transferred the Local Agent source implementation into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). A fresh clone is still not a complete zero-configuration reproduction: safe project configuration, machine-specific state/log paths, and runtime acceptance must be handled separately.
 - Local-only handoff/configuration/state source files need a deliberate source-code-only audit and controlled synchronization.
 - The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
 
