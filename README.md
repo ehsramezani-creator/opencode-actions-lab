@@ -99,11 +99,11 @@ This does not yet prove pristine-clone installation, manual Watcher issue-change
 
 **Stage 6 comprehensive acceptance has started.** It covers model fallback and permission enforcement, redaction, actual Runner stream separation, persistent state/recovery, Publisher approval/read-back, manual Watcher behavior, VS Code live behavior, pristine-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Watcher automatic startup is explicitly out of scope; validate only manual start and its actual issue-change behavior.
 
-Issues #17, #18, and #19 were one-time requests; never rerun or republish against them. PR #16 is merged. PR #20 contains this documentation reconciliation and remains separate from source changes.
+Issues #17, #18, and #19 were one-time requests; never rerun or republish against them. PR #16 is merged. PR #20 documentation reconciliation is merged. PR #22 contains the current remaining-task and Stage 6 documentation refresh; it is a documentation-only change and remains separate from source changes.
 
 
 ## Stage 6 progress — 2026-12-15
 
 The prepared-clone Runner test remains bounded to its recorded evidence. A separate live VS Code monitor test on Issue #13 passed: the attempt-specific live-output file was created, its path was recorded in persistent request state, and the user confirmed that output appeared live in the Local Agent Monitor. This closes live output display/registration only; VS Code task/restart and child-process lifecycle acceptance remain open.
 
-The Watcher correction in PR #21 has passed PowerShell parsing and isolated change-branch tests, but the actual polling loop and real running child-process behavior still require Windows runtime acceptance. A new dedicated test Issue is required; do not reuse Issue #13 or prior approvals. PR #21 remains unmerged and requires separate explicit merge approval.
+The Watcher correction in PR #21 has passed PowerShell parsing and isolated change-branch tests, but the actual polling loop and real running child-process behavior still require Windows runtime acceptance. Issue #23 completed under exact `SEND` while the Watcher was running, but its title was not edited before completion; this did not test process preservation or the post-completion review transition. Do not reuse Issue #23 or prior approvals. PR #21 remains unmerged and requires separate explicit merge approval.
