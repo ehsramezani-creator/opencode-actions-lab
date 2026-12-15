@@ -97,7 +97,7 @@ The Windows Local Agent live-output diagnostic was completed through Issue #15.
 | Child PowerShell process execution | PASS — Issue #15 |
 | Child stdout marker observed | PASS |
 | Child stderr marker observed | PASS |
-| Independent child stdout/stderr buffer separation | NOT VERIFIED — OpenCode exposed a combined capture |
+| Independent child stdout/stderr capture through the prepared-clone Runner | PASS — Stage 5 prepared-clone test captured the child stdout and stderr markers independently without cross-contamination. The earlier Issue #15 combined-capture diagnostic remains historical. |
 | Child exit code | Reported as 0; not independently queried from the parent process |
 
 Issue #13 and #14 were incomplete attempts: #13 was blocked by OpenCode permission prompting; #14 was blocked by external-directory permission. Issue #15 used an inline child command and successfully produced both markers. No Publisher action or GitHub result comment was performed for these diagnostics.
@@ -120,6 +120,6 @@ These are historical user-confirmed values, not a guarantee that they remain cur
 ## Remaining work
 
 - Run the remaining combined integration/acceptance check for the Local Agent runner and VS Code monitor without repeating the completed four-stage acceptance or the already-passed diagnostic checks.
-- Keep independent child stdout/stderr separation marked unverified unless a safe, evidence-backed test establishes it. Do not broaden OpenCode permissions merely to pursue this nuance.
+- Stage 5 prepared-clone Runner stdout/stderr separation is accepted; do not repeat it. Remaining work is VS Code task/restart and child-process lifecycle, fresh-clone security/reproducibility, clone-specific Publisher acceptance, and only the necessary supervised integration with separate SEND/PUBLISH approvals.
 - Run the manual GitHub Actions install-check only if/when its separate CI confirmation is required.
 - Keep this branch as the source baseline for current Local Agent work. Any later promotion/merge to `main` must be a separately reviewed Git operation with explicit approval.
