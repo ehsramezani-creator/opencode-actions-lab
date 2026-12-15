@@ -99,11 +99,11 @@ while ($true) {
 
                     if ($Record.contentFingerprint -ne $Fingerprint) {
 
-                        # Stop the previous model process before invalidating
-                        # its attempt identity. Fail closed if identity is unsafe.
+                        # Watcher is observational: leave running attempts untouched.
+                        # Do not invalidate the active attempt while its process is running.
                         if ($Record.state -eq "running") {
-                            $StopResult = Stop-RegisteredRequestProcess -Record $Record
-                            Write-Host "Previous process status: $StopResult" -ForegroundColor Yellow
+                            Write-Host "ISSUE CHANGED WHILE RUNNING — review after completion." -ForegroundColor Yellow
+                            continue
                         }
 
                         $Record.contentFingerprint = $Fingerprint
