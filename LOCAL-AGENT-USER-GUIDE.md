@@ -13,13 +13,35 @@ This guide records the practical operating sequence demonstrated in the Windows 
 | OpenCode CLI | Performs the approved local task | Uses the selected model; verify current pricing/availability first |
 | Result artifact + persistent state | Records attempt, issue, state, and execution output | Required by Publisher |
 | `Publish-ExecutionResult.ps1` | Redacts and publishes one bounded result comment | Requires a separate exact `PUBLISH` and verifies read-back |
-| GitHub connector in ChatGPT | Independently retrieves the issue comment | Read-only verification after publication |
+| GitHub connection in ChatGPT | Independently retrieves the issue comment | Read-only verification after publication |
 
 **Architecture:** ChatGPT → GitHub Issue → Windows Local Agent → OpenCode → result/state → Publisher → GitHub comment → ChatGPT read-back.
 
 GitHub Actions is not the Windows execution agent. The repository's manual workflow only checks installation of its pinned CLI version.
 
-## 2. Prerequisites and environment
+## 2. Repository baseline and synchronization
+
+The current Local Agent source baseline is:
+
+- Repository: `ehsramezani-creator/opencode-actions-lab`
+- Branch: `publish/remaining-local-agent`
+
+The following eight files were compared by Git object hash between the local working copy and this branch. All eight matched at commit `67369acbcfa55e22ba32f8ef096ee1415b583f0e`:
+
+- `local-agent/Invoke-ApprovedRequest.ps1`
+- `local-agent/Request-State.ps1`
+- `local-agent/Recover-InterruptedRequest.ps1`
+- `local-agent/Watch-Requests.ps1`
+- `local-agent/Publish-ExecutionResult.ps1`
+- `vscode-extension/package.json`
+- `vscode-extension/extension.js`
+- `.vscode/tasks.json`
+
+This proves exact content equality for those eight paths at the time of comparison. It does not prove every local file, backup, log, untracked file, or local documentation edit is synchronized. The eight paths were absent from the inspected `main` branch at that time. Use the named working branch as the source baseline; do not assume a fresh clone of `main` contains the full Local Agent.
+
+Do not run `git reset --hard`, destructive cleanup, blind pull, or rebase against a dirty/diverged working tree. Preserve local changes and untracked backups/logs. Any branch promotion, merge, commit, or push requires separate explicit approval.
+
+## 3. Prerequisites and environment
 
 Last user-confirmed Windows setup:
 - Terminal: PowerShell 7.7.1.
@@ -34,12 +56,6 @@ Before each new model task:
 4. Do not use a paid fallback. If the selected model is unavailable or no longer explicitly free, stop.
 
 The above versions and model are historical user-confirmed values, not a guarantee that they remain current.
-
-## 3. Repository synchronization warning
-
-The GitHub `main` branch was inspected and contains `local-agent/Watch-Requests.ps1` and `local-agent/Publish-ExecutionResult.ps1`, but it did **not** contain the complete local Windows handoff implementation. The user's local working copy had `local-agent/Invoke-ApprovedRequest.ps1` and local configuration/state components.
-
-Therefore, do not assume a fresh clone is ready to run the full workflow. Use the existing, known-good local working copy. Do not run `git reset --hard`, destructive cleanup, blind pull, or rebase against a dirty/diverged working tree. Reconcile local-only source code separately and preserve local changes.
 
 ## 4. Normal request lifecycle
 
@@ -62,21 +78,26 @@ Keep the task narrow. Never put secrets in an issue.
 
 ### Step B — Monitor the queue (display only)
 
-From the repository root, the monitor script is:
+From the repository root, start the watcher with PowerShell 7:
 
 ```powershell
-.local-agentWatch-Requests.ps1
+$Repo = "$HOME\opencode-actions-lab"
+Set-Location $Repo
+pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
 ```
 
-It polls open issues labelled `opencode:ready` and displays them. It is read-only and has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution.
+The correct script path is `local-agent\Watch-Requests.ps1`. The previously documented `.local-agentWatch-Requests.ps1` path was incorrect.
+
+The watcher polls open issues labelled `opencode:ready` and displays them. It is read-only: it does not execute OpenCode or publish comments. Displaying an issue does not approve execution. Start it manually when needed; do not assume a Windows logon scheduled task is installed.
 
 ### Step C — Submit to OpenCode (exact SEND)
 
 From the existing local repository working copy:
 
 ```powershell
-Set-Location "C:\Users\ehsra\opencode-actions-lab"
-.local-agent\Invoke-ApprovedRequest.ps1 -IssueNumber <ISSUE_NUMBER>
+$Repo = "$HOME\opencode-actions-lab"
+Set-Location $Repo
+pwsh -NoProfile -File .\local-agent\Invoke-ApprovedRequest.ps1 -IssueNumber <ISSUE_NUMBER>
 ```
 
 Replace `<ISSUE_NUMBER>` with the actual issue number.
@@ -89,13 +110,7 @@ SEND
 
 Only then is the reviewed task submitted to the selected OpenCode model. Any other input should cancel. `SEND` does not authorize publication.
 
-The Local Agent records an attempt and saves a result artifact under:
-
-```text
-C:\Users\ehsra\opencode-actions-lab-logs\issue-<ISSUE_NUMBER>-<ATTEMPT_GUID>.txt
-```
-
-The exact attempt GUID and file path are printed by the local runner.
+The Local Agent records an attempt and saves result/live-output artifacts under the configured Local Agent log directory. The exact attempt ID and paths are printed by the runner. Do not assume a path from an older run; use the path printed for the current attempt.
 
 ### Step D — Inspect the result before publication
 
@@ -106,7 +121,7 @@ Get-Content "<EXACT_RESULT_FILE_PATH>" -Raw
 ```
 
 Check:
-- Attempt GUID and issue number match the request.
+- Attempt ID and issue number match the request.
 - Exit code is 0 for a successful task.
 - Standard output reports the requested result.
 - No unapproved file, command, network, or Git operation occurred.
@@ -119,8 +134,9 @@ Do not publish if the result is missing, mismatched, incomplete, or outside scop
 Only after the result is reviewed, run:
 
 ```powershell
-Set-Location "C:\Users\ehsra\opencode-actions-lab"
-.local-agent\Publish-ExecutionResult.ps1 -IssueNumber <ISSUE_NUMBER>
+$Repo = "$HOME\opencode-actions-lab"
+Set-Location $Repo
+pwsh -NoProfile -File .\local-agent\Publish-ExecutionResult.ps1 -IssueNumber <ISSUE_NUMBER>
 ```
 
 The Publisher checks the GitHub issue, open state, required label, request fingerprint, persistent attempt record, attempt state, and result artifact. It builds a bounded redacted summary and displays it for review.
@@ -199,10 +215,10 @@ This is the reference example for a successful complete Publisher run after the 
 - User approved exact `PUBLISH`.
 - Publisher output: `Published and verified`.
 - Comment ID: `7681488021`.
-- Comment: https://github.com/ehsramezani-creator/opencode-actions-lab/issues/12#issuecomment-7681488021
+- Comment URL: https://github.com/ehsramezani-creator/opencode-actions-lab/issues/12#issuecomment-7681488021
 - ChatGPT independently fetched Issue #12 and found exactly one comment with the expected marker, attempt, result, and full body.
 
-The Publisher source fix was committed to `main` in `e62ca00179e1549f84af56f4d7342b5f67f96691`.
+The Publisher source fix was committed in `e62ca00179e1549f84af56f4d7342b5f67f96691`.
 
 ## 8. Historical issue handling
 
@@ -214,27 +230,26 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 | #9 | `7680712268` | Earlier read-back mismatch; preserve |
 | #10 | `7681111549` | Earlier read-back mismatch; preserve |
 | #11 | `7681396460` | UTF-8 diagnostic only; no Local Agent attempt state |
-| #12 | `7681488021` | Successful live Publisher verification; do not repost |
+| #12 | `7681488021` | Successful corrected-Publisher verification; do not repost |
 
-## 9. What is not yet complete
+## 9. Live-output verification — Issues #13–#15
 
-- The full local Windows implementation has not been reconciled into GitHub `main`; a fresh clone is not yet a complete reproduction.
-- Local-only handoff/configuration/state source files need a deliberate source-code-only audit and controlled synchronization.
-- The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
-
-The four-stage acceptance and the corrected Publisher live verification are complete. These remaining repository/CI tasks do not invalidate those results.
-
-## 10. Live-output verification — Issues #13–#15
-
-The following checks have now been performed on the Windows machine:
+The following checks were performed on the Windows machine:
 
 - Issue #13 confirmed live display in VS Code, but OpenCode's non-interactive permission prompt prevented the child command from running.
-- Issue #14 also did not launch a child process because OpenCode denied access to an external temporary fixture.
-- Issue #15 used an inline PowerShell command, so no external fixture was needed. The child process ran once and emitted both CHILD_STDOUT_MARKER and CHILD_STDERR_MARKER.
-- The command ended with exit 0; the reported child exit code 0 is based on the explicit exit and successful invocation, not an independent LASTEXITCODE query.
+- Issue #14 did not launch a child process because OpenCode denied access to an external temporary fixture.
+- Issue #15 used an inline PowerShell command, so no external fixture was needed. The child process ran once and emitted both `CHILD_STDOUT_MARKER` and `CHILD_STDERR_MARKER`.
+- The command ended with explicit exit 0; the reported child exit code is based on the explicit exit and successful invocation, not an independent parent-side exit-code query.
 - The VS Code live monitor and Local Agent live-output file showed the captured output.
 
-**Important limitation:** OpenCode returned the child's stdout and stderr in one combined capture. The markers prove both streams produced output and that the output was not lost, but do not prove independent child-stream separation. The Local Agent's [STDOUT] / [STDERR] labels identify the outer OpenCode process streams.
+**Important limitation:** OpenCode returned the child's stdout and stderr in one combined capture. The markers prove both streams produced output and that output was not lost, but do not prove independent child-stream separation. The Local Agent's `[STDOUT]` / `[STDERR]` labels identify the outer OpenCode process streams.
 
-No Publisher was run for Issues #13–#15. Do not publish these diagnostic issues or treat their completed state as proof that every diagnostic assertion passed. In particular, runner state completed means the OpenCode CLI exited successfully; inspect the actual result and markers.
+No Publisher was run for Issues #13–#15. Do not publish these diagnostic issues or treat their completed state as proof that every diagnostic assertion passed. A runner state of `completed` means the OpenCode CLI exited successfully; inspect the result artifact and required markers.
 
+## 10. Remaining work and boundaries
+
+- The eight implementation/integration files above are content-identical between the local working copy and `publish/remaining-local-agent`; no re-transfer of those files is required based on the recorded comparison.
+- A combined remaining acceptance check for the runner and VS Code monitor may be performed without repeating the completed four-stage acceptance or already-passed live-output checks.
+- Independent child stdout/stderr separation remains unverified. Do not broaden permissions merely to pursue it.
+- The manual GitHub Actions install-check is separate and remains unconfirmed until a successful workflow run is recorded.
+- Any commit, push, merge, or promotion to `main` requires separate explicit approval.
