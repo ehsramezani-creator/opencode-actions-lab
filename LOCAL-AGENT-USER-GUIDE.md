@@ -242,7 +242,7 @@ Verified:
 
 Do not reuse Issues #17, #18, or #19. Each was a one-time execution request.
 
-Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone has local-only changes to Runner/State scripts, local `opencode.json`, and runtime files. Those were not committed or pushed. This test does not prove Watcher auto-start/restart, VS Code live UI, or Publisher acceptance in the clone.
+Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone has local-only changes to Runner/State scripts, local `opencode.json`, and runtime files. Those were not committed or pushed. This test does not prove manual Watcher issue-change behavior, VS Code live UI, or Publisher acceptance in the clone. Watcher auto-start is intentionally out of scope.
 
 ## 11. Stage 6 — comprehensive acceptance (started)
 
