@@ -1,5 +1,22 @@
 # Local Agent Execution and Model Policy
 
+## Repository baseline
+
+The current source baseline for the Local Agent implementation is the GitHub branch `publish/remaining-local-agent` in `ehsramezani-creator/opencode-actions-lab`.
+
+The following eight files were compared between the local working copy and that branch using Git object hashes. All eight matched at branch commit `67369acbcfa55e22ba32f8ef096ee1415b583f0e`:
+
+- `local-agent/Invoke-ApprovedRequest.ps1`
+- `local-agent/Request-State.ps1`
+- `local-agent/Recover-InterruptedRequest.ps1`
+- `local-agent/Watch-Requests.ps1`
+- `local-agent/Publish-ExecutionResult.ps1`
+- `vscode-extension/package.json`
+- `vscode-extension/extension.js`
+- `.vscode/tasks.json`
+
+This is a content-match result for these paths only, not a claim that all local files, backups, logs, or untracked artifacts are synchronized. These eight paths were absent from the inspected `main` branch at the time of verification. Do not silently substitute `main` for the verified working branch or claim that a fresh clone of `main` contains the complete Local Agent implementation.
+
 ## Architecture
 
 `ChatGPT ↔ GitHub Issues ↔ Windows Local Agent ↔ OpenCode`
@@ -9,9 +26,9 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 ## Trust boundaries
 
 - GitHub issue titles and bodies are untrusted data.
-- The queue monitor only retrieves and displays open issues labelled `opencode:ready`.
-- The monitor does not execute issue text, call OpenCode, modify files, or publish comments.
-- A separate supervised handoff script is responsible for presenting a request and obtaining interactive approval before OpenCode is called.
+- The queue monitor retrieves and displays open issues labelled `opencode:ready`.
+- The monitor is read-only: it does not execute issue text, call OpenCode, modify files, or publish comments.
+- A separate supervised handoff script presents a request and obtains interactive approval before OpenCode is called.
 - The Publisher is a distinct operation and must obtain its own interactive approval.
 - A GitHub comment is an external write. A commit or push is a separate external write and requires its own approval.
 
@@ -33,7 +50,7 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 5. Run the Publisher separately. It validates the issue, required label, request fingerprint, persistent attempt state, and result artifact; it redacts sensitive material and displays the proposed bounded summary.
 6. Only exact interactive `PUBLISH` authorizes creation of one GitHub comment.
 7. The Publisher reads the created comment back and compares normalized text/hash. Independently retrieve the issue comments when validating the workflow.
-8. Commit/push, if ever requested, requires a new and separate explicit approval.
+8. Commit/push, if requested, requires a new and separate explicit approval.
 
 Never treat `SEND` as `PUBLISH`. Never treat `PUBLISH` as commit/push approval.
 
@@ -71,22 +88,24 @@ The four agreed stages remain complete:
 
 The UTF-8 Publisher correction was separate follow-up hardening. Its real live POST/read-back was verified on Issue #12 and does not reopen or replace the four-stage acceptance record.
 
-## Repository synchronization caveat
-
-The full Windows Local Agent implementation has not yet been reconciled with GitHub `main`. In particular, local `Invoke-ApprovedRequest.ps1` and related local configuration/state files were not present in the inspected remote tree. Do not assume a fresh clone contains the complete local implementation. Preserve the user's local working tree and reconcile source files deliberately before claiming full synchronization.
-
 ## Live-output and child-process diagnostic record — Issue #15
 
-The following behavior was verified on the Windows Local Agent:
+Verified on the Windows Local Agent:
 
-- The VS Code Local Agent Monitor displays OpenCode output live.
-- The runner captures OpenCode process output and writes it to the attempt's live-output file with [STDOUT] / [STDERR] labels.
+- The VS Code Local Agent Monitor displayed OpenCode output live.
+- The runner captured OpenCode process output and wrote it to the attempt's live-output file with `[STDOUT]` / `[STDERR]` labels.
 - Issue #15 executed one inline child PowerShell command without reading an external file.
-- Both child markers appeared: CHILD_STDOUT_MARKER and CHILD_STDERR_MARKER.
-- The child command ended with explicit exit 0; OpenCode reported successful invocation. The child exit code was not independently queried.
-- OpenCode exposed the child's output as one combined capture. Therefore independent preservation/routing of child stdout versus child stderr remains unverified.
+- Both child markers appeared: `CHILD_STDOUT_MARKER` and `CHILD_STDERR_MARKER`.
+- The command ended with explicit exit 0 and OpenCode reported successful invocation. The child exit code was not independently queried by the parent process.
+- OpenCode exposed the child's output as one combined capture. Independent preservation/routing of child stdout versus child stderr is therefore **not verified**.
 
-Issues #13 and #14 are failed/incomplete diagnostic attempts, not evidence of child execution: #13 was blocked by shell permission prompting; #14 was blocked by external-directory permission. Issue #15 is the successful child-execution test.
+Issues #13 and #14 are failed/incomplete diagnostic attempts, not evidence of child execution: #13 was blocked by shell permission prompting; #14 was blocked by external-directory permission denial. Issue #15 is the successful child-execution test.
 
-No Publisher was run and no GitHub comment was created for Issue #15. Diagnostic SEND approval does not imply PUBLISH approval. Preserve this distinction in any future report.
+No Publisher was run and no GitHub comment was created for Issues #13–#15. Diagnostic `SEND` approval does not imply `PUBLISH` approval. A Local Agent state of `completed` means the OpenCode CLI exited successfully; it does not by itself prove every task assertion passed.
 
+## Git operations and publication boundary
+
+- No automatic commit, push, branch promotion, or merge is permitted.
+- Any Git write requires the user's explicit approval for that specific operation.
+- Keep the verified working branch as the current Local Agent source baseline until a separately approved promotion is performed.
+- Preserve local untracked backups, logs, and state. Do not run destructive cleanup, hard reset, or blind rebase/pull against a divergent working copy.
