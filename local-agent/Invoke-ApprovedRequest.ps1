@@ -138,6 +138,10 @@ try {
             $Record.state = "changed-needs-review"
             $Record.approvalAtUtc = $null
             $Record.attemptId = $null
+            $Record | Add-Member -NotePropertyName processId -NotePropertyValue $null -Force
+            $Record | Add-Member -NotePropertyName processStartTimeUtc -NotePropertyValue $null -Force
+            $Record | Add-Member -NotePropertyName processPath -NotePropertyValue $null -Force
+            $Record | Add-Member -NotePropertyName processRegisteredAtUtc -NotePropertyValue $null -Force
             $Record.lastSeenAtUtc = [DateTime]::UtcNow.ToString("o")
             Save-AgentState -State ([pscustomobject]@{ requests = @($Records) })
         }
