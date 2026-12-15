@@ -17,7 +17,7 @@ Last updated: 2026-12-15
 - The change leaves a running request and its process/attempt identity untouched when its Issue content changes. Once the request is no longer running, the changed Issue is marked `changed-needs-review` and old approval/attempt/process metadata is cleared.
 - Windows PowerShell parser check passed.
 - Isolated execution of the actual extracted change-detection branch passed for both cases: edit while running; edit after completion.
-- These tests did not run the actual Watcher polling loop or a real child process. PR #21 remains a draft and is not merged into `main`. Do not claim full Watcher runtime acceptance.
+- These tests did not run the actual Watcher polling loop or a real child process. Issue #23 completed under exact interactive `SEND` while the Watcher was running, but its title was not edited before completion; therefore the attempt did not exercise the Watcher's issue-edit branch. PR #21 remains a draft and is not merged into `main`. Do not claim full Watcher runtime acceptance.
 
 ### Stage 6 VS Code live-output result — PASS
 - Issue #13 completed under exact interactive `SEND`; attempt `f6e96e7f-9b4f-43f7-a384-3b741c666151`.
@@ -26,7 +26,7 @@ Last updated: 2026-12-15
 - This closes live-output display/registration only. Task/restart behavior and child-process cleanup remain open.
 
 ## Remaining acceptance work
-1. Run the actual Watcher in Windows and verify Issue edits during a registered running process do not stop it or alter its active attempt; verify the edit is flagged for review after completion.
+1. Repeat the actual Windows Watcher test on a new dedicated Issue: edit its title while the registered Runner process is confirmed running; verify the child process, attempt ID, process ID, and fingerprint remain unchanged; after completion verify `changed-needs-review` and cleared prior approval/attempt/process metadata.
 2. Review PR #21 and merge only with separate explicit user approval after runtime acceptance.
 3. Complete the remaining fresh-clone Stage 6 checks: model no-fallback, runtime permission allow/deny, saved-output redaction, current model availability/cost, Publisher approval/read-back, and reproducibility.
 4. Complete remaining VS Code task/restart and child-process lifecycle acceptance. Live monitor output and stream-file registration are already verified on Issue #13.
