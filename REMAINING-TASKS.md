@@ -8,6 +8,7 @@ Last updated: 2026-12-16
 - Publisher UTF-8 live verification on Issue #12, including Publisher read-back and independent ChatGPT read-back.
 - VS Code live-output display and attempt-specific output registration on Issue #13. Do not repeat.
 - Watcher actual Windows issue-edit runtime test on Issue #25: in-run deferral was observed, Runner completed normally, and final state became changed-needs-review with stale approval/attempt/process metadata cleared. The missing intermediate T3 snapshot remains a documented evidence limitation.
+- Stage 5 prepared-clone Runner stream test: child stdout/stderr markers were captured independently without cross-contamination.
 - Prepared-clone Runner regression test: fingerprint reconciliation cleared stale approval, attempt, and four process identity fields; dedicated regression test PASS; isolated success/failure/timeout tests PASS.
 
 ## Remaining work
@@ -22,7 +23,7 @@ Last updated: 2026-12-16
 ### Priority 2 — VS Code and child-process lifecycle
 - [ ] Verify VS Code task execution and extension/Watcher restart behavior.
 - [ ] Verify child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
-- Live output display/registration on Issue #13 is already accepted; do not repeat it.
+- Issue #13 live output display/attempt-specific output registration is accepted and closed; do not repeat it.
 
 ### Priority 3 — Clone Publisher and supervised integration
 - [ ] Verify clone-specific exact PUBLISH gate, single-comment behavior, read-back/hash check, and independent ChatGPT read-back on a new dedicated test Issue.
@@ -35,7 +36,7 @@ Last updated: 2026-12-16
 
 ## Open pull requests and boundaries
 - PR #21 Watcher non-interrupting correction: actual Issue #25 Windows runtime test passed; PR remains draft and unmerged. Review/merge requires separate explicit approval.
-- PR #26 Runner fingerprint reconciliation: source fix and focused regression test are on the PR branch. Prepared-clone tests passed; rerun the focused regression and isolated Runner suite against the PR branch before considering merge. PR remains draft and unmerged.
+- PR #26 Runner fingerprint reconciliation: implementation and focused/isolated tests are complete in the prepared Windows clone. Only PR-branch parity rerun and review/merge remain; do not list the completed implementation/tests as open work. PR remains draft and unmerged.
 - PR #22 contains this documentation update and remains unmerged.
 
 ## Operating constraints
