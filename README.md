@@ -23,7 +23,7 @@ The GitHub issue is a request transport, not an execution environment. Issue tex
 - Keep this lab separate from production repositories.
 - Do not use paid models or automatic paid fallback.
 - Select an exact model ID only after checking current availability, price, limits, and data-retention terms. Historical free availability is not a guarantee of current free availability.
-- The queue monitor is read-only: it displays issues labelled `opencode:ready`; it does not execute them or call OpenCode.
+- Watcher is started manually; automatic Windows sign-in startup is intentionally disabled. Its current code can terminate a tracked process when an issue's content changes, so it must not be described as strictly read-only until that behavior is resolved.
 - `SEND` approves only the reviewed OpenCode task. It does not approve publication, file changes beyond the task, or Git operations.
 - `PUBLISH` approves one reviewed result comment only. It does not approve commit/push.
 - Commit and push require their own explicit approval.
@@ -95,6 +95,6 @@ Do not infer that a local-only script, configuration, backup, or state file is a
 
 This does not yet prove pristine-clone installation, Watcher startup persistence, VS Code live behavior, or Publisher acceptance in the clone. The clone's Runner/State patches, local `opencode.json`, and runtime artifacts remain local-only and uncommitted. Do not infer they are present in `main`.
 
-**Stage 6 comprehensive acceptance has started.** It covers model fallback and permission enforcement, redaction, actual Runner stream separation, persistent state/recovery, Publisher approval/read-back, Watcher startup/restart, VS Code live behavior, pristine-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH.
+**Stage 6 comprehensive acceptance has started.** It covers model fallback and permission enforcement, redaction, actual Runner stream separation, persistent state/recovery, Publisher approval/read-back, manual Watcher behavior, VS Code live behavior, pristine-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH.
 
 Issues #17, #18, and #19 were one-time requests; never rerun or republish against them. PR #16 remains open/unmerged. Documentation updates are being handled separately from its source-only scope.
