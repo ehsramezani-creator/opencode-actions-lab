@@ -17,8 +17,12 @@ Last updated: 2026-12-16
 - VS Code task JSON and extension package JSON parsed successfully.
 - VS Code extension JavaScript passed node --check.
 - .gitignore synthetic checks passed for secrets, logs, backups, and temporary files.
-- OpenCode CLI v2.5.1 detected and project configuration loaded.
-- Scope: static acceptance only; runtime permission enforcement and independent-machine reproducibility are not established.
+- No tracked .env, logs, backups, or before-* artifacts were found in the clean clone.
+- OpenCode CLI v2.5.1 detected; project configuration loaded.
+- The 27-rule OpenCode permission array was inspected using its actual effect/action/resource schema. Static checks passed for .env read/edit deny rules, glob/grep deny rules, and shell ask default.
+- Runner source inspection confirmed the exact model identifier opencode/deepseek-v4.1-flash-free and its explicit --model argument. The local OpenCode model catalog contains that identifier.
+- Current provider documentation was checked: the model was listed as free for a limited time, with zero-retention terms; no fixed per-user request quota was documented. No inference was executed.
+- Scope: static acceptance only. Runtime permission enforcement, shell bypass resistance, and independent-machine reproducibility are not established.
 
 ## Synthetic-canary redaction — function-level acceptance
 - Runner and Publisher redaction functions tested with 10 synthetic canary strings.
@@ -27,12 +31,13 @@ Last updated: 2026-12-16
 - Result: PASS at isolated function level only. Runner saved-output and actual Publisher publication paths remain untested.
 
 ## Remaining work
-1. Fresh-clone security/reproducibility: runtime permission enforcement, .env access protection, exact model/no fallback, current availability/pricing/limits/retention, and clean-clone reproducibility.
+1. OpenCode runtime permission enforcement and .env protection, including shell-bypass probes.
 2. Runner saved-output and actual Publisher-path synthetic-canary tests.
-3. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery.
-4. Clone-specific Publisher approval, single-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH approvals.
-5. Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
-6. Optional manual GitHub Actions CLI-install workflow, only if required.
+3. Independent clean-clone reproducibility without credentials or machine-specific state.
+4. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery.
+5. Clone-specific Publisher approval, single-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH approvals.
+6. Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
+7. Optional manual GitHub Actions CLI-install workflow, only if required.
 
 ## Pull requests and safety boundaries
 - PR #21: Watcher correction, draft/unmerged; merge requires separate explicit approval.
