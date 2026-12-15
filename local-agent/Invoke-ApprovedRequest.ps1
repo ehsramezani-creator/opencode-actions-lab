@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ExpectedRepo = "ehsramezani-creator/opencode-actions-lab"
-$RepoPath = [IO.Path]::GetFullPath("$HOME\opencode-actions-lab").TrimEnd("\")
+$RepoPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd("\")
 $Model = "opencode/deepseek-v4.1-flash-free"
 $OpenCodeCli = "$env:APPDATA\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
 $TimeoutSeconds = 900
