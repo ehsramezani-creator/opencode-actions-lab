@@ -38,14 +38,17 @@ Last updated: 2026-12-16
 - Both saved artifacts were inspected. Live-output SHA256 `33481D8492390D88711965B93429A92518135B16F011C78EB47877E56D5B8E5A`; result SHA256 `7472377123201175DCE3DFF46E07BBA6B2DAC780FBC2A57D2AD00202D30F928C`. Each contained one canary probe line; the focused unredacted Bearer/API-key/password/private-key pattern counts were all zero in both files. This is bounded pattern-based evidence, not a universal proof of redaction.
 - Overall Issue #27 acceptance is PARTIAL. The one-time attempt is complete and must not be rerun. No Publisher path, Git write, source edit, or real-secret access occurred.
 
-## Remaining work
-1. Complete the runtime edit-deny probe using harmless dummy files; use a new reviewed test issue and do not reuse Issue #27.
-2. Test synthetic-canary redaction through the actual Publisher path; separate exact PUBLISH approval required.
-3. Verify clean-clone reproducibility without credentials or machine-specific state.
-4. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery.
-5. Clone-specific Publisher approval, single-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH approvals.
-6. Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
-7. Optional manual GitHub Actions CLI-install workflow, only if required.
+## Remaining work — final acceptance checkpoint
+
+The remaining acceptance scope is consolidated into five workstreams; completed Issue #27 work is not listed as an open task:
+
+1. **Runtime Edit-deny and security canary:** stage harmless dummy `.env` and `.env.test` files and confirm edit attempts are rejected by permission policy (not file-not-found); separately test synthetic-canary redaction through the actual Publisher path, requiring its own exact interactive `PUBLISH`.
+2. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
+3. **VS Code and process lifecycle:** verify task execution, extension/Watcher restart behavior, and child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
+4. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
+5. **Supervised Publisher and end-to-end integration:** verify clone-specific exact PUBLISH approval, one-comment publication, read-back/hash matching, and independent ChatGPT read-back on a new dedicated test Issue; then perform only necessary supervised integration with separate exact SEND and PUBLISH approvals. Preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
+
+Optional: run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
 
 ## Pull requests and safety boundaries
 - PR #21: Watcher correction, draft/unmerged; merge requires separate explicit approval.
