@@ -3,26 +3,42 @@
 Last updated: 2026-12-16
 
 ## Accepted and completed
-- The four original acceptance stages remain accepted: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end cycle.
-- Corrected Publisher live verification passed on Issue #12. Attempt: `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`; comment: `7681488021`; Publisher read-back and independent ChatGPT read-back passed.
-- PR #16 is merged into `main` at `d06f93530b8bb0b00962c5477f572d011b76ebe3`; PR #20 is merged at `585bf92a10fb4fc13ec5226dabca3dbde4ec8117`.
-- VS Code live output and attempt-specific output registration passed on Issue #13; this acceptance item is complete. VS Code task/restart and child-process lifecycle are separate remaining checks.
-- Stage 5 prepared-clone Runner stream capture passed: child stdout and stderr markers were captured independently without cross-contamination; this acceptance item is complete.
-- Watcher Issue #25 actual Windows runtime test passed: in-run edit deferral was displayed, Runner completed normally, and final state became `changed-needs-review` with stale approval/attempt/process metadata cleared. The missing intermediate T3 snapshot is documented; PR #21 remains draft and unmerged.
-- Runner fingerprint reconciliation is complete in the prepared Windows clone: changed content clears approval, attempt, `processId`, `processStartTimeUtc`, `processPath`, and `processRegisteredAtUtc`. Focused regression test and isolated Runner success/failure/timeout suite passed.
-- PR #26 contains the Runner fix and focused regression test. Its branch still requires the Windows tests to be rerun before merge.
+- Original four acceptance stages: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end.
+- Publisher UTF-8 live verification passed on Issue #12. Attempt: 32d16990-f9cf-4dc6-aeeb-4593ed892ee3; comment: 7681488021; Publisher read-back and independent ChatGPT read-back passed.
+- PR #16 and PR #20 are merged into main.
+- VS Code live output and attempt-specific output registration passed on Issue #13. VS Code task/restart and child-process lifecycle remain separate checks.
+- Stage 5 prepared-clone Runner stream capture passed: child stdout and stderr were captured independently.
+- Watcher Issue #25 Windows runtime test passed: in-run edit deferral was displayed, Runner completed normally, and final state became changed-needs-review with stale approval/attempt/process metadata cleared. The missing intermediate T3 snapshot remains a documented evidence limitation; PR #21 remains draft/unmerged.
+- Runner fingerprint reconciliation and focused regression test passed in the prepared Windows clone. Isolated Runner success/failure/timeout tests passed. PR #26 still requires PR-branch parity rerun and review.
 
-## Remaining work — priority order
-1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, canary redaction, current availability/price/limits/retention, and clean-clone configuration without credentials or machine state.
-2. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery. Do not repeat Issue #13 live-output test.
-3. Clone-specific Publisher approval, single-comment/read-back/hash, independent ChatGPT read-back, then only necessary supervised integration with separate SEND and PUBLISH.
-4. Optional manual GitHub Actions CLI-install workflow, only if required.
+## Stage 6 — Clean-clone static acceptance
+- Independent local clean clone created and populated with 20 tracked files plus 3 additional project files.
+- 12 PowerShell scripts passed parser validation.
+- VS Code task JSON and extension package JSON parsed successfully.
+- VS Code extension JavaScript passed node --check.
+- .gitignore synthetic checks passed for secrets, logs, backups, and temporary files.
+- OpenCode CLI v2.5.1 detected and project configuration loaded.
+- Scope: static acceptance only; runtime permission enforcement and independent-machine reproducibility are not established.
+
+## Synthetic-canary redaction — function-level acceptance
+- Runner and Publisher redaction functions tested with 10 synthetic canary strings.
+- Runner redaction leaks: 0. Publisher redaction leaks: 0.
+- Publisher raw-input detector blocked the unsanitized input; sanitized-output detector accepted the sanitized output.
+- Result: PASS at isolated function level only. Runner saved-output and actual Publisher publication paths remain untested.
+
+## Remaining work
+1. Fresh-clone security/reproducibility: runtime permission enforcement, .env access protection, exact model/no fallback, current availability/pricing/limits/retention, and clean-clone reproducibility.
+2. Runner saved-output and actual Publisher-path synthetic-canary tests.
+3. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery.
+4. Clone-specific Publisher approval, single-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH approvals.
+5. Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
+6. Optional manual GitHub Actions CLI-install workflow, only if required.
 
 ## Pull requests and safety boundaries
 - PR #21: Watcher correction, draft/unmerged; merge requires separate explicit approval.
-- PR #26: the Runner fix and tests are complete in the prepared clone. Remaining PR-specific gate: rerun the focused regression and isolated Runner suite against the PR branch, then review. Draft/unmerged.
+- PR #26: Runner fix and tests complete in prepared clone; PR-branch focused regression and isolated Runner suite rerun remain before review/merge. Draft/unmerged.
 - PR #22: documentation update, unmerged.
-- Watcher remains manual-start only. No automatic sign-in task.
+- Watcher remains manual-start only; no automatic sign-in task.
 - Never reuse Issues #8–#25. Issue #17 is not a clean policy-compliant E2E pass.
 - SEND authorizes execution only; PUBLISH authorizes publication only. Neither authorizes Git operations. PR merge requires separate explicit approval.
-- Preserve local changes/backups/state/logs; no destructive reset, clean, pull, or rebase against a divergent working tree.
+- Preserve local changes, backups, state, and logs; no destructive reset, clean, pull, or rebase against a divergent working tree.
