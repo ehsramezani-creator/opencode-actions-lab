@@ -243,7 +243,7 @@ Verified:
 
 Do not reuse Issues #17, #18, or #19. Each was a one-time execution request.
 
-Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone has local-only changes to Runner/State scripts, local `opencode.json`, and runtime files. Those were not committed or pushed. This test does not prove manual Watcher issue-change behavior, VS Code live UI, or Publisher acceptance in the clone. Watcher auto-start is intentionally out of scope.
+Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone had local-only Runner/State changes, local `opencode.json`, and runtime files; those were not committed or pushed. This Stage 5 test alone does not prove manual Watcher issue-change behavior, VS Code live UI, or Publisher acceptance in that clone. Those first two items were separately accepted later: Watcher issue-edit deferral on Windows in Issue #25, and VS Code live-output display/attempt-specific registration on Issue #13. Clone-specific Publisher acceptance and VS Code task/restart plus child-process lifecycle remain open. Watcher auto-start is intentionally out of scope.
 
 ## 11. Stage 6 — comprehensive acceptance
 
