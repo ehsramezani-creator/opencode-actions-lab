@@ -7,7 +7,7 @@ Last updated: 2026-12-15
 - Four original acceptance stages: **PASS — already accepted; do not repeat without a specific failure or invalidating change.**
 - Static review of PR #16: the required source files and Request-State dependency are present; fixed model/no-fallback logic, SEND/PUBLISH gates, fingerprint checks, Publisher idempotency, process cleanup, Recovery validation, locking, and redaction were confirmed in code.
 - PR #16 is **not ready to merge**: two clone-compatibility blockers remain, plus one Watcher policy alignment and one VS Code path decision.
-- Documentation PR #20 remains open.
+- Documentation PR #20 remains open; its four project documents have now been corrected on the PR branch. Merge remains pending separate approval.
 - Watcher: **manual start is the chosen operating mode**. Automatic Windows sign-in startup is intentionally not required; do not recreate the removed Scheduled Task unless the user changes this decision.
 - Fresh-clone acceptance: **partial**. Latest recorded Master Test Suite result is 24 PASS, 0 FAIL, 7 NOT VERIFIED. NOT VERIFIED items are not passes.
 - VS Code live monitor: core display was exercised earlier, but final clone-integrated runtime acceptance remains open.
@@ -25,10 +25,10 @@ Last updated: 2026-12-15
 - Evidence: PR #16 is open, base `main`, head `sync/local-agent-source-only`, head SHA `a955edb0dfe860726c967b1ec8706b527b1ab45f`.
 
 ### 2. Reconcile documentation into `main` — OPEN
-- [ ] Review PR #20 against the latest verified facts in this checklist.
-- [ ] Correct stale or conflicting statements, especially the fresh-clone suite result and the intentional manual-only Watcher decision.
-- [ ] Merge the documentation update only after the checklist and root documentation agree.
-- Evidence: PR #20 is open, base `main`, head `docs/stage5-clone-acceptance-stage6`, head SHA `acda9f48336ba3f60eacdec688abb70e98109f18`.
+- [x] Review PR #20 against the latest verified facts in this checklist.
+- [x] Correct stale/conflicting statements in README, policy, user guide, and implementation status: manual-only Watcher, actual process-termination behavior on issue changes, corrected Watcher command, and PR #16 static review blockers/path decision.
+- [ ] Re-read the updated PR branch and merge the documentation update only after the checklist and root documentation agree; merge requires separate user approval.
+- Evidence: PR #20 is open, base `main`, head `docs/stage5-clone-acceptance-stage6`; its head advanced through documentation commits `66c26b7c6e706c08cf883cf08bf39625e1fde489`, `9657101716387bf302f9cc9b05951147e50caeb7`, `78bb27ff5044a752de63075c1e8c5589c0f9b9fd`, and `157b984201c429c32d1038016a43e22f2e8fbcc2`. Verify current PR metadata before merging.
 
 ### 3. Finish fresh-clone installation/runtime acceptance — IN PROGRESS
 - [x] Created a clean temporary clone from `sync/local-agent-source-only`, commit `a955edb0dfe860726c967b1ec8706b527b1ab45f`.
