@@ -74,3 +74,16 @@ The UTF-8 Publisher correction was separate follow-up hardening. Its real live P
 ## Repository synchronization caveat
 
 The full Windows Local Agent implementation has not yet been reconciled with GitHub `main`. In particular, local `Invoke-ApprovedRequest.ps1` and related local configuration/state files were not present in the inspected remote tree. Do not assume a fresh clone contains the complete local implementation. Preserve the user's local working tree and reconcile source files deliberately before claiming full synchronization.
+
+
+## Stage 5 clone evidence and Stage 6 gate
+
+On 2026-12-15, the prepared fresh clone passed the supervised Runner path using one-time Issue #19 and exact interactive `SEND`. The exact probe ran once with exit status 0; its child process reported separate stdout/stderr markers without cross-contamination. The direct OpenCode probe and the Runner-mediated probe both passed.
+
+This evidence is bounded: the clone contained local-only Runner/State patches, a local `opencode.json`, and runtime artifacts. It does not establish pristine-clone installation, Windows startup persistence, VS Code live behavior, or Publisher behavior in that clone. The Master Test Suite reported 24 PASS, 0 FAIL, and 7 NOT VERIFIED.
+
+Issues #17, #18, and #19 are one-time requests. Never rerun or republish against them.
+
+Stage 6 is now the comprehensive acceptance phase. It must cover runtime permission enforcement (including denied probes), no model fallback, synthetic-canary redaction, actual Runner stream capture, persistent state/recovery, Publisher approval and read-back, Watcher startup persistence, VS Code live output/restart, fresh-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Use new dedicated test issues for any new external-write test; do not create or publish without explicit approval.
+
+No paid fallback, automatic publication, implicit Git write, or broad permission grant is allowed. A failed or rejected one-time test must not be retried under the same issue.
