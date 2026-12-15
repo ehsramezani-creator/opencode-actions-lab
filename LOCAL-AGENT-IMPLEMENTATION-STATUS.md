@@ -17,7 +17,7 @@ Last updated: 2026-12-15
 - The change leaves a running request and its process/attempt identity untouched when its Issue content changes. Once the request is no longer running, the changed Issue is marked `changed-needs-review` and old approval/attempt/process metadata is cleared.
 - Windows PowerShell parser check passed.
 - Isolated execution of the actual extracted change-detection branch passed for both cases: edit while running; edit after completion.
-- These tests did not run the actual Watcher polling loop or a real child process. Issue #23 completed under exact interactive `SEND` while the Watcher was running, but its title was not edited before completion; therefore the attempt did not exercise the Watcher's issue-edit branch. PR #21 remains a draft and is not merged into `main`. Do not claim full Watcher runtime acceptance.
+- These tests did not run the actual Watcher polling loop or a real child process. Issue #24 subsequently verified the post-completion `changed-needs-review` transition and clearing of stale approval/attempt/process metadata. However, its title edit occurred one second before Runner completion, and the Watcher did not display `ISSUE CHANGED WHILE RUNNING — review after completion.` Therefore the live process-preservation criterion remains unverified. PR #21 remains a draft and is not merged into `main`. Do not claim full Watcher runtime acceptance.
 
 ### Stage 6 VS Code live-output result — PASS
 - Issue #13 completed under exact interactive `SEND`; attempt `f6e96e7f-9b4f-43f7-a384-3b741c666151`.
