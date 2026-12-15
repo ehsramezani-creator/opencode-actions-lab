@@ -15,27 +15,16 @@ Last updated: 2026-12-15
 
 ## Remaining checklist
 
-### 1. Resolve PR #16 blockers, then merge Local Agent source into `main` — PARTIALLY COMPLETE
-- [x] Make Runner repository/workspace path clone-compatible; `Invoke-ApprovedRequest.ps1` now derives the repository root from `$PSScriptRoot`.
-- [x] Make `Test-Runner-Isolated.ps1` load the Runner source from the current clone using `$PSScriptRoot`.
+### 1. Remaining PR #16 follow-up — OPEN
 - [ ] Resolve Watcher policy: `Watch-Requests.ps1` can terminate an existing process when Issue content changes. The user chose to defer this correction; keep it open and do not claim the Watcher is strictly read-only.
-- [x] Confirm VS Code extension State/Log paths align with Runner and Request-State. They intentionally use `$HOME\opencode-actions-lab-state` and `$HOME\opencode-actions-lab-logs`; no clone-local path change was required.
 - [ ] Complete/document a full final code review of PR #16. The PR was merged, but the attempted `gh pr diff 16 --stat` command was unsupported and the full diff review was not evidenced.
-- [x] Merge PR #16 into `main` after the user's exact `MERGE` approval.
-- [x] Verify the resulting `main` commit and record the merge commit SHA: `d06f93530b8bb0b00962c5477f572d011b76ebe3`.
 - Evidence: PR #16 is `MERGED`; merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`; merged at `2026-12-15T19:08:39Z`. The user ran the checks in clone `C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage6-20261215-222635`. The isolated Runner test was simulated (mock CLI), not a real OpenCode runtime test.
 
 ### 2. Reconcile documentation into `main` — OPEN
-- [x] Review PR #20 against the latest verified facts in this checklist.
-- [x] Correct stale/conflicting statements in README, policy, user guide, and implementation status: manual-only Watcher, actual process-termination behavior on issue changes, corrected Watcher command, and PR #16 static review blockers/path decision.
 - [ ] Re-read the updated PR branch and merge the documentation update only after the checklist and root documentation agree; merge requires separate user approval.
 - Evidence: PR #20 is open, base `main`, head `docs/stage5-clone-acceptance-stage6`; its head advanced through documentation commits `66c26b7c6e706c08cf883cf08bf39625e1fde489`, `9657101716387bf302f9cc9b05951147e50caeb7`, `78bb27ff5044a752de63075c1e8c5589c0f9b9fd`, and `157b984201c429c32d1038016a43e22f2e8fbcc2`. Verify current PR metadata before merging.
 
 ### 3. Finish fresh-clone installation/runtime acceptance — IN PROGRESS
-- [x] Created a clean temporary clone from `sync/local-agent-source-only`, commit `a955edb0dfe860726c967b1ec8706b527b1ab45f`.
-- [x] Confirmed required Runner/state/recovery/Publisher/Watcher/test files were present in that clone.
-- [x] PowerShell 7, Git, GitHub CLI authentication, and OpenCode CLI v2.5.1 were detected.
-- [x] Master Test Suite latest recorded result: **24 PASS, 0 FAIL, 7 NOT VERIFIED**.
 - [ ] Resolve the seven NOT VERIFIED checks using the actual suite report as the authority; do not convert them to PASS without evidence.
 - [ ] Provide and validate the required safe OpenCode project configuration in the clone; do not copy secrets or blindly import local-only configuration.
 - [ ] Verify deny-by-default/runtime permission enforcement, fixed model/no fallback, saved-output redaction, current model availability/cost, and clone-local paths.
