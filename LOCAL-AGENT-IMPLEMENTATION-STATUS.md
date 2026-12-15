@@ -1,18 +1,76 @@
 # Local Agent Implementation Status
 
+> **Current authoritative update — 2026-12-15:** Stage 5 fresh-clone execution acceptance has passed for the tested Runner path. Stage 6 comprehensive acceptance has started. Historical entries below describe earlier states and must be read in that timeline.
+
+## Latest verified result — Stage 5 fresh clone
+
+Clone:
+`C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage5-20261215-143519`
+
+Test evidence:
+- Master Test Suite: **24 PASS, 0 FAIL, 7 NOT VERIFIED**.
+- Direct OpenCode invocation in the clone using `opencode/deepseek-v4.1-flash-free`: PASS.
+- Restricted shell execution of `.stage5-runtime/stage5-probe.ps1`: PASS.
+- Probe confirmed child exit code 0, stdout marker present, stderr marker present, and no cross-contamination between streams.
+- Supervised Runner path using fresh Issue #19 and exact `SEND`: PASS.
+- Runner executed the exact probe command once; reported exit status 0 and saved its log at `.stage5-runtime\logs\issue-19-b62e8b59-7448-4d0a-8cb0-7a5586db4a1e.txt`.
+- Issue #19 was not commented on or otherwise updated by the model.
+- No retry was performed.
+
+### Stage 5 limitations — do not overstate
+
+The test proves the tested Runner path works in this prepared clone. It does **not** prove a zero-touch installation from a pristine clone, Windows startup persistence, VS Code live UI/restart behavior, or every Publisher/Watcher path.
+
+The clone contains local-only modifications to `Invoke-ApprovedRequest.ps1` and `Request-State.ps1`, a clone-local `opencode.json`, and `.stage5-runtime` artifacts. These were not committed or pushed. Do not treat them as part of GitHub `main`.
+
+The suite's seven NOT VERIFIED items remain:
+1. No model fallback — runtime/control-flow audit still required.
+2. OpenCode runtime permission enforcement — no dedicated permission probe.
+3. Secret redaction in saved model output.
+4. Current free-model price and availability.
+5. VS Code task runtime/restart behavior.
+6. GitHub result publication approval.
+7. Full supervised end-to-end acceptance (intentionally not part of the suite).
+
+## Stage 6 — comprehensive end-to-end acceptance (STARTED)
+
+Stage 6 must validate the integrated lifecycle and remaining operational boundaries, without reusing one-time Issues #17, #18, or #19.
+
+Acceptance checklist:
+- [ ] Re-run the complete Master Test Suite against the final intended source state; retain exact JSON report.
+- [ ] Verify Runner/State/Publisher/Watcher PowerShell parsing and source-only consistency.
+- [ ] Verify fixed model selection and prove no silent paid/model fallback.
+- [ ] Verify deny-by-default permissions with positive and negative runtime probes; do not broaden Shell or file permissions.
+- [ ] Verify secret redaction in persisted logs and publication summaries using synthetic non-secret canaries only.
+- [ ] Verify independent stdout/stderr capture through the actual Runner path, not only the standalone probe.
+- [ ] Verify request fingerprint, single execution, persistent state, lock handling, and safe recovery behavior.
+- [ ] Verify Publisher exact `PUBLISH` gate, one-comment behavior, read-back/hash check, and no-retry handling. Use a new dedicated test issue; never reuse #17, #18, or #19.
+- [ ] Verify Watcher startup registration and persistence after sign-out/restart; do not claim this from manual polling.
+- [ ] Verify VS Code live activity output and task behavior, including restart.
+- [ ] Verify fresh-clone reproducibility and document all required local configuration without committing credentials or machine-specific secrets.
+- [ ] Perform one supervised final end-to-end run with explicit `SEND` and separate explicit `PUBLISH`, then independently read back the result from GitHub.
+- [ ] Record evidence, exact commit/branch, logs, test report, and unresolved limitations.
+
+Safety constraints:
+- Never rerun or republish on Issues #17, #18, or #19; each was a one-time execution request.
+- Do not merge PR #16 or any documentation PR without separate user approval.
+- Do not commit `opencode.json`, backups, state, logs, tokens, or machine-specific paths.
+- No paid fallback, no automatic publication, and no implicit Git write.
+- Any test requiring a new GitHub issue or external write must be explicitly scoped and separately approved.
+
+## Earlier verified state and historical record
+
 Date: 2026-12-14  
 Repository: `ehsramezani-creator/opencode-actions-lab`
 
-## Current verified state
-
-The four agreed acceptance stages are complete. The separate corrected-Publisher follow-up is also now live-verified on Issue #12.
+The four agreed earlier acceptance stages and corrected Publisher follow-up were completed as recorded below. This historical record is not a substitute for the new Stage 5/6 evidence.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Stage 1: Runner success/failure/timeout | PASS | Previously user-confirmed test results |
-| Stage 2: workspace access + supervised OpenCode with exact `SEND` | PASS | Previously confirmed real execution |
-| Stage 3: GitHub publication + ChatGPT read-back | PASS | Previously confirmed acceptance cycle |
-| Stage 4: supervised end-to-end cycle | PASS | Previously confirmed acceptance cycle |
+| Earlier Stage 1: Runner success/failure/timeout | PASS | Previously user-confirmed test results |
+| Earlier Stage 2: workspace access + supervised OpenCode with exact `SEND` | PASS | Previously confirmed real execution |
+| Earlier Stage 3: GitHub publication + ChatGPT read-back | PASS | Previously confirmed acceptance cycle |
+| Earlier Stage 4: supervised end-to-end cycle | PASS | Previously confirmed acceptance cycle |
 | Publisher isolated suite | PASS — 8/8 | Includes Unicode UTF-8 round-trip |
 | Native `gh.exe` UTF-8 boundary | PASS | Real Issue #11 read-back exact after UTF-8 Console.OutputEncoding |
 | Corrected Publisher live POST + Publisher read-back | PASS | Issue #12, comment `7681488021` |
@@ -68,17 +126,9 @@ Never rerun the Publisher on Issues #8, #9, #10, or #11. Never repost the Issue 
 
 The complete local Windows Local Agent implementation is **not yet reconciled** with GitHub `main`.
 
-Observed remote `main` files include:
-- `local-agent/Publish-ExecutionResult.ps1`
-- `local-agent/Watch-Requests.ps1`
-- `README.md`, `LOCAL-AGENT-POLICY.md`, `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`
-- `Test-Publisher-Isolated.ps1`
+PR #16 (`sync/local-agent-source-only`) remains a source-only transfer proposal and is open/unmerged. Documentation is intentionally kept out of that PR. The Stage 5 clone changes and runtime artifacts are also local-only and uncommitted.
 
-The local working copy included `local-agent/Invoke-ApprovedRequest.ps1` and local state/configuration components that were absent from the inspected remote tree. Therefore:
-- A fresh clone is not yet a complete reproduction of the user's Windows Local Agent.
-- Do not claim all local scripts/configuration have been pushed.
-- Do not overwrite or reset the user's divergent local repository.
-- Reconcile local-only code in a separate, controlled task with source-code-only transfer auditing.
+Do not claim all local scripts/configuration have been pushed. Do not overwrite or reset the user's divergent local repository. Reconcile source files in a controlled task with source-code-only transfer auditing.
 
 ## Isolated Publisher test suite
 
@@ -96,4 +146,4 @@ These are isolated tests; the Issue #12 test is the separate real GitHub live ve
 
 ## Next outstanding repository task
 
-Reconcile the complete local Windows implementation with GitHub `main` without losing local changes. The GitHub Actions manual install-check is also separate and remains unchecked unless a successful workflow run is recorded. Neither item changes the completed four-stage acceptance or the successful Publisher live verification.
+Complete Stage 6 above, then reconcile the complete local Windows implementation with GitHub `main` without losing local changes. The GitHub Actions manual install-check is also separate and remains unchecked unless a successful workflow run is recorded.
