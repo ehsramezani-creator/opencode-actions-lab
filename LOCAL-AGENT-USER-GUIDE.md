@@ -219,14 +219,11 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 | #11 | `7681396460` | UTF-8 diagnostic only; no Local Agent attempt state |
 | #12 | `7681488021` | Successful live Publisher verification; do not repost |
 
-## 9. What is not yet complete
+## 9. Remaining acceptance work
 
-- Runner changed-fingerprint stale process-identity cleanup and regression coverage; see `REMAINING-TASKS.md`. Issue #25 has completed the actual Watcher in-run deferral and post-completion transition test. PR #21 remains a draft and requires separate explicit approval before merge.
-- Remaining fresh-clone Stage 6 checks: permission enforcement, model no-fallback, redaction, reproducibility, Publisher approval/read-back, and final supervised integration.
-- VS Code task/restart and child-process lifecycle acceptance. Live output display and attempt-specific output registration passed on Issue #13; do not repeat that test.
-- Optional manual GitHub Actions CLI-install workflow confirmation, if that separate CI check is required.
+The following items are already complete and must not be treated as remaining or repeated: Runner stdout/stderr separation in the prepared clone; actual Windows Watcher issue-edit deferral and post-completion transition on Issue #25 (with the documented missing intermediate T3 snapshot); VS Code live output and attempt-specific output registration on Issue #13; and Runner changed-fingerprint reconciliation with focused regression plus isolated success/failure/timeout tests in the prepared clone. Their evidence is recorded in `REMAINING-TASKS.md` and `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`.
 
-The four original acceptance stages and corrected Publisher live verification remain accepted; do not repeat them without a concrete reason.
+Open work is limited to fresh-clone security/reproducibility, VS Code task/restart and child-process lifecycle, clone-specific Publisher approval/read-back, and only the necessary supervised integration with separate exact SEND and PUBLISH. The optional manual GitHub Actions CLI-install workflow is required only if that separate CI check is desired. PR #21 and PR #26 remain draft/unmerged; PR review/integration is separate from the completed tests. The four original acceptance stages and corrected Publisher live verification remain accepted; do not repeat them without a concrete reason.
 
 
 ## 10. Stage 5 fresh-clone result (2026-12-15)
@@ -248,27 +245,23 @@ Do not reuse Issues #17, #18, or #19. Each was a one-time execution request.
 
 Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone has local-only changes to Runner/State scripts, local `opencode.json`, and runtime files. Those were not committed or pushed. This test does not prove manual Watcher issue-change behavior, VS Code live UI, or Publisher acceptance in the clone. Watcher auto-start is intentionally out of scope.
 
-## 11. Stage 6 — comprehensive acceptance (started)
+## 11. Stage 6 — comprehensive acceptance
 
-Stage 6 is the integrated acceptance phase. Its remaining work is:
+Stage 6 is in progress. Completed acceptance items are closed: prepared-clone Runner stdout/stderr separation; actual Windows Watcher issue-edit deferral and post-completion transition on Issue #25 (with the documented intermediate-snapshot limitation); VS Code live output and attempt-specific output registration on Issue #13; and Runner fingerprint reconciliation with focused regression plus isolated success/failure/timeout tests in the prepared clone. Do not repeat these tests.
 
-1. Run the complete Master Test Suite against the final intended source state and retain its JSON report.
-2. Verify model pinning/no fallback and runtime permission allow/deny behavior.
-3. Verify saved-output and Publisher redaction using synthetic canary strings only.
-4. Verify stdout/stderr separation through the actual Runner.
-5. Verify state persistence, duplicate prevention, locking, and recovery.
-6. Test Publisher's separate exact `PUBLISH` gate, one-comment behavior, and read-back/hash verification on a new dedicated test issue.
-7. Verify manual Watcher launch and document its issue-change process-termination behavior; automatic startup persistence is intentionally out of scope.
-8. Verify VS Code live activity output and task/restart behavior.
-9. Verify reproducibility from a pristine clone, while keeping machine-specific config, credentials, backups, logs, and state out of Git.
-10. Complete one final supervised end-to-end cycle using exact `SEND`, then separately exact `PUBLISH`, followed by independent ChatGPT read-back.
+Remaining required work:
+1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, synthetic-canary redaction, current availability/price/limits/retention, and safe configuration without credentials or machine state.
+2. VS Code task execution and extension/Watcher restart behavior; child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
+3. Clone-specific Publisher exact PUBLISH gate, single-comment behavior, read-back/hash check, and independent ChatGPT read-back on a new dedicated test Issue.
+4. Only after the preceding checks, necessary supervised integration with separate exact SEND and PUBLISH approvals.
+5. Optional manual GitHub Actions CLI-install workflow only if that separate CI check is required.
 
-Do not claim Stage 6 complete until every required item has evidence. No retries on Issues #17–#19, no automatic publication, no paid fallback, and no implicit Git writes.
+Do not claim Stage 6 complete until the remaining items have evidence. Do not reuse Issues #8–#25. No automatic publication, paid fallback, or implicit Git writes.
 
 
 ## Stage 6 current remaining priorities
 
-The Runner changed-fingerprint path now clears stale approval, attempt, and process identity metadata. The focused test `Test-Runner-Fingerprint-Reconciliation.ps1` and isolated Runner success/failure/timeout suite passed in the prepared Windows clone. PR #26 carries the source/test change and remains draft/unmerged pending rerunning those tests against its branch.
+Runner changed-fingerprint reconciliation is complete and tested in the prepared Windows clone: stale approval, attempt, and process identity metadata are cleared; the focused regression test and isolated Runner success/failure/timeout suite passed. PR #26 carries the change and remains draft/unmerged; rerunning the tests against that PR branch is a separate PR-validation gate, not an open implementation task.
 
 Remaining acceptance priority:
 1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, synthetic-canary redaction, current model availability/price/limits/retention, and safe configuration without copying credentials or machine state.
