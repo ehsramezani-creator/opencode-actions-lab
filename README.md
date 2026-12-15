@@ -72,12 +72,12 @@ Do not rerun Publisher or repost to Issues #8–#11. Issue #11 was diagnostic-on
 
 ## Repository synchronization boundary
 
-PR #16 was merged into `main` on 2026-12-15 (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). It brought the Local Agent source implementation into the repository and corrected the Runner and isolated-test clone paths. The VS Code extension's Home-based state/log paths were reviewed and found aligned with Runner and Request-State; they are intentional shared paths, not workspace-relative paths.
+PR #16 is merged into `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). It transferred the Local Agent source and the Runner/isolated-test clone-path fixes. The VS Code extension's Home-based state/log paths align with Runner and Request-State.
 
-The Watcher currently on `main` can still terminate a tracked process when issue content changes. A non-interrupting correction is present only in the Stage 6 working clone and has not yet been committed or merged. The prepared Stage 5 clone's `opencode.json`, runtime artifacts, and machine-specific state/log data also remain local-only.
+The Watcher currently on `main` can terminate a tracked process if its Issue changes. PR #21 proposes a non-interrupting correction on branch `fix/watcher-noninterrupting`. On 2026-12-15, Windows PowerShell parsing and isolated tests of the extracted change-detection branch passed: running requests are left untouched, and completed requests are moved to `changed-needs-review` with old approval/attempt/process metadata cleared. The actual Watcher polling loop and real child-process behavior have not yet been tested; PR #21 remains a draft and is not part of `main`.
 
-Do not infer that local-only configuration, credentials, backups, state, logs, or runtime artifacts are available from a fresh clone. Preserve local changes; do not run destructive reset/pull/rebase commands against the user's divergent working copy. See the user guide's repository synchronization warning.
-
+The prepared clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. Do not infer that credentials, backups, state, logs, or local configuration are available from a fresh clone.
+ 
 ## Current local environment (last user-confirmed)
 
 - Windows PowerShell 7.7.1 was used in the Local Agent terminal.
