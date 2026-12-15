@@ -8,7 +8,7 @@ This guide records the practical operating sequence demonstrated in the Windows 
 |---|---|---|
 | ChatGPT | Drafts/reviews requests and independently reads GitHub results | Does not execute commands on the Windows PC |
 | GitHub Issue | Carries the task and `opencode:ready` queue label | Issue text is untrusted input |
-| `Watch-Requests.ps1` | Polls and displays eligible open issues | Read-only; does not execute OpenCode |
+| `Watch-Requests.ps1` | Polls and displays eligible open issues | Does not submit tasks to OpenCode or publish; the version currently on `main` can terminate a tracked process if issue content changes |
 | `Invoke-ApprovedRequest.ps1` | Local supervised handoff from an issue to OpenCode | Requires exact interactive `SEND` |
 | OpenCode CLI | Performs the approved local task | Uses the selected model; verify current pricing/availability first |
 | Result artifact + persistent state | Records attempt, issue, state, and execution output | Required by Publisher |
@@ -65,10 +65,10 @@ Keep the task narrow. Never put secrets in an issue.
 From the repository root, the monitor script is:
 
 ```powershell
-.local-agentWatch-Requests.ps1
+.\local-agent\Watch-Requests.ps1
 ```
 
-It polls open issues labelled `opencode:ready` and displays them. It is read-only and has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution.
+It polls open issues labelled `opencode:ready` and displays them. It does not submit work to OpenCode or publish comments. The Watcher version currently on `main` can terminate a tracked process when issue content changes, so do not treat it as strictly read-only. A non-interrupting correction has been made in the Stage 6 working clone but is not yet committed or merged; verify that correction is present before describing the Watcher as observational. It has in-memory duplicate suppression only; restarting it may display an issue again. Displaying an issue does not approve execution. Automatic sign-in startup is intentionally disabled; do not recreate the removed Scheduled Task.
 
 ### Step C — Submit to OpenCode (exact SEND)
 
@@ -218,8 +218,46 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 
 ## 9. What is not yet complete
 
-- The full local Windows implementation has not been reconciled into GitHub `main`; a fresh clone is not yet a complete reproduction.
-- Local-only handoff/configuration/state source files need a deliberate source-code-only audit and controlled synchronization.
+- PR #16 has been merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`), transferring the Local Agent source files and the Runner/isolated-test clone-path corrections.
+- The prepared Stage 5 clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only; a fresh clone still needs its own safe configuration and runtime acceptance.
+- The non-interrupting Watcher correction is currently only in the Stage 6 working clone and has not yet been committed or merged.
 - The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
 
 The four-stage acceptance and the corrected Publisher live verification are complete. These remaining repository/CI tasks do not invalidate those results.
+
+
+## 10. Stage 5 fresh-clone result (2026-12-15)
+
+A prepared clone was tested at:
+
+```text
+C:\Users\ehsra\AppData\Local\Temp\opencode-actions-lab-stage5-20261215-143519
+```
+
+Verified:
+- Master Test Suite: 24 PASS, 0 FAIL, 7 NOT VERIFIED.
+- Direct OpenCode execution of the restricted probe: PASS.
+- Runner-mediated execution using fresh Issue #19 and exact `SEND`: PASS.
+- Exact probe executed once; child exit code 0; stdout/stderr markers were independently captured without cross-contamination.
+- Runner log: `.stage5-runtime\logs\issue-19-b62e8b59-7448-4d0a-8cb0-7a5586db4a1e.txt`.
+
+Do not reuse Issues #17, #18, or #19. Each was a one-time execution request.
+
+Important limitation: this was a prepared clone, not a fully pristine zero-configuration installation. The clone has local-only changes to Runner/State scripts, local `opencode.json`, and runtime files. Those were not committed or pushed. This test does not prove manual Watcher issue-change behavior, VS Code live UI, or Publisher acceptance in the clone. Watcher auto-start is intentionally out of scope.
+
+## 11. Stage 6 — comprehensive acceptance (started)
+
+Stage 6 is the integrated acceptance phase. Its remaining work is:
+
+1. Run the complete Master Test Suite against the final intended source state and retain its JSON report.
+2. Verify model pinning/no fallback and runtime permission allow/deny behavior.
+3. Verify saved-output and Publisher redaction using synthetic canary strings only.
+4. Verify stdout/stderr separation through the actual Runner.
+5. Verify state persistence, duplicate prevention, locking, and recovery.
+6. Test Publisher's separate exact `PUBLISH` gate, one-comment behavior, and read-back/hash verification on a new dedicated test issue.
+7. Verify manual Watcher launch and document its issue-change process-termination behavior; automatic startup persistence is intentionally out of scope.
+8. Verify VS Code live activity output and task/restart behavior.
+9. Verify reproducibility from a pristine clone, while keeping machine-specific config, credentials, backups, logs, and state out of Git.
+10. Complete one final supervised end-to-end cycle using exact `SEND`, then separately exact `PUBLISH`, followed by independent ChatGPT read-back.
+
+Do not claim Stage 6 complete until every required item has evidence. No retries on Issues #17–#19, no automatic publication, no paid fallback, and no implicit Git writes.

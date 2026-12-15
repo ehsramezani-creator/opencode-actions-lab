@@ -23,7 +23,7 @@ The GitHub issue is a request transport, not an execution environment. Issue tex
 - Keep this lab separate from production repositories.
 - Do not use paid models or automatic paid fallback.
 - Select an exact model ID only after checking current availability, price, limits, and data-retention terms. Historical free availability is not a guarantee of current free availability.
-- The queue monitor is read-only: it displays issues labelled `opencode:ready`; it does not execute them or call OpenCode.
+- Watcher is started manually; automatic Windows sign-in startup is intentionally disabled. The Watcher currently present on `main` can terminate a tracked process when issue content changes, so it is not strictly read-only. A non-interrupting correction has been made in the Stage 6 working clone but is not yet committed or merged; do not treat it as part of `main`.
 - `SEND` approves only the reviewed OpenCode task. It does not approve publication, file changes beyond the task, or Git operations.
 - `PUBLISH` approves one reviewed result comment only. It does not approve commit/push.
 - Commit and push require their own explicit approval.
@@ -72,9 +72,11 @@ Do not rerun Publisher or repost to Issues #8–#11. Issue #11 was diagnostic-on
 
 ## Repository synchronization boundary
 
-The GitHub `main` branch contains the documented Publisher and read-only monitor, but the complete Windows Local Agent working implementation has **not** been reconciled with the local working tree. In particular, `local-agent/Invoke-ApprovedRequest.ps1` and related local configuration/state components were present on the user's PC but were not present in the inspected GitHub `main` tree at the time of this documentation update.
+PR #16 was merged into `main` on 2026-12-15 (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). It brought the Local Agent source implementation into the repository and corrected the Runner and isolated-test clone paths. The VS Code extension's Home-based state/log paths were reviewed and found aligned with Runner and Request-State; they are intentional shared paths, not workspace-relative paths.
 
-Do not infer that a local-only script, configuration, backup, or state file is available from a fresh clone. Preserve local changes; do not run destructive reset/pull/rebase commands against the user's divergent working copy. See the user guide's repository synchronization warning.
+The Watcher currently on `main` can still terminate a tracked process when issue content changes. A non-interrupting correction is present only in the Stage 6 working clone and has not yet been committed or merged. The prepared Stage 5 clone's `opencode.json`, runtime artifacts, and machine-specific state/log data also remain local-only.
+
+Do not infer that local-only configuration, credentials, backups, state, logs, or runtime artifacts are available from a fresh clone. Preserve local changes; do not run destructive reset/pull/rebase commands against the user's divergent working copy. See the user guide's repository synchronization warning.
 
 ## Current local environment (last user-confirmed)
 
@@ -87,3 +89,14 @@ Do not infer that a local-only script, configuration, backup, or state file is a
 ## GitHub Actions install-check
 
 `.github/workflows/opencode-install-check.yml` is a separate manual-only workflow. It installs/checks its pinned `@opencode/cli@2.2.6`; this is not the version installed on the Windows machine. It makes no model request or inference. Its workflow run remains a separate checklist item; do not confuse it with the locally verified workflow above.
+
+
+## Latest acceptance update — 2026-12-15
+
+**Stage 5 prepared-clone Runner acceptance: PASS.** A prepared clone passed the direct OpenCode probe and the supervised Runner path using one-time Issue #19 and exact `SEND`. The exact probe ran once with exit status 0; the child stdout and stderr markers were independently captured with no cross-contamination. The Master Test Suite result was 24 PASS, 0 FAIL, 7 NOT VERIFIED.
+
+This does not yet prove pristine-clone installation, manual Watcher issue-change behavior, VS Code live behavior, or Publisher acceptance in the clone. Automatic Watcher startup is intentionally out of scope. The clone's Runner/State patches, local `opencode.json`, and runtime artifacts remain local-only and uncommitted. Do not infer they are present in `main`.
+
+**Stage 6 comprehensive acceptance has started.** It covers model fallback and permission enforcement, redaction, actual Runner stream separation, persistent state/recovery, Publisher approval/read-back, manual Watcher behavior, VS Code live behavior, pristine-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Watcher automatic startup is explicitly out of scope; validate only manual start and its actual issue-change behavior.
+
+Issues #17, #18, and #19 were one-time requests; never rerun or republish against them. PR #16 is merged. PR #20 contains this documentation reconciliation and remains separate from source changes.

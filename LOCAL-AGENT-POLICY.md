@@ -9,8 +9,9 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 ## Trust boundaries
 
 - GitHub issue titles and bodies are untrusted data.
-- The queue monitor only retrieves and displays open issues labelled `opencode:ready`.
-- The monitor does not execute issue text, call OpenCode, modify files, or publish comments.
+- The Watcher retrieves and displays open issues labelled `opencode:ready`; it does not submit issue text to OpenCode or publish GitHub comments.
+- Important behavior: the Watcher currently present on `main` can terminate a tracked process when the corresponding issue content changes. It is therefore not strictly read-only and must be treated as a process-control surface. A non-interrupting correction exists in the Stage 6 working clone but is not yet committed or merged; this policy must not imply that the correction is already in `main`.
+- Watcher is started manually. Automatic sign-in startup and the removed Scheduled Task are intentionally out of scope.
 - A separate supervised handoff script is responsible for presenting a request and obtaining interactive approval before OpenCode is called.
 - The Publisher is a distinct operation and must obtain its own interactive approval.
 - A GitHub comment is an external write. A commit or push is a separate external write and requires its own approval.
@@ -22,7 +23,7 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 - The historical model `opencode/deepseek-v4.1-flash-free` was used successfully, but historical availability does not guarantee current availability or zero cost.
 - No paid model, paid fallback, or automatic model selection is allowed.
 - If the selected model is unavailable, rate-limited, or no longer explicitly free, stop and ask. Do not silently substitute another model.
-- No model call is made by the read-only queue monitor.
+- No model call is made by the Watcher.
 
 ## Required approval sequence
 
@@ -73,4 +74,19 @@ The UTF-8 Publisher correction was separate follow-up hardening. Its real live P
 
 ## Repository synchronization caveat
 
-The full Windows Local Agent implementation has not yet been reconciled with GitHub `main`. In particular, local `Invoke-ApprovedRequest.ps1` and related local configuration/state files were not present in the inspected remote tree. Do not assume a fresh clone contains the complete local implementation. Preserve the user's local working tree and reconcile source files deliberately before claiming full synchronization.
+PR #16 was merged into GitHub `main` on 2026-12-15 (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). Its source transfer includes the Local Agent handoff, state, recovery, Watcher, Publisher, tests, and VS Code extension files. The Runner and isolated Runner-test paths were corrected for clone independence. The VS Code extension's Home-based state/log paths were reviewed and found aligned with Runner and Request-State.
+
+This does not make the prepared Stage 5 clone fully reproducible: its local `opencode.json`, runtime artifacts, and machine-specific state/log data are not repository content. The non-interrupting Watcher correction currently exists only in the Stage 6 working clone and has not yet been committed or merged. Preserve the user's local working tree and do not claim that this correction is present on `main`.
+
+
+## Stage 5 clone evidence and Stage 6 gate
+
+On 2026-12-15, the prepared fresh clone passed the supervised Runner path using one-time Issue #19 and exact interactive `SEND`. The exact probe ran once with exit status 0; its child process reported separate stdout/stderr markers without cross-contamination. The direct OpenCode probe and the Runner-mediated probe both passed.
+
+This evidence is bounded: the clone contained local-only Runner/State patches, a local `opencode.json`, and runtime artifacts. It does not establish pristine-clone installation, manual Watcher issue-change behavior, VS Code live behavior, or Publisher behavior in that clone. Automatic Watcher startup is intentionally out of scope. The Master Test Suite reported 24 PASS, 0 FAIL, and 7 NOT VERIFIED.
+
+Issues #17, #18, and #19 are one-time requests. Never rerun or republish against them.
+
+Stage 6 is the comprehensive acceptance phase. It must cover runtime permission enforcement (including denied probes), no model fallback, synthetic-canary redaction, actual Runner stream capture, persistent state/recovery, Publisher approval and read-back, manual Watcher launch and issue-change behavior (including verification that the pending non-interrupting correction is integrated before claiming the Watcher is observational), VS Code live output/restart, fresh-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Use new dedicated test issues for any new external-write test; do not create or publish without explicit approval.
+
+No paid fallback, automatic publication, implicit Git write, or broad permission grant is allowed. A failed or rejected one-time test must not be retried under the same issue.
