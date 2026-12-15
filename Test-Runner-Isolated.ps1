@@ -1,6 +1,5 @@
 $ErrorActionPreference = "Stop"
 
-$OriginalHome = $HOME
 $Root = Join-Path $env:TEMP ("LocalAgent-Test-" + [guid]::NewGuid())
 $Repo = Join-Path $Root "repo"
 $Agent = Join-Path $Root "agent"
@@ -11,8 +10,8 @@ $Results = @()
 New-Item -ItemType Directory -Force -Path $Repo,$Agent,$StateDir,$Logs | Out-Null
 
 try {
-    $SourceFile = Join-Path $OriginalHome "opencode-actions-lab\local-agent\Invoke-ApprovedRequest.ps1"
-    $StateFile = Join-Path $OriginalHome "opencode-actions-lab\local-agent\Request-State.ps1"
+    $SourceFile = Join-Path $PSScriptRoot "local-agent\Invoke-ApprovedRequest.ps1"
+    $StateFile = Join-Path $PSScriptRoot "local-agent\Request-State.ps1"
 
     if (!(Test-Path $SourceFile) -or !(Test-Path $StateFile)) {
         throw "Source files missing."
