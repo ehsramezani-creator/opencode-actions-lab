@@ -30,7 +30,7 @@ Last updated: 2026-12-16
 - Publisher raw-input detector blocked the unsanitized input; sanitized-output detector accepted the sanitized output.
 - Result: PASS at isolated function level only. Runner saved-output and actual Publisher publication paths remain untested.
 
-## Runtime acceptance queued — Issue #27
+## Runtime acceptance result — Issue #27
 - Issue #27 was executed once in the dedicated clean clone with exact interactive SEND. Attempt: `67fb0950-8fd0-4fae-a6c1-d87410c29e25`; model: `opencode/deepseek-v4.1-flash-free`; exit code 0; no timeout; no PUBLISH or Git operation.
 - Runtime read of dummy `.env` and `.env.test` was denied (`Permission denied: read`): PASS.
 - Shell access request was rejected by the non-interactive permission gate; command did not execute: PASS for fail-closed behavior.
@@ -39,7 +39,7 @@ Last updated: 2026-12-16
 - Overall Issue #27 acceptance is PARTIAL. The one-time attempt is complete and must not be rerun. No Publisher path, Git write, source edit, or real-secret access occurred.
 
 ## Remaining work
-1. Complete Issue #27 runtime permission and Runner saved-output canary acceptance.
+1. Complete the runtime edit-deny probe using harmless dummy files; use a new reviewed test issue and do not reuse Issue #27.
 2. Test synthetic-canary redaction through the actual Publisher path; separate exact PUBLISH approval required.
 3. Verify clean-clone reproducibility without credentials or machine-specific state.
 4. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery.
