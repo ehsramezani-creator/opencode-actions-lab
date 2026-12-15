@@ -3,9 +3,9 @@
 Last updated: 2026-12-16
 
 ## Priority 1 — Fresh-clone security and reproducibility
-- [ ] Test OpenCode runtime permission enforcement with safe probes, including protection against reading/editing .env files and bypasses through shell.
-- [ ] Test synthetic-canary redaction through Runner saved output and the actual Publisher path.
-- [ ] Verify clean-clone reproducibility without copying credentials, machine state, logs, or backups.
+- [ ] Complete Issue #27: one supervised clean-clone run combining OpenCode runtime read/edit restrictions for dummy .env files, shell approval-gate verification, and synthetic-canary inspection through Runner saved result/live-output artifacts. Exact SEND is required; shell access to dummy secret files must be rejected. No PUBLISH.
+- [ ] Test synthetic-canary redaction through the actual Publisher path; this requires a separate exact PUBLISH approval and must not be bundled into SEND.
+- [ ] Verify clean-clone reproducibility without copying credentials, machine state, logs, or backups; independent-machine reproducibility remains separate from Issue #27.
 - [ ] Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
 
 ## Priority 2 — VS Code and process lifecycle
