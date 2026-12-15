@@ -1,11 +1,16 @@
 # Local Agent Implementation Status
 
-Date: 2026-12-14  
-Repository: `ehsramezani-creator/opencode-actions-lab`
+Date: 2026-12-15  
+Repository: `ehsramezani-creator/opencode-actions-lab`  
+Current source baseline: `publish/remaining-local-agent`
 
-## Current verified state
+## Executive status
 
-The four agreed acceptance stages are complete. The separate corrected-Publisher follow-up is also now live-verified on Issue #12.
+The four agreed acceptance stages are complete. The corrected Publisher follow-up is live-verified on Issue #12. The Local Agent/VS Code implementation files listed below are present in the working branch and were compared byte-for-byte with the local working copy: **8/8 MATCH**.
+
+This branch-level content verification must not be confused with synchronization to `main`, nor with synchronization of every local file, backup, log, or untracked artifact.
+
+## Four-stage acceptance
 
 | Item | Status | Evidence |
 |---|---|---|
@@ -14,15 +19,51 @@ The four agreed acceptance stages are complete. The separate corrected-Publisher
 | Stage 3: GitHub publication + ChatGPT read-back | PASS | Previously confirmed acceptance cycle |
 | Stage 4: supervised end-to-end cycle | PASS | Previously confirmed acceptance cycle |
 | Publisher isolated suite | PASS — 8/8 | Includes Unicode UTF-8 round-trip |
-| Native `gh.exe` UTF-8 boundary | PASS | Real Issue #11 read-back exact after UTF-8 Console.OutputEncoding |
+| Native `gh.exe` UTF-8 boundary | PASS | Real Issue #11 diagnostic read-back exact after UTF-8 Console.OutputEncoding |
 | Corrected Publisher live POST + Publisher read-back | PASS | Issue #12, comment `7681488021` |
 | Independent ChatGPT read-back of Issue #12 | PASS | Exactly one comment; expected marker, attempt, result, and body verified |
+
+## Local implementation branch reconciliation — 2026-12-15
+
+The user confirmed the GitHub repository as the working source of truth. For the current Local Agent implementation, the verified branch is:
+
+`publish/remaining-local-agent`
+
+Remote branch commit observed during comparison:
+
+`67369acbcfa55e22ba32f8ef096ee1415b583f0e`
+
+Local `HEAD` observed during comparison:
+
+`7268616d8dddab5790ecf38b304439a9ee199afb`
+
+The following local file Git object hashes were compared with the corresponding Git tree entries on the remote branch. Every file matched:
+
+| File | Result |
+|---|---|
+| `local-agent/Invoke-ApprovedRequest.ps1` | MATCH |
+| `local-agent/Request-State.ps1` | MATCH |
+| `local-agent/Recover-InterruptedRequest.ps1` | MATCH |
+| `local-agent/Watch-Requests.ps1` | MATCH |
+| `local-agent/Publish-ExecutionResult.ps1` | MATCH |
+| `vscode-extension/package.json` | MATCH |
+| `vscode-extension/extension.js` | MATCH |
+| `.vscode/tasks.json` | MATCH |
+
+**Result: 8/8 exact content matches.** No re-transfer of these eight files is required based on this comparison.
+
+Important scope:
+- The check proves content equality for these eight paths at the observed branch commit.
+- It does not prove that all local files, backups, logs, untracked files, or local documentation edits are synchronized.
+- The eight paths were absent from the inspected `main` branch at the time of comparison. Do not claim that `main` contains the full Local Agent implementation.
+- Do not reset, clean, blindly pull, or rebase the user's local working copy. Preserve backups and untracked artifacts.
+- Any merge/promotion to `main`, commit, or push beyond the explicitly approved documentation updates requires separate approval.
 
 ## Publisher encoding defect and correction
 
 The defect was not corrupted GitHub storage. GitHub preserved the Unicode comment body correctly. PowerShell's native-process output decoding was the failing boundary: `gh.exe` emitted UTF-8, but the PowerShell console output encoding was not configured to decode it as UTF-8.
 
-The Publisher now sets both native stdout decoding and pipeline input encoding at process scope:
+The Publisher sets both native stdout decoding and pipeline input encoding at process scope:
 
 ```powershell
 $Utf8NoBom = [Text.UTF8Encoding]::new($false)
@@ -41,16 +82,13 @@ Corrected source:
 - Title: `Live verification: Publisher UTF-8 read-back after e62ca00`
 - Attempt: `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`
 - OpenCode exit code: `0`
-- Agent state displayed by Publisher: `completed`
+- Agent state: `completed`
 - Fixed result: `PUBLISHER-UTF8-LIVE-READBACK-VERIFICATION`
 - Exact interactive `PUBLISH`: approved.
 - Publisher output: `Published and verified`
 - Comment ID: `7681488021`
-- Comment URL: https://github.com/ehsramezani-creator/opencode-actions-lab/issues/12#issuecomment-7681488021
 - Independent ChatGPT GitHub fetch: exactly one comment; expected issue/attempt marker and result present; body read successfully.
 - No second comment was posted.
-
-This is the successful live proof of the corrected Publisher's actual GitHub POST and read-back path. The earlier failed verification attempts remain historical records and are not to be repeated.
 
 ## Historical comments — preserve, never repost
 
@@ -64,62 +102,36 @@ This is the successful live proof of the corrected Publisher's actual GitHub POS
 
 Never rerun the Publisher on Issues #8, #9, #10, or #11. Never repost the Issue #12 result. If a future publish creates a comment but read-back fails, preserve the comment, independently inspect GitHub, and do not retry.
 
-## Repository synchronization status
-
-The complete local Windows Local Agent implementation is **not yet reconciled** with GitHub `main`.
-
-Observed remote `main` files include:
-- `local-agent/Publish-ExecutionResult.ps1`
-- `local-agent/Watch-Requests.ps1`
-- `README.md`, `LOCAL-AGENT-POLICY.md`, `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`
-- `Test-Publisher-Isolated.ps1`
-
-The local working copy included `local-agent/Invoke-ApprovedRequest.ps1` and local state/configuration components that were absent from the inspected remote tree. Therefore:
-- A fresh clone is not yet a complete reproduction of the user's Windows Local Agent.
-- Do not claim all local scripts/configuration have been pushed.
-- Do not overwrite or reset the user's divergent local repository.
-- Reconcile local-only code in a separate, controlled task with source-code-only transfer auditing.
-
-## Isolated Publisher test suite
-
-The suite was fetched from GitHub `main` into a temporary worktree and executed after commit `e62ca00`. All eight tests passed:
-1. Publisher success
-2. Failed attempt handling
-3. API failure handling
-4. Redaction
-5. Idempotency
-6. Leak blocking
-7. Read-back mismatch handling
-8. Unicode UTF-8 round-trip
-
-These are isolated tests; the Issue #12 test is the separate real GitHub live verification.
-
-## Next outstanding repository task
-
-Reconcile the complete local Windows implementation with GitHub `main` without losing local changes. The GitHub Actions manual install-check is also separate and remains unchecked unless a successful workflow run is recorded. Neither item changes the completed four-stage acceptance or the successful Publisher live verification.
-
-## Live-output and child-process verification — 2026-12-15
+## Live-output and child-process verification — Issues #13–#15
 
 | Check | Status | Evidence |
 |---|---|---|
 | VS Code live monitor display | PASS | Issue #13 output visible in Local Agent Monitor |
 | OpenCode outer-process stdout/stderr capture | PASS | Issues #13–#15 live-output files contain labelled runner output |
 | Child process launched | PASS | Issue #15 ran the exact inline PowerShell command once |
-| Child stdout marker produced and observed | PASS | CHILD_STDOUT_MARKER |
-| Child stderr marker produced and observed | PASS | CHILD_STDERR_MARKER |
-| Child exit code | REPORTED 0 | Explicit exit 0 and successful invocation; no independent exit-code query |
+| Child stdout marker produced and observed | PASS | `CHILD_STDOUT_MARKER` |
+| Child stderr marker produced and observed | PASS | `CHILD_STDERR_MARKER` |
+| Child exit code | REPORTED 0 | Explicit exit 0 and successful invocation; no independent parent-side query |
 | Independent child stdout/stderr separation | NOT VERIFIED | OpenCode exposed one combined child-output capture |
-| Publisher / GitHub comment | NOT RUN | No PUBLISH approval; no comment created |
+| Publisher / GitHub comment | NOT RUN | No `PUBLISH` approval; no comment created |
 
-### Diagnostic attempts
-
+Diagnostic attempts:
 - **Issue #13** — live VS Code display worked. Child execution was blocked because OpenCode requested permission in a non-interactive run.
-- **Issue #14** — child execution was blocked by an external_directory permission denial when OpenCode attempted to inspect a temporary fixture.
+- **Issue #14** — child execution was blocked by an external-directory permission denial.
 - **Issue #15** — successful inline child-process execution; both markers were observed. This avoided external-file access.
 
-Do not interpret the Local Agent request state completed by itself as proof that a task's assertions passed. It records successful OpenCode CLI termination. Inspect the result artifact and required markers.
+Do not interpret the Local Agent request state `completed` by itself as proof that a task's assertions passed. It records successful OpenCode CLI termination. Inspect the result artifact and required markers.
 
-### Next outstanding task
+## Remaining work
 
-The live-output and child-process execution checks are complete to the extent described above. The only remaining diagnostic nuance is independent separation of child stdout and stderr; do not broaden permissions to pursue it. The next repository-level task remains a source-code-only reconciliation of the local Windows implementation with GitHub main, preserving local changes. The manual GitHub Actions install-check remains separate and unchecked unless a successful run is recorded.
+| Item | Status | Next action |
+|---|---|---|
+| Local Agent source files on working branch | COMPLETE — 8/8 MATCH | No re-transfer required |
+| VS Code extension and task files on working branch | COMPLETE — 3/3 MATCH | No re-transfer required |
+| Documentation consistency | Updated in this documentation commit | Review this branch's resulting commit |
+| Combined remaining runner/VS Code acceptance check | PENDING | Run once, scoped only to remaining acceptance criteria; do not repeat Stages 1–4 or passed diagnostics |
+| Independent child stdout/stderr separation | NOT VERIFIED | Leave as a documented limitation unless a safe, narrow test is justified |
+| GitHub Actions manual install-check | NOT VERIFIED | Confirm a successful manual workflow run only if required |
+| Promotion/merge to `main` | NOT DONE | Requires separate review and explicit approval |
 
+The manual GitHub Actions install-check remains independent of the Windows Local Agent. Neither its unverified status nor the child-stream limitation invalidates the completed four-stage acceptance or the successful Issue #12 Publisher verification.
