@@ -223,3 +223,18 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 - The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
 
 The four-stage acceptance and the corrected Publisher live verification are complete. These remaining repository/CI tasks do not invalidate those results.
+
+## 10. Live-output verification — Issues #13–#15
+
+The following checks have now been performed on the Windows machine:
+
+- Issue #13 confirmed live display in VS Code, but OpenCode's non-interactive permission prompt prevented the child command from running.
+- Issue #14 also did not launch a child process because OpenCode denied access to an external temporary fixture.
+- Issue #15 used an inline PowerShell command, so no external fixture was needed. The child process ran once and emitted both CHILD_STDOUT_MARKER and CHILD_STDERR_MARKER.
+- The command ended with exit 0; the reported child exit code 0 is based on the explicit exit and successful invocation, not an independent LASTEXITCODE query.
+- The VS Code live monitor and Local Agent live-output file showed the captured output.
+
+**Important limitation:** OpenCode returned the child's stdout and stderr in one combined capture. The markers prove both streams produced output and that the output was not lost, but do not prove independent child-stream separation. The Local Agent's [STDOUT] / [STDERR] labels identify the outer OpenCode process streams.
+
+No Publisher was run for Issues #13–#15. Do not publish these diagnostic issues or treat their completed state as proof that every diagnostic assertion passed. In particular, runner state completed means the OpenCode CLI exited successfully; inspect the actual result and markers.
+
