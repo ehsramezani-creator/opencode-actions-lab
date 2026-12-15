@@ -1,99 +1,28 @@
 # Local Agent Implementation Status
 
-Date: 2026-12-14  
-Repository: `ehsramezani-creator/opencode-actions-lab`
+Last updated: 2026-12-16
 
-## Current verified state
+## Accepted and completed
+- The four original acceptance stages remain accepted: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end cycle.
+- Corrected Publisher live verification passed on Issue #12. Attempt: `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`; comment: `7681488021`; Publisher read-back and independent ChatGPT read-back passed.
+- PR #16 is merged into `main` at `d06f93530b8bb0b00962c5477f572d011b76ebe3`; PR #20 is merged at `585bf92a10fb4fc13ec5226dabca3dbde4ec8117`.
+- VS Code live output and attempt-specific output registration passed on Issue #13; this acceptance item is complete. VS Code task/restart and child-process lifecycle are separate remaining checks.
+- Stage 5 prepared-clone Runner stream capture passed: child stdout and stderr markers were captured independently without cross-contamination; this acceptance item is complete.
+- Watcher Issue #25 actual Windows runtime test passed: in-run edit deferral was displayed, Runner completed normally, and final state became `changed-needs-review` with stale approval/attempt/process metadata cleared. The missing intermediate T3 snapshot is documented; PR #21 remains draft and unmerged.
+- Runner fingerprint reconciliation is complete in the prepared Windows clone: changed content clears approval, attempt, `processId`, `processStartTimeUtc`, `processPath`, and `processRegisteredAtUtc`. Focused regression test and isolated Runner success/failure/timeout suite passed.
+- PR #26 contains the Runner fix and focused regression test. Its branch still requires the Windows tests to be rerun before merge.
 
-The four agreed acceptance stages are complete. The separate corrected-Publisher follow-up is also now live-verified on Issue #12.
+## Remaining work — priority order
+1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, canary redaction, current availability/price/limits/retention, and clean-clone configuration without credentials or machine state.
+2. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery. Do not repeat Issue #13 live-output test.
+3. Clone-specific Publisher approval, single-comment/read-back/hash, independent ChatGPT read-back, then only necessary supervised integration with separate SEND and PUBLISH.
+4. Optional manual GitHub Actions CLI-install workflow, only if required.
 
-| Item | Status | Evidence |
-|---|---|---|
-| Stage 1: Runner success/failure/timeout | PASS | Previously user-confirmed test results |
-| Stage 2: workspace access + supervised OpenCode with exact `SEND` | PASS | Previously confirmed real execution |
-| Stage 3: GitHub publication + ChatGPT read-back | PASS | Previously confirmed acceptance cycle |
-| Stage 4: supervised end-to-end cycle | PASS | Previously confirmed acceptance cycle |
-| Publisher isolated suite | PASS — 8/8 | Includes Unicode UTF-8 round-trip |
-| Native `gh.exe` UTF-8 boundary | PASS | Real Issue #11 read-back exact after UTF-8 Console.OutputEncoding |
-| Corrected Publisher live POST + Publisher read-back | PASS | Issue #12, comment `7681488021` |
-| Independent ChatGPT read-back of Issue #12 | PASS | Exactly one comment; expected marker, attempt, result, and body verified |
-
-## Publisher encoding defect and correction
-
-The defect was not corrupted GitHub storage. GitHub preserved the Unicode comment body correctly. PowerShell's native-process output decoding was the failing boundary: `gh.exe` emitted UTF-8, but the PowerShell console output encoding was not configured to decode it as UTF-8.
-
-The Publisher now sets both native stdout decoding and pipeline input encoding at process scope:
-
-```powershell
-$Utf8NoBom = [Text.UTF8Encoding]::new($false)
-[Console]::OutputEncoding = $Utf8NoBom
-$OutputEncoding = $Utf8NoBom
-```
-
-Corrected source:
-- Commit: `e62ca00179e1549f84af56f4d7342b5f67f96691`
-- Path: `local-agent/Publish-ExecutionResult.ps1`
-- Blob: `4d5d7ea31225870e6e495e8662c08e0e178dc91a`
-
-### Live verification record — Issue #12
-
-- Issue: `#12`
-- Title: `Live verification: Publisher UTF-8 read-back after e62ca00`
-- Attempt: `32d16990-f9cf-4dc6-aeeb-4593ed892ee3`
-- OpenCode exit code: `0`
-- Agent state displayed by Publisher: `completed`
-- Fixed result: `PUBLISHER-UTF8-LIVE-READBACK-VERIFICATION`
-- Exact interactive `PUBLISH`: approved.
-- Publisher output: `Published and verified`
-- Comment ID: `7681488021`
-- Comment URL: https://github.com/ehsramezani-creator/opencode-actions-lab/issues/12#issuecomment-7681488021
-- Independent ChatGPT GitHub fetch: exactly one comment; expected issue/attempt marker and result present; body read successfully.
-- No second comment was posted.
-
-This is the successful live proof of the corrected Publisher's actual GitHub POST and read-back path. The earlier failed verification attempts remain historical records and are not to be repeated.
-
-## Historical comments — preserve, never repost
-
-| Issue | Comment ID | Meaning / instruction |
-|---|---:|---|
-| #8 | `7679344393` | Earlier publication; preserve |
-| #9 | `7680712268` | Earlier read-back mismatch; preserve |
-| #10 | `7681111549` | Earlier read-back mismatch; preserve |
-| #11 | `7681396460` | UTF-8 diagnostic only; do not run Publisher on #11 |
-| #12 | `7681488021` | Successful corrected-Publisher live verification |
-
-Never rerun the Publisher on Issues #8, #9, #10, or #11. Never repost the Issue #12 result. If a future publish creates a comment but read-back fails, preserve the comment, independently inspect GitHub, and do not retry.
-
-## Repository synchronization status
-
-The complete local Windows Local Agent implementation is **not yet reconciled** with GitHub `main`.
-
-Observed remote `main` files include:
-- `local-agent/Publish-ExecutionResult.ps1`
-- `local-agent/Watch-Requests.ps1`
-- `README.md`, `LOCAL-AGENT-POLICY.md`, `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`
-- `Test-Publisher-Isolated.ps1`
-
-The local working copy included `local-agent/Invoke-ApprovedRequest.ps1` and local state/configuration components that were absent from the inspected remote tree. Therefore:
-- A fresh clone is not yet a complete reproduction of the user's Windows Local Agent.
-- Do not claim all local scripts/configuration have been pushed.
-- Do not overwrite or reset the user's divergent local repository.
-- Reconcile local-only code in a separate, controlled task with source-code-only transfer auditing.
-
-## Isolated Publisher test suite
-
-The suite was fetched from GitHub `main` into a temporary worktree and executed after commit `e62ca00`. All eight tests passed:
-1. Publisher success
-2. Failed attempt handling
-3. API failure handling
-4. Redaction
-5. Idempotency
-6. Leak blocking
-7. Read-back mismatch handling
-8. Unicode UTF-8 round-trip
-
-These are isolated tests; the Issue #12 test is the separate real GitHub live verification.
-
-## Next outstanding repository task
-
-Reconcile the complete local Windows implementation with GitHub `main` without losing local changes. The GitHub Actions manual install-check is also separate and remains unchecked unless a successful workflow run is recorded. Neither item changes the completed four-stage acceptance or the successful Publisher live verification.
+## Pull requests and safety boundaries
+- PR #21: Watcher correction, draft/unmerged; merge requires separate explicit approval.
+- PR #26: the Runner fix and tests are complete in the prepared clone. Remaining PR-specific gate: rerun the focused regression and isolated Runner suite against the PR branch, then review. Draft/unmerged.
+- PR #22: documentation update, unmerged.
+- Watcher remains manual-start only. No automatic sign-in task.
+- Never reuse Issues #8–#25. Issue #17 is not a clean policy-compliant E2E pass.
+- SEND authorizes execution only; PUBLISH authorizes publication only. Neither authorizes Git operations. PR merge requires separate explicit approval.
+- Preserve local changes/backups/state/logs; no destructive reset, clean, pull, or rebase against a divergent working tree.
