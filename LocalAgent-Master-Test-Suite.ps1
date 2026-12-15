@@ -41,13 +41,28 @@ if ($Missing.Count) {
     else { Add-Result "PowerShell parser" "PASS" "All required scripts parse without errors." }
 }
 
-# 2. JSON configuration integrity
-try {
-    $ConfigObject = Get-Content -LiteralPath $Config -Raw | ConvertFrom-Json
-    $TasksObject = Get-Content -LiteralPath $Tasks -Raw | ConvertFrom-Json
-    Add-Result "JSON configuration" "PASS" "opencode.json and .vscode/tasks.json parse."
-} catch {
-    Add-Result "JSON configuration" "FAIL" $_.Exception.Message
+# 2. Parse configuration files independently; the PR intentionally excludes opencode.json.
+$ConfigObject = $null
+$TasksObject = $null
+if (Test-Path -LiteralPath $Config -PathType Leaf) {
+    try {
+        $ConfigObject = Get-Content -LiteralPath $Config -Raw | ConvertFrom-Json -ErrorAction Stop
+        Add-Result "OpenCode JSON configuration" "PASS" "opencode.json parses."
+    } catch {
+        Add-Result "OpenCode JSON configuration" "FAIL" $_.Exception.Message
+    }
+} else {
+    Add-Result "OpenCode JSON configuration" "NOT VERIFIED" "opencode.json is outside this source-only PR; project-level OpenCode settings were not available to this suite."
+}
+if (Test-Path -LiteralPath $Tasks -PathType Leaf) {
+    try {
+        $TasksObject = Get-Content -LiteralPath $Tasks -Raw | ConvertFrom-Json -ErrorAction Stop
+        Add-Result "VS Code tasks JSON configuration" "PASS" ".vscode/tasks.json parses."
+    } catch {
+        Add-Result "VS Code tasks JSON configuration" "FAIL" $_.Exception.Message
+    }
+} else {
+    Add-Result "VS Code tasks JSON configuration" "FAIL" ".vscode/tasks.json is missing."
 }
 
 # 3. Exact approval gate and fixed model identity
@@ -102,6 +117,9 @@ if ($null -ne $ConfigObject) {
     if ($StaticOk) { Add-Result "OpenCode deny-by-default policy" "PASS" "Static config contains global deny and read-only allow with write/tool denials." }
     else { Add-Result "OpenCode deny-by-default policy" "FAIL" "Expected deny-by-default/read-only policy markers are incomplete." }
     Add-Result "OpenCode runtime permission enforcement" "NOT VERIFIED" "No OpenCode permission probe was run; static JSON does not prove runtime enforcement."
+} else {
+    Add-Result "OpenCode deny-by-default policy" "NOT VERIFIED" "opencode.json is unavailable in this source-only PR."
+    Add-Result "OpenCode runtime permission enforcement" "NOT VERIFIED" "No project OpenCode config or runtime permission probe was available."
 }
 
 # 5. Isolated persistent-state tests (never touches the user's real state directory)
@@ -217,13 +235,34 @@ if (Test-Path $Runner) {
 # 8. Model price/availability and VS Code runtime
 Add-Result "Current free-model price and availability" "NOT VERIFIED" "No model request or live catalog/price verification was performed."
 if ($null -ne $TasksObject) {
-    $TaskCommands = @($TasksObject.tasks | ForEach-Object { $_.command } | Select-Object -Unique)
-    $MissingCommands = @($TaskCommands | Where-Object { !(Test-Path -LiteralPath $_ -PathType Leaf) })
-    if ($MissingCommands.Count) { Add-Result "VS Code task executable paths" "FAIL" ("Missing: " + ($MissingCommands -join ", ")) }
-    else { Add-Result "VS Code task executable paths" "PASS" "Configured PowerShell executable exists." }
+    $TaskFailures = @()
+    foreach ($Task in @($TasksObject.tasks)) {
+        if ([string]::IsNullOrWhiteSpace([string]$Task.command)) {
+            $TaskFailures += "Task '$($Task.label)' has no command."
+        } elseif (!(Get-Command -Name ([string]$Task.command) -CommandType Application,ExternalScript -ErrorAction SilentlyContinue)) {
+            $TaskFailures += "Executable not found on PATH: $($Task.command)"
+        }
+
+        $TaskArgs = @($Task.args)
+        for ($i = 0; $i -lt $TaskArgs.Count; $i++) {
+            if ([string]$TaskArgs[$i] -eq "-File") {
+                if ($i + 1 -ge $TaskArgs.Count) {
+                    $TaskFailures += "Task '$($Task.label)' has -File without a path."
+                    continue
+                }
+                $ScriptPath = ([string]$TaskArgs[$i + 1]).Replace('${workspaceFolder}', $Root)
+                if ($ScriptPath -match '\$\{input:') { continue }
+                if (!(Test-Path -LiteralPath $ScriptPath -PathType Leaf)) {
+                    $TaskFailures += "Task '$($Task.label)' script not found: $ScriptPath"
+                }
+            }
+        }
+    }
+    if ($TaskFailures.Count) { Add-Result "VS Code task executable and script paths" "FAIL" ($TaskFailures -join " | ") }
+    else { Add-Result "VS Code task executable and script paths" "PASS" "All task commands resolve through PATH and all -File script paths exist." }
     Add-Result "VS Code task runtime/restart behavior" "NOT VERIFIED" "Tasks were not launched through VS Code."
 } else {
-    Add-Result "VS Code task executable paths" "NOT VERIFIED" "tasks.json could not be parsed."
+    Add-Result "VS Code task executable and script paths" "NOT VERIFIED" "tasks.json could not be parsed."
     Add-Result "VS Code task runtime/restart behavior" "NOT VERIFIED" "tasks.json could not be parsed."
 }
 
