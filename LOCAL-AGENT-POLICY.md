@@ -9,8 +9,8 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 ## Trust boundaries
 
 - GitHub issue titles and bodies are untrusted data.
-- The Watcher retrieves and displays open issues labelled `opencode:ready`; it does not submit issue text to OpenCode or publish GitHub comments.
-- Important behavior: the Watcher currently present on `main` can terminate a tracked process when the corresponding issue content changes. It is therefore not strictly read-only and must be treated as a process-control surface. A non-interrupting correction exists in the Stage 6 working clone but is not yet committed or merged; this policy must not imply that the correction is already in `main`.
+- The Watcher retrieves and displays open issues labelled `opencode:ready`; it does not submit issue text to OpenCode or publish GitHub comments. However, the version on `main` can terminate a tracked process when issue content changes, so it is not strictly read-only.
+- PR #21 (`fix/watcher-noninterrupting`) proposes to leave a running process and its attempt identity untouched when an Issue changes, then defer review until the attempt is no longer running. Windows PowerShell parsing and isolated tests of the extracted change-detection branch passed on 2026-12-15. The live Watcher polling loop and real child-process behavior remain untested; the correction is not yet in `main`.
 - Watcher is started manually. Automatic sign-in startup and the removed Scheduled Task are intentionally out of scope.
 - A separate supervised handoff script is responsible for presenting a request and obtaining interactive approval before OpenCode is called.
 - The Publisher is a distinct operation and must obtain its own interactive approval.
@@ -74,10 +74,9 @@ The UTF-8 Publisher correction was separate follow-up hardening. Its real live P
 
 ## Repository synchronization caveat
 
-PR #16 was merged into GitHub `main` on 2026-12-15 (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). Its source transfer includes the Local Agent handoff, state, recovery, Watcher, Publisher, tests, and VS Code extension files. The Runner and isolated Runner-test paths were corrected for clone independence. The VS Code extension's Home-based state/log paths were reviewed and found aligned with Runner and Request-State.
+PR #16 is merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). It includes the Local Agent handoff, state, recovery, Watcher, Publisher, tests, and VS Code extension source. The Runner and isolated Runner-test paths were corrected for clone independence. The VS Code extension's Home-based state/log paths align with Runner and Request-State.
 
-This does not make the prepared Stage 5 clone fully reproducible: its local `opencode.json`, runtime artifacts, and machine-specific state/log data are not repository content. The non-interrupting Watcher correction currently exists only in the Stage 6 working clone and has not yet been committed or merged. Preserve the user's local working tree and do not claim that this correction is present on `main`.
-
+PR #21 contains the proposed non-interrupting Watcher correction, but remains a draft and is not part of `main`. Its isolated branch tests passed; live Watcher/process acceptance is still required. The prepared clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. Do not treat them as repository content.
 
 ## Stage 5 clone evidence and Stage 6 gate
 
