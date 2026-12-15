@@ -18,14 +18,23 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 - The Publisher is a distinct operation and must obtain its own interactive approval.
 - A GitHub comment is an external write. A commit or push is a separate external write and requires its own approval.
 
+## OpenCode permission configuration and verification
+
+- The prepared clean clone contains a 27-rule `permissions` array using OpenCode's `effect`, `action`, and `resource` fields.
+- Static inspection confirmed deny rules for reading/editing `*.env` and `*.env.*`, deny rules for `glob` and `grep`, and an `ask` default for shell commands. Specific shell allow/deny rules are listed in the project configuration.
+- These checks establish only the configuration's contents and successful parsing/loading. They do NOT establish runtime enforcement, protection against shell-based bypasses, or that every OpenCode tool resolves paths as intended.
+- Before any model task, run safe runtime probes in the clean clone. A probe must attempt only a harmless read of a deliberately created dummy secret file, never a real credential. Verify that OpenCode blocks the read/edit and that no shell route can expose it. Do not use SEND or invoke inference for these probes.
+- Do not broaden permissions merely to make a probe pass. If enforcement is ambiguous, stop and document the limitation.
+
 ## Model/provider policy
 
 - Use an exact model identifier selected by the user.
 - Before a new inference, verify current model availability, input/output pricing, limits, and provider data-retention terms.
-- The historical model `opencode/deepseek-v4.1-flash-free` was used successfully, but historical availability does not guarantee current availability or zero cost.
+- The prepared clone's Runner pins `opencode/deepseek-v4.1-flash-free` and passes it explicitly through `--model`. The local OpenCode v2.5.1 catalog listed this identifier during the 2026-12-16 static check.
+- Provider documentation checked on 2026-12-16 described the model as free for a limited time and listed zero-retention terms. No fixed per-user request quota was documented; this must not be interpreted as unlimited availability.
 - No paid model, paid fallback, or automatic model selection is allowed.
 - If the selected model is unavailable, rate-limited, or no longer explicitly free, stop and ask. Do not silently substitute another model.
-- No model call is made by the Watcher.
+- No model call is made by the Watcher. No inference was executed during the clean-clone static checks.
 
 ## Required approval sequence
 
@@ -88,10 +97,9 @@ This Stage 5 evidence is bounded: the clone contained local-only Runner/State pa
 
 Issues #17, #18, and #19 are one-time requests. Never rerun or republish against them.
 
-Stage 6 is the comprehensive acceptance phase. Completed and closed items include prepared-clone Runner stdout/stderr separation, Issue #25 actual Windows Watcher in-run deferral/post-completion transition (with the documented missing intermediate T3 snapshot), Issue #13 VS Code live output/attempt-specific output registration, and prepared-clone Runner fingerprint reconciliation with focused regression and isolated success/failure/timeout tests. Do not repeat these tests. Remaining acceptance work is fresh-clone security/reproducibility (runtime permission enforcement, exact model/no fallback, synthetic-canary redaction, current model terms, and clean configuration), VS Code task/restart and child-process lifecycle, clone-specific Publisher approval/read-back, and only the necessary supervised SEND followed by separately approved PUBLISH. Watcher remains manual-start only; its non-interrupting correction is tested but is not yet integrated into `main` while PR #21 remains open. Use a new dedicated test issue for any new external-write test; do not create or publish without explicit approval.
+Stage 6 is the comprehensive acceptance phase. Completed and closed items include prepared-clone Runner stdout/stderr separation, Issue #25 actual Windows Watcher in-run deferral/post-completion transition (with the documented missing intermediate T3 snapshot), Issue #13 VS Code live output/attempt-specific output registration, and prepared-clone Runner fingerprint reconciliation with focused regression and isolated success/failure/timeout tests. The 2026-12-16 clean-clone static checks also validated PowerShell/JSON/JavaScript syntax, ignore rules, tracked-file hygiene, the permission configuration's static contents, and the exact Runner model pin/catalog entry. These static checks do not prove runtime permission enforcement, shell-bypass resistance, or independent-machine reproducibility. Remaining acceptance work is safe runtime permission probes, Runner saved-output/actual Publisher synthetic-canary tests, clean-clone reproducibility, VS Code task/restart and child-process lifecycle, clone-specific Publisher approval/read-back, and only the necessary supervised SEND followed by separately approved PUBLISH. Watcher remains manual-start only; its non-interrupting correction is tested but is not yet integrated into `main` while PR #21 remains open. Use a new dedicated test issue for any new external-write test; do not create or publish without explicit approval.
 
 No paid fallback, automatic publication, implicit Git write, or broad permission grant is allowed. A failed or rejected one-time test must not be retried under the same issue.
-
 
 ## Runner fingerprint reconciliation
 
