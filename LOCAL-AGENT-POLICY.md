@@ -81,7 +81,7 @@ The full Windows Local Agent implementation has not yet been reconciled with Git
 
 On 2026-12-15, the prepared fresh clone passed the supervised Runner path using one-time Issue #19 and exact interactive `SEND`. The exact probe ran once with exit status 0; its child process reported separate stdout/stderr markers without cross-contamination. The direct OpenCode probe and the Runner-mediated probe both passed.
 
-This evidence is bounded: the clone contained local-only Runner/State patches, a local `opencode.json`, and runtime artifacts. It does not establish pristine-clone installation, Windows startup persistence, VS Code live behavior, or Publisher behavior in that clone. The Master Test Suite reported 24 PASS, 0 FAIL, and 7 NOT VERIFIED.
+This evidence is bounded: the clone contained local-only Runner/State patches, a local `opencode.json`, and runtime artifacts. It does not establish pristine-clone installation, manual Watcher issue-change behavior, VS Code live behavior, or Publisher behavior in that clone. Automatic Watcher startup is intentionally out of scope. The Master Test Suite reported 24 PASS, 0 FAIL, and 7 NOT VERIFIED.
 
 Issues #17, #18, and #19 are one-time requests. Never rerun or republish against them.
 
