@@ -6,7 +6,7 @@ Last updated: 2026-12-15
 
 - Four original acceptance stages: **PASS — already accepted; do not repeat without a specific failure or invalidating change.**
 - Static review of PR #16: the required source files and Request-State dependency are present; fixed model/no-fallback logic, SEND/PUBLISH gates, fingerprint checks, Publisher idempotency, process cleanup, Recovery validation, locking, and redaction were confirmed in code.
-- PR #16 is **not ready to merge**: two clone-compatibility blockers remain, plus one Watcher policy alignment and one VS Code path decision.
+- PR #16: **MERGED** into `main` on 2026-12-15. Runner and isolated-test clone paths were corrected; VS Code State/Log paths were confirmed aligned with Runner/Request-State. Watcher issue-change behavior remains unresolved. Full final code review was not evidenced before merge.
 - Documentation PR #20 remains open; its four project documents have now been corrected on the PR branch. Merge remains pending separate approval.
 - Watcher: **manual start is the chosen operating mode**. Automatic Windows sign-in startup is intentionally not required; do not recreate the removed Scheduled Task unless the user changes this decision.
 - Fresh-clone acceptance: **partial**. Latest recorded Master Test Suite result is 24 PASS, 0 FAIL, 7 NOT VERIFIED. NOT VERIFIED items are not passes.
