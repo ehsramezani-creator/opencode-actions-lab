@@ -91,3 +91,8 @@ Issues #17, #18, and #19 are one-time requests. Never rerun or republish against
 Stage 6 is the comprehensive acceptance phase. It must cover runtime permission enforcement (including denied probes), no model fallback, synthetic-canary redaction, actual Runner stream capture, persistent state/recovery, Publisher approval and read-back, manual Watcher launch and issue-change behavior (including verification that the pending non-interrupting correction is integrated before claiming the Watcher is observational), VS Code live output/restart, fresh-clone reproducibility, and a final supervised SEND plus separately approved PUBLISH. Use new dedicated test issues for any new external-write test; do not create or publish without explicit approval.
 
 No paid fallback, automatic publication, implicit Git write, or broad permission grant is allowed. A failed or rejected one-time test must not be retried under the same issue.
+
+
+## Runner fingerprint reconciliation
+
+When an existing non-running request's GitHub content fingerprint changes, the Runner marks it `changed-needs-review` and clears all prior approval/attempt identity: `approvalAtUtc`, `attemptId`, `processId`, `processStartTimeUtc`, `processPath`, and `processRegisteredAtUtc`. A new execution requires a fresh review and exact SEND. This prevents stale process metadata from surviving a changed request. The focused regression test is `Test-Runner-Fingerprint-Reconciliation.ps1`; PR #26 carries this change and remains unmerged pending Windows rerun/review.
