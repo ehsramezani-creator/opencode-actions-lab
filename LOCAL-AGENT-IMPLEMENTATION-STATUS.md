@@ -19,7 +19,7 @@ Test evidence:
 
 ### Stage 5 limitations — do not overstate
 
-The test proves the tested Runner path works in this prepared clone. It does **not** prove a zero-touch installation from a pristine clone, Windows startup persistence, VS Code live UI/restart behavior, or every Publisher/Watcher path.
+The test proves the tested Runner path works in this prepared clone. It does **not** prove a zero-touch installation from a pristine clone, manual Watcher issue-change behavior, VS Code live UI/restart behavior, or every Publisher path. Automatic Watcher startup is intentionally out of scope.
 
 The clone contains local-only modifications to `Invoke-ApprovedRequest.ps1` and `Request-State.ps1`, a clone-local `opencode.json`, and `.stage5-runtime` artifacts. These were not committed or pushed. Do not treat them as part of GitHub `main`.
 
