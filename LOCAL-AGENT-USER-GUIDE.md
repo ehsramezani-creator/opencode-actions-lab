@@ -264,3 +264,16 @@ Stage 6 is the integrated acceptance phase. Its remaining work is:
 10. Complete one final supervised end-to-end cycle using exact `SEND`, then separately exact `PUBLISH`, followed by independent ChatGPT read-back.
 
 Do not claim Stage 6 complete until every required item has evidence. No retries on Issues #17–#19, no automatic publication, no paid fallback, and no implicit Git writes.
+
+
+## Stage 6 current remaining priorities
+
+The Runner changed-fingerprint path now clears stale approval, attempt, and process identity metadata. The focused test `Test-Runner-Fingerprint-Reconciliation.ps1` and isolated Runner success/failure/timeout suite passed in the prepared Windows clone. PR #26 carries the source/test change and remains draft/unmerged pending rerunning those tests against its branch.
+
+Remaining acceptance priority:
+1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, synthetic-canary redaction, current model availability/price/limits/retention, and safe configuration without copying credentials or machine state.
+2. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery. Do not repeat Issue #13 live-output acceptance.
+3. Clone Publisher exact PUBLISH, one-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH.
+4. Optional manual GitHub Actions CLI-install workflow only if required.
+
+PR #21's actual Watcher runtime test on Issue #25 passed with the documented intermediate-snapshot limitation; PR #21 remains draft/unmerged. Watcher remains manually started; do not recreate automatic sign-in startup.
