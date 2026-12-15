@@ -9,8 +9,11 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 ## Trust boundaries
 
 - GitHub issue titles and bodies are untrusted data.
-- The queue monitor only retrieves and displays open issues labelled `opencode:ready`.
-- The monitor does not execute issue text, call OpenCode, modify files, or publish comments.
+- The Watcher retrieves and displays open issues labelled `opencode:ready`. It is stateful: it acquires the shared lock, updates persistent `requests.json`, and stores notification-suppression flags. It does not submit issue text to OpenCode, invoke a model, or publish GitHub comments. The version on `main` can terminate a tracked process when issue content changes.
+- PR #21 (`fix/watcher-noninterrupting`) proposes to leave a running process and its attempt identity untouched when an Issue changes, then defer review until the attempt is no longer running. Windows PowerShell parsing and isolated tests of the extracted change-detection branch passed. On Issue #25, the actual Windows Watcher displayed `ISSUE CHANGED WHILE RUNNING — review after completion.` twice after the title edit; the Runner then completed normally, and the final state became `changed-needs-review` with stale approval/attempt/process metadata cleared. This confirms the in-run deferral and post-completion transition. A second T3 snapshot immediately after the edit was not captured, so PID/fingerprint invariance during that exact interval was not independently sampled. PR #21 is not yet in `main`.
+- Watcher is started manually. Automatic sign-in startup and the removed Scheduled Task are intentionally out of scope.
+- Stage 6 VS Code live output and attempt-specific output registration passed on Issue #13 and is complete. This does not establish VS Code task/restart or child-process lifecycle acceptance; those are separate open checks.
+- The non-interrupting Watcher change in PR #21 now has actual live polling evidence from Issue #25, in addition to parser and isolated branch tests. Do not reuse Issues #23–#25. PR #21 remains a draft; review/merge requires separate explicit approval.
 - A separate supervised handoff script is responsible for presenting a request and obtaining interactive approval before OpenCode is called.
 - The Publisher is a distinct operation and must obtain its own interactive approval.
 - A GitHub comment is an external write. A commit or push is a separate external write and requires its own approval.
@@ -22,7 +25,7 @@ The Local Agent executes on the user's Windows machine. GitHub Actions does not 
 - The historical model `opencode/deepseek-v4.1-flash-free` was used successfully, but historical availability does not guarantee current availability or zero cost.
 - No paid model, paid fallback, or automatic model selection is allowed.
 - If the selected model is unavailable, rate-limited, or no longer explicitly free, stop and ask. Do not silently substitute another model.
-- No model call is made by the read-only queue monitor.
+- No model call is made by the Watcher.
 
 ## Required approval sequence
 
@@ -73,4 +76,23 @@ The UTF-8 Publisher correction was separate follow-up hardening. Its real live P
 
 ## Repository synchronization caveat
 
-The full Windows Local Agent implementation has not yet been reconciled with GitHub `main`. In particular, local `Invoke-ApprovedRequest.ps1` and related local configuration/state files were not present in the inspected remote tree. Do not assume a fresh clone contains the complete local implementation. Preserve the user's local working tree and reconcile source files deliberately before claiming full synchronization.
+PR #16 is merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`). It includes the Local Agent handoff, state, recovery, Watcher, Publisher, tests, and VS Code extension source. The Runner and isolated Runner-test paths were corrected for clone independence. The VS Code extension's Home-based state/log paths align with Runner and Request-State.
+
+PR #21 contains the non-interrupting Watcher correction and remains a draft outside `main`. Its parser/isolated tests and actual Issue #25 Windows runtime test are complete; the precise post-edit PID/fingerprint snapshot was not independently captured. Only PR review/integration remains, subject to separate explicit approval. The prepared clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. Do not treat them as repository content.
+
+## Stage 5 clone evidence and Stage 6 gate
+
+On 2026-12-15, the prepared fresh clone passed the supervised Runner path using one-time Issue #19 and exact interactive `SEND`. The exact probe ran once with exit status 0; its child process reported separate stdout/stderr markers without cross-contamination. The direct OpenCode probe and the Runner-mediated probe both passed.
+
+This Stage 5 evidence is bounded: the clone contained local-only Runner/State patches, a local `opencode.json`, and runtime artifacts. It does not establish pristine-clone installation or Publisher behavior in that clone. Manual Watcher issue-change behavior was separately exercised on Windows in Issue #25, and VS Code live-output display/attempt-specific registration was separately accepted on Issue #13; those Stage 6 results are recorded in the current acceptance status. VS Code task/restart and child-process lifecycle remain open. Automatic Watcher startup is intentionally out of scope. The historical Master Test Suite baseline was 24 PASS, 0 FAIL, and 7 NOT VERIFIED.
+
+Issues #17, #18, and #19 are one-time requests. Never rerun or republish against them.
+
+Stage 6 is the comprehensive acceptance phase. Completed and closed items include prepared-clone Runner stdout/stderr separation, Issue #25 actual Windows Watcher in-run deferral/post-completion transition (with the documented missing intermediate T3 snapshot), Issue #13 VS Code live output/attempt-specific output registration, and prepared-clone Runner fingerprint reconciliation with focused regression and isolated success/failure/timeout tests. Do not repeat these tests. Remaining acceptance work is fresh-clone security/reproducibility (runtime permission enforcement, exact model/no fallback, synthetic-canary redaction, current model terms, and clean configuration), VS Code task/restart and child-process lifecycle, clone-specific Publisher approval/read-back, and only the necessary supervised SEND followed by separately approved PUBLISH. Watcher remains manual-start only; its non-interrupting correction is tested but is not yet integrated into `main` while PR #21 remains open. Use a new dedicated test issue for any new external-write test; do not create or publish without explicit approval.
+
+No paid fallback, automatic publication, implicit Git write, or broad permission grant is allowed. A failed or rejected one-time test must not be retried under the same issue.
+
+
+## Runner fingerprint reconciliation
+
+When an existing non-running request's GitHub content fingerprint changes, the Runner marks it `changed-needs-review` and clears all prior approval/attempt identity: `approvalAtUtc`, `attemptId`, `processId`, `processStartTimeUtc`, `processPath`, and `processRegisteredAtUtc`. A new execution requires a fresh review and exact SEND. This prevents stale process metadata from surviving a changed request. The focused regression test is `Test-Runner-Fingerprint-Reconciliation.ps1`; PR #26 carries this change and remains unmerged pending Windows rerun/review.
