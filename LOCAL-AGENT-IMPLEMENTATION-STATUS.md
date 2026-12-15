@@ -97,3 +97,29 @@ These are isolated tests; the Issue #12 test is the separate real GitHub live ve
 ## Next outstanding repository task
 
 Reconcile the complete local Windows implementation with GitHub `main` without losing local changes. The GitHub Actions manual install-check is also separate and remains unchecked unless a successful workflow run is recorded. Neither item changes the completed four-stage acceptance or the successful Publisher live verification.
+
+## Live-output and child-process verification — 2026-12-15
+
+| Check | Status | Evidence |
+|---|---|---|
+| VS Code live monitor display | PASS | Issue #13 output visible in Local Agent Monitor |
+| OpenCode outer-process stdout/stderr capture | PASS | Issues #13–#15 live-output files contain labelled runner output |
+| Child process launched | PASS | Issue #15 ran the exact inline PowerShell command once |
+| Child stdout marker produced and observed | PASS | CHILD_STDOUT_MARKER |
+| Child stderr marker produced and observed | PASS | CHILD_STDERR_MARKER |
+| Child exit code | REPORTED 0 | Explicit exit 0 and successful invocation; no independent exit-code query |
+| Independent child stdout/stderr separation | NOT VERIFIED | OpenCode exposed one combined child-output capture |
+| Publisher / GitHub comment | NOT RUN | No PUBLISH approval; no comment created |
+
+### Diagnostic attempts
+
+- **Issue #13** — live VS Code display worked. Child execution was blocked because OpenCode requested permission in a non-interactive run.
+- **Issue #14** — child execution was blocked by an external_directory permission denial when OpenCode attempted to inspect a temporary fixture.
+- **Issue #15** — successful inline child-process execution; both markers were observed. This avoided external-file access.
+
+Do not interpret the Local Agent request state completed by itself as proof that a task's assertions passed. It records successful OpenCode CLI termination. Inspect the result artifact and required markers.
+
+### Next outstanding task
+
+The live-output and child-process execution checks are complete to the extent described above. The only remaining diagnostic nuance is independent separation of child stdout and stderr; do not broaden permissions to pursue it. The next repository-level task remains a source-code-only reconciliation of the local Windows implementation with GitHub main, preserving local changes. The manual GitHub Actions install-check remains separate and unchecked unless a successful run is recorded.
+
