@@ -37,9 +37,12 @@ The above versions and model are historical user-confirmed values, not a guarant
 
 ## 3. Repository synchronization warning
 
-The GitHub `main` branch was inspected and contains `local-agent/Watch-Requests.ps1` and `local-agent/Publish-ExecutionResult.ps1`, but it did **not** contain the complete local Windows handoff implementation. The user's local working copy had `local-agent/Invoke-ApprovedRequest.ps1` and local configuration/state components.
+PR #16 is merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`) and transferred the Local Agent source implementation, including the supervised handoff, state/recovery, Watcher, Publisher, tests, and VS Code extension. Runner and isolated-test clone paths were corrected; the extension's Home-based state/log paths align with Runner and Request-State.
 
-Therefore, do not assume a fresh clone is ready to run the full workflow. Use the existing, known-good local working copy. Do not run `git reset --hard`, destructive cleanup, blind pull, or rebase against a dirty/diverged working tree. Reconcile local-only source code separately and preserve local changes.
+The Watcher on `main` can terminate a tracked process if the related Issue changes. PR #21 proposes to defer that review until the running attempt ends. PowerShell parsing and isolated branch tests passed, but live polling and real child-process behavior have not yet been tested. PR #21 is still a draft and its change is not in `main`.
+
+The prepared clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only. Do not assume a fresh clone contains these files. Preserve local changes; do not run destructive reset/clean/pull/rebase commands against a dirty or divergent working tree.
+
 
 ## 4. Normal request lifecycle
 
@@ -218,12 +221,12 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 
 ## 9. What is not yet complete
 
-- PR #16 has been merged into GitHub `main` (merge commit `d06f93530b8bb0b00962c5477f572d011b76ebe3`), transferring the Local Agent source files and the Runner/isolated-test clone-path corrections.
-- The prepared Stage 5 clone's `opencode.json`, runtime artifacts, and machine-specific state/log data remain local-only; a fresh clone still needs its own safe configuration and runtime acceptance.
-- The non-interrupting Watcher correction is currently only in the Stage 6 working clone and has not yet been committed or merged.
-- The manual GitHub Actions install-check is separate from local execution and needs its own workflow-run confirmation if desired.
+- Live Windows runtime acceptance of the non-interrupting Watcher correction in PR #21, followed by review and separately approved merge.
+- Remaining fresh-clone Stage 6 checks, including permission enforcement, model no-fallback, redaction, Publisher approval, and final supervised integration.
+- VS Code live-monitor/task/restart acceptance using an actual supervised run.
+- Optional manual GitHub Actions CLI-install workflow confirmation, if that separate CI check is required.
 
-The four-stage acceptance and the corrected Publisher live verification are complete. These remaining repository/CI tasks do not invalidate those results.
+The four original acceptance stages and corrected Publisher live verification remain accepted; do not repeat them without a concrete reason.
 
 
 ## 10. Stage 5 fresh-clone result (2026-12-15)
