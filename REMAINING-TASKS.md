@@ -2,22 +2,28 @@
 
 Last updated: 2026-12-16
 
-## Priority 1 — Fresh-clone security and reproducibility
-- [ ] Follow-up: create harmless dummy `.env` and `.env.test` files before a separately reviewed runtime edit-deny probe; confirm `permission.rejected` (not file-not-found).
-- [ ] Test synthetic-canary redaction through the actual Publisher path; this requires a separate exact PUBLISH approval and must not be bundled into SEND.
-- [ ] Verify clean-clone reproducibility without copying credentials, machine state, logs, or backups; independent-machine reproducibility remains separate from Issue #27.
-- [ ] Re-run only the 7 historical NOT VERIFIED checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
+## Final acceptance checkpoint — five remaining workstreams
 
-## Priority 2 — VS Code and process lifecycle
-- [ ] Verify VS Code task execution and extension/Watcher restart behavior.
-- [ ] Verify child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
+1. **Runtime Edit-deny and security canary**
+   - [ ] Stage harmless dummy `.env` and `.env.test` files, then run a separately reviewed edit-deny probe; confirm `permission.rejected` rather than `File not found`.
+   - [ ] Test synthetic-canary redaction through the actual Publisher path. This requires a separate exact interactive `PUBLISH` approval; it must not be bundled into `SEND`.
 
-## Priority 3 — Publisher and supervised integration
-- [ ] Verify clone-specific exact PUBLISH approval, single-comment publication, read-back/hash matching, and independent ChatGPT read-back on a new dedicated test Issue.
-- [ ] After priorities 1–2, perform only necessary supervised integration with separate exact SEND and PUBLISH approvals.
-- [ ] Preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
+2. **Independent clean-clone reproducibility**
+   - [ ] Verify clean-clone setup and execution on an independent machine without copying credentials, machine state, logs, or backups.
 
-## Priority 4 — Optional
+3. **VS Code and process lifecycle**
+   - [ ] Verify VS Code task execution and extension/Watcher restart behavior.
+   - [ ] Verify child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
+
+4. **Historical NOT VERIFIED checks**
+   - [ ] Re-run only the 7 historical checks still marked NOT VERIFIED; preserve the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
+
+5. **Supervised Publisher and end-to-end integration**
+   - [ ] Verify clone-specific exact PUBLISH approval, single-comment publication, read-back/hash matching, and independent ChatGPT read-back on a new dedicated test Issue.
+   - [ ] After the relevant security, reproducibility, and lifecycle checks, perform only necessary supervised integration using separate exact SEND and PUBLISH approvals.
+   - [ ] Preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
+
+## Optional
 - [ ] Run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
 
 ## Open pull requests and operating boundaries
