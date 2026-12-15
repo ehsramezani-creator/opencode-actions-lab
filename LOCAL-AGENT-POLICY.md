@@ -84,7 +84,7 @@ PR #21 contains the non-interrupting Watcher correction and remains a draft outs
 
 On 2026-12-15, the prepared fresh clone passed the supervised Runner path using one-time Issue #19 and exact interactive `SEND`. The exact probe ran once with exit status 0; its child process reported separate stdout/stderr markers without cross-contamination. The direct OpenCode probe and the Runner-mediated probe both passed.
 
-This evidence is bounded: the clone contained local-only Runner/State patches, a local `opencode.json`, and runtime artifacts. It does not establish pristine-clone installation, manual Watcher issue-change behavior, VS Code live behavior, or Publisher behavior in that clone. Automatic Watcher startup is intentionally out of scope. The Master Test Suite reported 24 PASS, 0 FAIL, and 7 NOT VERIFIED.
+This Stage 5 evidence is bounded: the clone contained local-only Runner/State patches, a local `opencode.json`, and runtime artifacts. It does not establish pristine-clone installation or Publisher behavior in that clone. Manual Watcher issue-change behavior was separately exercised on Windows in Issue #25, and VS Code live-output display/attempt-specific registration was separately accepted on Issue #13; those Stage 6 results are recorded in the current acceptance status. VS Code task/restart and child-process lifecycle remain open. Automatic Watcher startup is intentionally out of scope. The historical Master Test Suite baseline was 24 PASS, 0 FAIL, and 7 NOT VERIFIED.
 
 Issues #17, #18, and #19 are one-time requests. Never rerun or republish against them.
 
