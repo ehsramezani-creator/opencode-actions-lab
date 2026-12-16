@@ -6,27 +6,19 @@ Checkpoint: Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synt
 
 ## Final acceptance checkpoint — four remaining workstreams
 
-1. **Runtime Edit-deny and security canary — COMPLETE**
-   - [x] Stage harmless dummy `.env` and `.env.test` files in the dedicated clean clone (both confirmed present, 49 bytes each; 2026-12-16).
-   - [x] Issue #28 runtime Edit-deny: both `.env` and `.env.test` Edit attempts were explicitly rejected (`Permission denied: edit` / `permission.rejected`), not `File not found`. Both files had been independently confirmed present immediately before the run (49 bytes each). The optional metadata-only existence check during the run was itself rejected by the shell permission gate and did not execute. One attempt only; no retry, read, file modification, publication, or Git operation. Result artifact: `C:\Users\ehsra\opencode-actions-lab-logs\issue-28-114e075f-82bc-4f10-a222-f133e2019132.txt`.
-   - [x] Issue #29 actual Publisher-path synthetic-canary test: raw artifact contained the canary; Publisher preview replaced it with `[REDACTED]`; sanitized summary passed the detector; exact separate `PUBLISH` created one comment; Publisher read-back and independent ChatGPT retrieval confirmed exactly one matching comment and zero canary occurrences. Bounded PASS; not a universal redaction guarantee.
-
-2. **Independent clean-clone reproducibility**
+1. **Independent clean-clone reproducibility**
    - [ ] Verify clean-clone setup and execution on an independent machine without copying credentials, machine state, logs, or backups.
 
-3. **VS Code and process lifecycle**
+2. **VS Code and process lifecycle**
    - [ ] Verify VS Code task execution and extension/Watcher restart behavior.
    - [ ] Verify child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
 
-4. **Historical NOT VERIFIED checks**
+3. **Historical NOT VERIFIED checks**
    - [ ] Re-run only the 7 historical checks still marked NOT VERIFIED; preserve the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
 
-5. **Supervised Publisher and end-to-end integration**
-   - [x] Issue #29 verified clone-specific exact PUBLISH approval, one-comment publication, Publisher read-back, and independent ChatGPT read-back.
-   - [ ] Complete any remaining broader end-to-end integration only after the independent-clone, lifecycle, and historical checks, using separate exact SEND and PUBLISH approvals.
-   - [ ] After the relevant security, reproducibility, and lifecycle checks, perform only necessary supervised integration using separate exact SEND and PUBLISH approvals.
+4. **Supervised end-to-end integration**
+   - [ ] After independent-clone, lifecycle, and historical checks, perform only necessary supervised integration using separate exact SEND and PUBLISH approvals.
    - [ ] Preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
-
 
 
 ## Issue #29 — actual Runner-to-Publisher canary acceptance (2026-12-16)
