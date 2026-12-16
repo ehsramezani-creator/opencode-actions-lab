@@ -8,35 +8,6 @@ Completing the tasks below and recording the final acceptance decision constitut
 
 ## Remaining work — grouped execution order
 
-### Group 1 — Security and release closure (highest priority)
-
-Complete this group as one coordinated security/release phase. Keep its distinct actions and approval boundaries separate.
-
-- [x] **Integrate and merge the saved-output redaction fix**
-  - PR #30 merged into `main` after separate explicit user approval.
-  - Merge commit: `5f87b78c3ad1ed4288218f047a75ab7f7222c109`; merged change is limited to `local-agent/Invoke-ApprovedRequest.ps1`.
-  - The exact integrated `ConvertTo-SafeLogText` implementation is the one already verified locally with 10/10 synthetic cases; no repeat regression was needed.
-
-- [x] **Close the two documented security-control questions — limitations explicitly accepted**
-  - On 2026-12-16, the user explicitly accepted both limitations:
-    - Shell-bypass resistance remains `NOT VERIFIED`. Existing evidence establishes static permission configuration and rejection of the tested non-interactive shell request, but does not establish resistance to shell-based bypasses. No additional bypass probe was run.
-    - OpenCode/provider-internal model fallback remains `NOT VERIFIED` independently. Runner-level selection is pinned to `opencode/deepseek-v4.1-flash-free`, and the inspected Runner path contains no automatic alternate-model selection (`PASS` for Runner-level selection).
-  - These are accepted limitations, not passing security claims. No additional bypass probe or model invocation was performed.
-  - Group 1 is closed; proceed to Group 2 under the existing scope freeze.
-
-- [x] **Review documented model conditions; no inference performed**
-  - Official model/provider documentation was checked on 2026-12-16: the configured model was listed as free for a limited time with zero-retention terms; no fixed per-user request quota was documented. Absence of a published quota is not evidence of unlimited availability.
-  - Live account availability and an actual account-specific quota were not established. No model invocation was required or performed; therefore no inference was run. If a remaining task later genuinely requires inference, recheck availability, price, limits, and retention immediately beforehand.
-
-### Group 2 — VS Code task/runtime completion
-
-- [x] Complete the VS Code task entry-point/restart behavior required by the existing acceptance target.
-  - In the clean clone, VS Code `Tasks: Run Task` → `Local Agent: Start Watcher` launched `Watch-Requests.ps1`; the task terminal displayed the GitHub CLI authenticated account and `PERSISTENT READ-ONLY MONITOR` with the no-model/no-execution/no-GitHub-write boundary.
-  - The extension was opened with `--extensionDevelopmentPath` pointing to `vscode-extension`; `Local Agent` appeared in Explorer. After `Developer: Restart Extension Host`, the view remained available and `Developer: Show Running Extensions` listed `Local Agent Monitor`.
-  - Bounded result: VS Code task entry point and extension-host restart/re-activation PASS. No Runner, Publisher, model call, or GitHub write was performed.
-- [x] Previously accepted Recovery task, Explorer/request list, live output registration, and Watcher tray stop/restart UI remained excluded and were not repeated.
-- [x] Runner and Publisher were not invoked; no `SEND` or `PUBLISH` approval was requested or used.
-
 ### Group 3 — Independent clean-clone reproducibility
 
 - [ ] Verify reproducibility from a fresh clone on a separate machine.
@@ -51,6 +22,8 @@ Complete this group as one coordinated security/release phase. Keep its distinct
 
 ## Completed — excluded from remaining work
 
+- **Group 1 — Security and release closure (2026-12-16):** PR #30 redaction fix merged (commit `5f87b78c3ad1ed4288218f047a75ab7f7222c109`); the two security limitations (shell-bypass resistance and provider-internal model fallback) explicitly accepted as `NOT VERIFIED`; model/provider terms reviewed without making an inference. Group 1 is closed.
+- **Group 2 — VS Code task/runtime completion (2026-12-16):** `Local Agent: Start Watcher` task launched the Watcher in the clean clone; the extension was launched using `--extensionDevelopmentPath`; after `Developer: Restart Extension Host`, `Local Agent` returned in Explorer and `Developer: Show Running Extensions` listed `Local Agent Monitor`. PASS for the scoped task entry-point/restart target. No Runner, Publisher, model call, or GitHub write occurred.
 - Four original acceptance stages: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end.
 - Publisher UTF-8 live verification on Issue #12, including Publisher and independent ChatGPT read-back.
 - Issue #29 actual saved-artifact redaction/detector path, separate exact PUBLISH, one-comment behavior, Publisher read-back, and independent read-back; zero canary occurrences in the published comment.
