@@ -12,6 +12,7 @@ Checkpoint: Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synt
 2. **VS Code and process lifecycle**
    - [ ] Verify VS Code task execution and extension/Watcher restart behavior.
    - [ ] Verify child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
+   - [ ] On PR #26's branch, rerun the focused fingerprint-reconciliation regression and isolated Runner suite before review.
 
 3. **Historical NOT VERIFIED checks**
    - [ ] Re-run only the 7 historical checks still marked NOT VERIFIED; preserve the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
@@ -29,7 +30,7 @@ Checkpoint: Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synt
 - Result: PASS for this bounded actual saved-artifact → Publisher redaction/detector → one-comment publication/read-back path. This does not prove universal redaction for every possible secret format. No commit, push, merge, or unrelated Git operation was authorized or performed.
 
 ## Optional
-- [ ] Run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
+- The manual GitHub Actions CLI-install workflow is outside this acceptance scope; run it only if a separate CI check is explicitly required.
 
 ## Open pull requests and operating boundaries
 - PR #21 and PR #26 remain draft/unmerged; review and merge require separate explicit approval.
