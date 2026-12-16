@@ -37,7 +37,7 @@ Last updated: 2026-12-16
 
 5. **Historical NOT VERIFIED reconciliation**
    - [ ] Reconcile the historical seven NOT VERIFIED items against current evidence; do not rerun completed checks. The historical 24 PASS / 0 FAIL / 7 NOT VERIFIED result remains a historical snapshot, not a current test count.
-   - Runtime .env read/edit denial and shell ask-gate behavior have evidence from Issues #27/#28. Issue #29 closes the bounded Publisher approval/read-back path. Remaining limitations include shell-bypass resistance, full no-model-fallback control-flow evidence, Runner saved-output redaction, current model terms before any future inference, and VS Code task runtime.
+   - Runtime .env read/edit denial and shell ask-gate behavior have evidence from Issues #27/#28. Issue #29 closes the bounded Publisher approval/read-back path. Remaining limitations include shell-bypass resistance, full no-model-fallback control-flow evidence, integration of the locally verified Runner redaction fix, current model terms before any future inference, and VS Code task runtime.
 
 6. **Final acceptance sign-off**
    - [ ] Sign off only after items 1–5 are either verified or explicitly accepted as documented limitations. The Issue #29 supervised Runner-to-Publisher path is already accepted; do not repeat it.
