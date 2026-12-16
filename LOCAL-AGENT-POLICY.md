@@ -23,6 +23,7 @@ The Local Agent executes on the user's Windows machine. GitHub Issues transport 
 - The prepared clean clone's 27-rule OpenCode permission array was inspected using its `effect`, `action`, and `resource` schema. Static checks covered .env read/edit deny rules, glob/grep deny rules, and the shell ask default.
 - Static inspection and successful parsing establish configuration contents only. They do not prove universal runtime enforcement, shell-bypass resistance, or path handling by every tool.
 - Bounded runtime evidence: Issue #27 read attempts against harmless dummy `.env` and `.env.test` files were denied; the non-interactive shell approval request was rejected. Issue #28, with the dummy files confirmed present, returned explicit `Permission denied: edit` for both Edit attempts.
+- Additional non-interactive shell probe on 2026-12-16: the configured `Write-Output` probe ran; `Get-Date`, `cmd.exe /c echo ...`, and nested `powershell.exe ...` each requested permission and were auto-rejected in non-interactive mode. Because rejection occurred through the non-interactive approval path, this is not conclusive proof of shell-bypass resistance.
 - Do not broaden permissions merely to make a probe pass. If enforcement is ambiguous or a restriction is bypassed, stop.
 - Shell-bypass resistance remains **NOT VERIFIED** and was explicitly accepted by the user as a sign-off limitation. Do not initiate further probes under the current project scope.
 
@@ -36,6 +37,7 @@ The Local Agent executes on the user's Windows machine. GitHub Issues transport 
 
 - Use only the exact model identifier selected by the user. The Runner pins `opencode/deepseek-v4.1-flash-free` and passes it explicitly through `--model`.
 - The inspected Runner path does not automatically select an alternate model. This is PASS for that code path only.
+- On 2026-12-16, the inspected OpenCode session database recorded `model.id=deepseek-v4.1-flash-free` and `model.providerID=opencode` on all five assistant messages in the tested session (variant `default`). This confirms the session's recorded model/provider metadata, not the ultimate backend model served by the provider.
 - OpenCode/provider-internal model fallback remains **NOT VERIFIED** and was explicitly accepted by the user as a sign-off limitation. Do not describe it as passed or initiate additional probes under the current scope.
 - Before any future inference, verify current model availability, pricing, limits, and provider data-retention terms. The 2026-12-16 documentation review is historical and does not establish current account availability or quota.
 - No paid model, paid fallback, or automatic model selection is allowed. If the selected model is unavailable, rate-limited, or no longer explicitly free, stop and ask. Never silently substitute another model.
@@ -82,8 +84,8 @@ $OutputEncoding = $Utf8NoBom
 
 | Group | Status | Notes |
 |---|---|---|
-| Group 1 — Security and release closure | **CLOSED** | PR #30 merged; saved-output redaction focused regression 10/10. Shell-bypass resistance and provider-internal model fallback are explicitly accepted limitations, both NOT VERIFIED. |
-| Group 2 — VS Code task/runtime | **CLOSED — scoped PASS** | Watcher task launch and Extension Host restart/re-activation observed; no Runner, Publisher, model call, or GitHub write. |
+| Group 1 — Security and release closure | **CLOSED** | PR #30 merged; saved-output redaction focused regression 10/10; Runner model pinning PASS for inspected path. Shell-bypass resistance and provider-internal model fallback are explicitly accepted limitations, both NOT VERIFIED. |
+| Group 2 — VS Code task/runtime | **CLOSED — scoped PASS** | Watcher task entry-point and Extension Host restart/re-activation observed; no Runner, Publisher, model call, or GitHub write. |
 | Group 3 — Independent clean-clone reproducibility | **DEFERRED / NOT VERIFIED** | Requires a separate physical computer, currently unavailable. A same-machine clone is not equivalent. |
 | Final acceptance | **BLOCKED** | Group 3 is the sole outstanding item unless explicitly accepted by the user as a sign-off limitation. |
 
