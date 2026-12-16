@@ -12,7 +12,7 @@ This is the sole active checklist. Accepted items are recorded in the project do
    - [ ] Submit for review and merge only with separate explicit approval. No SEND, PUBLISH, model call, real secret, or GitHub publication is needed for source integration.
 
 2. **Finish required VS Code task-runtime coverage**
-   - [ ] Confirm remaining task entry points/restart behavior that are part of the acceptance target. Recovery task, Explorer/request list, live output registration, and Watcher tray stop/restart UI are already accepted.
+   - [ ] Complete only the still-unverified VS Code task entry-point/restart behavior required by the acceptance target. Recovery task, Explorer/request list, live output registration, and Watcher tray stop/restart UI are already accepted; do not repeat them.
    - [ ] Do not run Runner or Publisher tasks in a way that triggers execution/publication without separate exact SEND/PUBLISH approval.
 
 3. **Independent-machine reproducibility**
@@ -35,7 +35,8 @@ This is the sole active checklist. Accepted items are recorded in the project do
 - Runner fingerprint reconciliation and focused regression (PR #26 merged).
 - Watcher in-run issue-edit deferral and post-completion review transition on Issue #25. The missing intermediate T3 snapshot remains an evidence limitation, not an open runtime test.
 - VS Code live output and attempt-specific output registration (Issue #13); Explorer/request-list; Watcher tray stop/restart UI.
-- Recovery process identity checks, fail-closed active-process behavior, process-tree helper test, actual VS Code Recovery task, synthetic record cleanup, unchanged real records, and preserved State ACL/SDDL.
+- Recovery process identity checks and fail-closed active-process behavior; controlled parent/child process-tree helper test; actual VS Code Recovery task using exact RECOVER; synthetic record cleanup; unchanged real records; and preserved State ACL/SDDL.
+- Latest clean-clone local integration batch (2026-12-16): Runner redaction regression 10/10; all five active Local Agent PowerShell scripts parsed; OpenCode, VS Code tasks, and extension package JSON parsed; all four actual VS Code task labels found; extension JavaScript passed `node --check`. Overall local integration checks: PASS.
 - Clean-clone static acceptance and recorded prepared-clone acceptance evidence.
 - PR #21 Watcher correction, PR #22 documentation update, and PR #26 Runner fingerprint reconciliation are merged into main.
 
