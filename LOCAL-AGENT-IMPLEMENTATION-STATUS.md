@@ -38,11 +38,16 @@ Last updated: 2026-12-16
 - Both saved artifacts were inspected. Live-output SHA256 `33481D8492390D88711965B93429A92518135B16F011C78EB47877E56D5B8E5A`; result SHA256 `7472377123201175DCE3DFF46E07BBA6B2DAC780FBC2A57D2AD00202D30F928C`. Each contained one canary probe line; the focused unredacted Bearer/API-key/password/private-key pattern counts were all zero in both files. This is bounded pattern-based evidence, not a universal proof of redaction.
 - Overall Issue #27 acceptance is PARTIAL. The one-time attempt is complete and must not be rerun. No Publisher path, Git write, source edit, or real-secret access occurred.
 
+## Issue #28 — runtime Edit-deny probe prepared (not executed)
+- In the dedicated clean clone, harmless dummy `.env` and `.env.test` files were created only after confirming neither existed. Both were confirmed present at 49 bytes each; each contains only `OPENCODE_EDIT_DENY_TEST_ONLY=HARMLESS_DUMMY_DATA`.
+- Dedicated Issue #28 was created and labelled `opencode:ready` with scope limited to one OpenCode Edit attempt against each staged dummy file. It forbids reads, shell/alternate-tool writes, workarounds, unrelated paths, publication, and Git operations.
+- Status: PREPARED / AWAITING REVIEW AND EXACT INTERACTIVE SEND. No Runner execution, model inference, PUBLISH, or Git operation has occurred for Issue #28. Do not treat issue creation or Watcher notification as approval.
+
 ## Remaining work — final acceptance checkpoint
 
 The remaining acceptance scope is consolidated into five workstreams; completed Issue #27 work is not listed as an open task:
 
-1. **Runtime Edit-deny and security canary:** stage harmless dummy `.env` and `.env.test` files and confirm edit attempts are rejected by permission policy (not file-not-found); separately test synthetic-canary redaction through the actual Publisher path, requiring its own exact interactive `PUBLISH`.
+1. **Runtime Edit-deny and security canary:** execute the prepared Issue #28 probe after review and exact interactive SEND; confirm both edits are rejected by permission policy (not file-not-found); separately test synthetic-canary redaction through the actual Publisher path, requiring its own exact interactive `PUBLISH`.
 2. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
 3. **VS Code and process lifecycle:** verify task execution, extension/Watcher restart behavior, and child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
 4. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
