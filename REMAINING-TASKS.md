@@ -1,6 +1,6 @@
 # Remaining Tasks — OpenCode Automation
 
-Last updated: 2026-12-16 (Groups 1–2 outcomes recorded)
+Last updated: 2026-12-16 (Groups 1–2 closed; Group 3 deferred; final acceptance status recorded)
 
 This is the **sole and final active checklist** for project completion. Only the tasks explicitly listed below are authorized. Do not add new reviews, checks, test cases, acceptance areas, or follow-up work to this document. Do not reopen accepted work unless a listed task exposes a concrete failure directly relevant to that task.
 
@@ -10,15 +10,17 @@ Completing the tasks below and recording the final acceptance decision constitut
 
 ### Group 3 — Independent clean-clone reproducibility
 
-- [ ] Verify reproducibility from a fresh clone on a separate machine.
-- [ ] Do not copy credentials, machine state, runtime State/Logs, backups, or other machine-specific data into that clone.
+- [ ] **DEFERRED — NOT VERIFIED:** Verify reproducibility from a fresh clone on a separate physical computer. The user currently has no access to a second computer, so this item cannot be performed now.
+- [ ] When a second computer becomes available, do not copy credentials, machine state, runtime State/Logs, backups, or other machine-specific data into that clone.
 - [ ] Keep this limited to the independent-clone acceptance objective; do not turn it into a new broad audit or repeat already accepted test suites.
+- [ ] A second clone/folder on the current computer does not satisfy the separate-machine requirement.
 
 ### Final step — Project acceptance and completion announcement
 
-- [ ] Record the outcome of Groups 1–3, including any explicitly accepted limitations.
-- [ ] Confirm that every item in this checklist is either completed or explicitly accepted as a limitation. If a required control remains unresolved and is not accepted, report the specific blocker instead of declaring completion.
-- [ ] Once the checklist is closed, announce **PROJECT COMPLETE**. No additional testing or checklist expansion follows unless the user separately authorizes a new scope.
+- [x] Record Groups 1 and 2 as closed, including the two explicitly accepted Group 1 limitations (NOT VERIFIED).
+- [x] Record Group 3 as deferred / NOT VERIFIED because no second computer is currently available.
+- [ ] Final checklist closure and **PROJECT COMPLETE** announcement remain blocked until Group 3 is completed or the user explicitly accepts it as a sign-off limitation.
+- [ ] If Group 3 remains unresolved and is not explicitly accepted, report it as the sole blocker; do not declare completion. No additional testing or checklist expansion follows unless the user separately authorizes a new scope.
 
 ## Completed — excluded from remaining work
 
@@ -46,3 +48,25 @@ Completing the tasks below and recording the final acceptance decision constitut
 - Preserve local changes, backups, credentials, state, and logs. No destructive reset/clean/pull/rebase against a divergent working tree.
 - Do not reuse historical test Issues #8–#29. Issue #17 was not a clean policy-compliant E2E pass.
 - Optional manual GitHub Actions CLI-install workflow is out of scope unless separately requested.
+
+
+## Current execution split — 2026-12-16 (authoritative)
+
+**Closed groups**
+- Group 1 — Security and release closure: CLOSED. Shell-bypass resistance and provider-internal model fallback remain explicitly accepted limitations marked `NOT VERIFIED`; they are not PASS claims.
+- Group 2 — VS Code task/runtime: CLOSED — PASS for the scoped Watcher task launch and Extension Host restart/re-activation behavior. No Runner, Publisher, model call, or GitHub write occurred.
+
+**Group 3**
+- Deferred / NOT VERIFIED. The user confirmed no second computer is currently available.
+- No substitute same-machine clone is authorized as equivalent evidence.
+
+**What can be done on the current computer now**
+- Record and review the already-established outcomes of Groups 1 and 2.
+- Record Group 3 as deferred / NOT VERIFIED and identify it as the sole outstanding blocker.
+- Record the current final-acceptance decision as **BLOCKED — Group 3 pending**.
+
+**What must wait**
+- The Group 3 fresh-clone reproducibility acceptance on a separate computer.
+- PROJECT COMPLETE, unless the user explicitly accepts Group 3 as a limitation for sign-off.
+
+No tests, reviews, checks, or work items have been added. This grouping only classifies the existing checklist items.
