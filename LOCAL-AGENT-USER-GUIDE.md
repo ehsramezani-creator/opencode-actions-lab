@@ -221,9 +221,9 @@ Preserve these comments; never rerun Publisher or repost to these issues:
 
 ## 9. Remaining acceptance work
 
-The following items are already complete and must not be treated as remaining or repeated: Runner stdout/stderr separation in the prepared clone; actual Windows Watcher issue-edit deferral and post-completion transition on Issue #25 (with the documented missing intermediate T3 snapshot); VS Code live output and attempt-specific output registration on Issue #13; and Runner changed-fingerprint reconciliation with focused regression plus isolated success/failure/timeout tests in the prepared clone. Their evidence is recorded in `REMAINING-TASKS.md` and `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`.
+Completed and closed: Issue #28 runtime Edit-deny; Issue #29 actual Runner-artifact → Publisher redaction → separately approved PUBLISH → one-comment/read-back path; Issue #13 VS Code live output; Issue #25 Watcher in-run edit deferral; Runner stdout/stderr capture and isolated success/failure/timeout process cleanup; PR #26 fingerprint reconciliation; and recovery process-identity match/mismatch checks. Do not repeat these without a source change.
 
-Open work is limited to fresh-clone security/reproducibility, VS Code task/restart and child-process lifecycle, clone-specific Publisher approval/read-back, and only the necessary supervised integration with separate exact SEND and PUBLISH. The optional manual GitHub Actions CLI-install workflow is required only if that separate CI check is desired. PR #21 and PR #26 remain draft/unmerged; PR review/integration is separate from the completed tests. The four original acceptance stages and corrected Publisher live verification remain accepted; do not repeat them without a concrete reason.
+Open work is limited to: (1) fixing the Runner saved-output redaction regression and verifying synthetic canaries in temporary artifacts; (2) OS-level process-tree cleanup after interrupted recovery; (3) actual VS Code task execution/restart behavior (Explorer/tray UI restart is already accepted); (4) independent-machine clean-clone reproducibility; and (5) reconciliation of historical NOT VERIFIED items without repeating accepted tests. Issue #29 already closes the bounded Publisher approval/read-back and supervised Runner-to-Publisher path. Optional manual GitHub Actions CLI-install workflow is required only if separately desired. PR #21 remains draft/unmerged; PR #26 is merged.
 
 
 ## 10. Stage 5 fresh-clone result (2026-12-15)
@@ -261,12 +261,10 @@ Do not claim Stage 6 complete until the remaining items have evidence. Do not re
 
 ## Stage 6 current remaining priorities
 
-Runner changed-fingerprint reconciliation is complete and tested in the prepared Windows clone: stale approval, attempt, and process identity metadata are cleared; the focused regression test and isolated Runner success/failure/timeout suite passed. PR #26 carries the change and remains draft/unmerged; rerunning the tests against that PR branch is a separate PR-validation gate, not an open implementation task.
+1. Runner saved-output redaction regression: the Runner function is connected to the stdout/stderr persistence path, but the latest synthetic tests found a URL-credentials failure and malformed replacements for patterns without capture group 1. Fix and verify sanitized temporary live/result artifacts without a model call or GitHub write.
+2. OS-level cleanup/absence of a controlled process tree after interrupted recovery. Recovery state and exact process-identity checks passed; orphan-process cleanup remains unverified.
+3. VS Code task execution/restart behavior. Explorer/request-list and Watcher tray stop/restart UI checks already passed; do not repeat them.
+4. Independent clean-clone reproducibility on a separate machine without copying credentials, machine state, logs, or backups.
+5. Reconcile historical NOT VERIFIED checks against current evidence; preserve 24 PASS / 0 FAIL / 7 NOT VERIFIED as a historical baseline, not a current count.
 
-Remaining acceptance priority:
-1. Fresh-clone security/reproducibility: runtime permission allow/deny, exact model/no fallback, synthetic-canary redaction, current model availability/price/limits/retention, and safe configuration without copying credentials or machine state.
-2. VS Code task/restart and child-process cleanup after success/failure/timeout/recovery. Do not repeat Issue #13 live-output acceptance.
-3. Clone Publisher exact PUBLISH, one-comment/read-back/hash, independent ChatGPT read-back, then necessary supervised integration with separate SEND and PUBLISH.
-4. Optional manual GitHub Actions CLI-install workflow only if required.
-
-PR #21's actual Watcher runtime test on Issue #25 passed with the documented intermediate-snapshot limitation; PR #21 remains draft/unmerged. Watcher remains manually started; do not recreate automatic sign-in startup.
+Issue #29 already passed the bounded actual Runner artifact → separately approved Publisher → one comment → Publisher and independent read-back path. Do not repeat it. PR #21 remains draft/unmerged; PR #26 is merged. Watcher remains manually started; do not recreate automatic sign-in startup.
