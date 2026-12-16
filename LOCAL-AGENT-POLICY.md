@@ -131,3 +131,10 @@ When an existing non-running request's GitHub content fingerprint changes, the R
 - The isolated Runner suite passed success/completed, failure/failed with stderr capture, and timeout/failed with partial-result capture (3/3). The harness used synthetic issue data and mocked execution; it did not create real GitHub issues or call a model.
 - This closes PR #26's branch-parity gate. Do not repeat unless the source changes.
 - The 2026-12-16 VS Code Explorer/request-list and Watcher tray stop/restart checks passed. OS-level process cleanup after each Runner outcome remains a separate open verification.
+
+
+## 2026-12-16 process lifecycle and recovery evidence
+- An instrumented isolated Runner suite passed success, failure, and timeout scenarios. It tracked four processes and confirmed cleanup of the Runner parent and timeout child for those three scenarios.
+- A separate synthetic interrupted-run recovery test confirmed transition to `interrupted-needs-review` and preservation of attempt history. It did not launch or observe a real orphaned process, so OS-level cleanup after interrupted recovery remains unverified.
+- A limited top-level state/log ACL inspection found no broad write ACE for Everyone, Authenticated Users, or BUILTIN\\Users. Do not interpret this as a full effective-access audit or proof about every descendant file.
+- These tests made no model calls and no GitHub writes. The persistent OpenCode Desktop `serve --service` process must remain running; it is not a Runner child.
