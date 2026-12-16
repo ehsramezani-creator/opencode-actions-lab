@@ -15,7 +15,7 @@ Complete this group as one coordinated security/release phase. Keep its distinct
 - [ ] **Integrate and merge the saved-output redaction fix**
   - Use the already locally verified `ConvertTo-SafeLogText` implementation (10/10 synthetic cases; sanitization-before-persistence evidence already recorded).
   - Review only the exact proposed diff on `fix/watcher-noninterrupting` against `main`; do not expand the review into unrelated files or new test suites.
-  - Create/update the PR and merge the fix into `main) only after the user gives separate explicit merge approval.
+  - Create/update the PR and merge the fix into `main` only after the user gives separate explicit merge approval.
   - Do not repeat the 10-case regression unless the integrated function differs from the already-tested implementation.
 
 - [ ] **Close the two documented security-control questions**
