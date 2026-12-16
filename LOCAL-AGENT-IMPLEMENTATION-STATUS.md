@@ -54,9 +54,7 @@ Last updated: 2026-12-16
 6. Final acceptance sign-off after remaining items are verified or explicitly accepted as documented limitations.
 
 ## Pull requests and safety boundaries
-- PR #21: Watcher correction, draft/unmerged; merge requires separate explicit approval.
-- PR #26: merged into `main` on 2026-12-15; merge commit `1f8f290802a919c7c656aed36d3627f78edfa36e`.
-- PR #22: documentation update, unmerged.
+- PR #21 (Watcher correction), PR #22 (documentation update), and PR #26 (Runner fingerprint reconciliation) are merged into `main`. PR #26 merge commit: `1f8f290802a919c7c656aed36d3627f78edfa36e`.
 - Watcher remains manual-start only; no automatic sign-in task.
 - SEND authorizes execution only; PUBLISH authorizes publication only. Neither authorizes Git operations. PR merge requires separate explicit approval.
 - Preserve local changes, backups, state, and logs; no destructive reset, clean, pull, or rebase against a divergent working tree.
@@ -78,12 +76,21 @@ Completed items, closed and not to be reintroduced as remaining work:
 - Clean-clone static acceptance and bounded prepared-clone acceptance results.
 - PR #21 Watcher correction and PR #22 documentation update are merged into main; PR #26 is also merged. Older statements in this file describing PR #21 or PR #22 as draft/unmerged are superseded.
 
+## Latest local integration checks — 2026-12-16
+- Runner `ConvertTo-SafeLogText` focused synthetic redaction regression: 10/10 PASS.
+- All five active Local Agent PowerShell scripts parsed without errors.
+- `opencode.json`, `.vscode/tasks.json`, and `vscode-extension/package.json` parsed successfully.
+- All four actual VS Code task labels were present.
+- `vscode-extension/extension.js` passed `node --check`.
+- Combined result: `OVERALL: PASS — local integration checks completed.`
+- These checks establish local syntax/configuration/regression status only. They do not establish that the redaction correction is present on GitHub main, independent-machine reproducibility, or the remaining security limitations.
+
 ## Current open work (only)
-1. Integrate the locally verified Runner saved-output redaction correction into an intended feature branch; repeat its focused test only if the integrated function differs. GitHub main has not yet been confirmed to contain this correction.
-2. Complete only the remaining required VS Code task-runtime/restart coverage. Recovery, live output, Explorer/request list, and Watcher tray UI restart are already accepted.
-3. Verify clean-clone reproducibility on an independent machine without transferring credentials or machine-specific state.
-4. Decide whether shell-bypass resistance and full no-model-fallback control-flow evidence are required; current evidence does not prove either universally. Recheck current model terms before any future inference.
-5. Final sign-off after remaining items are verified or explicitly accepted as limitations.
+1. Integrate the locally verified Runner saved-output redaction correction into the intended feature branch and confirm the exact diff. GitHub main has not yet been confirmed to contain it; rerun the focused regression only if the integrated function differs.
+2. Complete only the still-unverified VS Code task entry-point/restart runtime checks. Recovery, live output registration, Explorer/request list, and Watcher tray stop/restart UI are accepted; do not repeat them.
+3. Verify clean-clone reproducibility on an independent machine without transferring credentials, machine state, logs, or backups.
+4. Decide whether shell-bypass resistance and full no-model-fallback control-flow evidence are required for sign-off. Current evidence does not prove either universally. Recheck exact model availability, price, limits, and retention terms before any future inference.
+5. Final sign-off after items 1–4 are verified or explicitly accepted as documented limitations.
 
 Recovery lifecycle decision: keep the current fail-closed behavior. Recover-InterruptedRequest.ps1 rejects an active registered process and does not kill it. The separate Stop-RegisteredRequestProcess parent/child test passed; it is not an open Recovery test and must not be conflated with Recovery behavior.
 
