@@ -45,9 +45,6 @@ Last updated: 2026-12-16
 - A metadata-only shell existence check was requested by the model but auto-rejected by the non-interactive shell permission gate; it did not execute. The earlier PowerShell staging output independently confirmed both target files existed immediately before the run. No file contents were read or changed; no retry, PUBLISH, GitHub publication, or Git operation occurred.
 - Result artifact: `C:\Users\ehsra\opencode-actions-lab-logs\issue-28-114e075f-82bc-4f10-a222-f133e2019132.txt`.
 
-## Issue #29 — actual Runner-to-Publisher canary acceptance
-
-
 ## Issue #29 — actual Runner-to-Publisher canary acceptance (2026-12-16)
 - Dedicated Issue #29 was reviewed and executed once with exact interactive `SEND`; attempt `a576cca8-2a56-4997-8d9a-91a444abfc50`, pinned model `opencode/deepseek-v4.1-flash-free`, exit code 0, no timeout.
 - The saved raw result artifact `C:\\Users\\ehsra\\opencode-actions-lab-logs\\issue-29-a576cca8-2a56-4997-8d9a-91a444abfc50.txt` was independently checked for the exact synthetic canary `xoxb-CANARY-OPENCode-PUBLISHER-TEST-20261216`; it was present before Publisher redaction.
@@ -57,13 +54,12 @@ Last updated: 2026-12-16
 
 ## Remaining work — final acceptance checkpoint
 
-The remaining acceptance scope is consolidated into four open workstreams; completed Issue #27–#29 attempts are not listed as open tasks:
+Issue #27–#29 are completed test attempts. Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synthetic-canary publication/read-back are PASS; neither is an open task. The remaining scope is four workstreams:
 
-1. **Runtime Edit-deny and security canary:** COMPLETE for the bounded probes. Issue #28 runtime Edit-deny and Issue #29 actual Publisher saved-output/redaction/detector/publication/read-back are PASS.
-2. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
-3. **VS Code and process lifecycle:** verify task execution, extension/Watcher restart behavior, and child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
-4. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
-5. **Supervised Publisher and end-to-end integration:** verify clone-specific exact PUBLISH approval, one-comment publication, read-back/hash matching, and independent ChatGPT read-back on a new dedicated test Issue; then perform only necessary supervised integration with separate exact SEND and PUBLISH approvals. Preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
+1. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
+2. **VS Code and process lifecycle (highest priority):** verify VS Code task execution, extension/Watcher restart behavior, child-process cleanup after success/failure/timeout/interrupted recovery, and PR #26 focused fingerprint-regression plus isolated Runner-suite parity on its branch.
+3. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
+4. **Supervised end-to-end integration:** after the preceding workstreams, perform only necessary integration with separate exact SEND and PUBLISH approvals; preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
 
 Optional: run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
 
