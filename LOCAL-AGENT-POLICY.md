@@ -138,3 +138,14 @@ When an existing non-running request's GitHub content fingerprint changes, the R
 - A separate synthetic interrupted-run recovery test confirmed transition to `interrupted-needs-review` and preservation of attempt history. It did not launch or observe a real orphaned process, so OS-level cleanup after interrupted recovery remains unverified.
 - A limited top-level state/log ACL inspection found no broad write ACE for Everyone, Authenticated Users, or BUILTIN\\Users. Do not interpret this as a full effective-access audit or proof about every descendant file.
 - These tests made no model calls and no GitHub writes. The persistent OpenCode Desktop `serve --service` process must remain running; it is not a Runner child.
+
+
+## Consolidated verification status — 2026-12-16
+
+Completed evidence (closed; do not list as remaining or repeat without a relevant source change): all four original acceptance stages; Issue #12 Publisher UTF-8 live verification; Issue #29 bounded actual Runner artifact redaction, separate exact PUBLISH, single-comment publication and both read-backs; Issues #27/#28 runtime .env read/edit denial; Runner stdout/stderr separation and isolated success/failure/timeout cleanup; PR #26 fingerprint reconciliation; Issue #25 Watcher in-run edit deferral/post-completion transition; Issue #13 VS Code live output; Explorer/request-list and Watcher tray stop/restart UI; Recovery identity checks, fail-closed recovery task, separate process-tree helper test, synthetic cleanup and ACL preservation; clean-clone static acceptance.
+
+PR #21 (Watcher correction), PR #22 (documentation), and PR #26 (Runner fingerprint reconciliation) are merged into main. This supersedes older references in this policy that call PR #21 draft or unmerged.
+
+Remaining project work is limited to Runner saved-output redaction integration (the 10/10 local synthetic fix is not yet confirmed in main), required remaining VS Code task-runtime coverage, independent-machine clean-clone reproducibility, a decision on whether shell-bypass/no-model-fallback evidence is a sign-off requirement, current model-term checks before any future inference, and final sign-off. The active checklist is REMAINING-TASKS.md.
+
+Recovery remains intentionally fail-closed: the Recovery script rejects an active registered process and does not terminate it. The separate process-tree helper test passed, but does not establish that Recovery kills an active process tree. Watcher remains manual-start only.
