@@ -56,7 +56,7 @@ Last updated: 2026-12-16
 
 Issue #27–#29 are completed attempts. Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synthetic-canary publication/read-back are PASS. The bounded Publisher path and supervised Runner-to-Publisher acceptance are closed; do not repeat them.
 
-1. **Runner saved-output redaction regression:** the current working-copy Runner invokes ConvertTo-SafeLogText on each stdout/stderr line before persistence. The latest synthetic regression found a URL-credentials failure and malformed replacement output for patterns without capture group 1. Correct the function and verify synthetic canaries in temporary live/result artifacts without a model call or GitHub write.
+1. **Integrate the verified Runner redaction fix:** the local clean-clone `ConvertTo-SafeLogText` fix passed 10/10 synthetic canary checks, including URL credentials and replacement behavior, and sanitized temporary live/result artifacts contained no canary leaks. The tested source change is not yet confirmed on GitHub `main`; transfer it to the intended project branch and rerun the focused test only if the integrated source differs.
 2. **Interrupted-recovery process lifecycle:** verify OS-level cleanup/absence of a controlled process tree after interrupted recovery. Existing identity-match/mismatch and recovery-state tests passed, but did not prove cleanup of a real orphaned process tree.
 3. **VS Code task runtime:** run only the required task execution/restart checks. Explorer/request-list and Watcher tray UI restart are already accepted.
 4. **Independent clean-clone reproducibility:** verify setup and execution on a genuinely independent machine without copying credentials, state, logs, or backups.
@@ -99,3 +99,13 @@ Final sign-off follows only after these items are verified or explicitly accepte
 - Read-only AST inspection confirmed the Runner calls ConvertTo-SafeLogText for each captured stdout/stderr line before adding the sanitized line to the live-output file and final result collections. The file writes use .NET IO methods, so a CommandAst-only search for Set-Content/Add-Content/WriteAllText does not enumerate those writes.
 - Latest focused synthetic redaction run: PASS=8, FAIL=1, REVIEW_REQUIRED=1. URL credentials were not fully redacted; replacement output for patterns without capture group 1 was malformed. The function is connected to the actual Runner output path, but Runner saved-output redaction is NOT VERIFIED until the defects are corrected and temporary persisted artifacts are inspected.
 - No model call, SEND, PUBLISH, GitHub write, or project-file modification occurred during the AST inspection.
+
+
+## 2026-12-16 Runner redaction regression correction — local clean-clone evidence
+- The Runner's `ConvertTo-SafeLogText` function was corrected in the local clean clone. The replacement logic now handles URL credentials and patterns both with and without capture group 1.
+- Focused synthetic regression: 10 tests, 10 PASS, 0 FAIL. Coverage included named API/access secrets, passwords, bearer tokens, GitHub token formats, OpenAI-style tokens, URL credentials, and private-key blocks.
+- Synthetic persistence checks wrote only temporary test artifacts and confirmed the canary values were absent from both live-output and result artifacts; the URL replacement was well-formed.
+- Static AST inspection confirmed the sanitized stdout/stderr line is passed through the Runner's live-output and final-result persistence paths.
+- No model call, real secret, GitHub write, SEND, or PUBLISH was used.
+- This is local clean-clone function/persistence regression evidence, not a real OpenCode inference test. The tested source change has not yet been confirmed on GitHub `main`; integration remains open.
+- This result supersedes the earlier 8 PASS / 1 FAIL / 1 REVIEW_REQUIRED synthetic result above.
