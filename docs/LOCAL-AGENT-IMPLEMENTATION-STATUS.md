@@ -66,3 +66,37 @@ The following work is closed and must not be reintroduced as remaining work:
 **BLOCKED — Group 3 pending.**
 
 Groups 1 and 2 are closed. The two Group 1 security/model limitations are explicitly accepted as `NOT VERIFIED`, not represented as passed. Group 3 remains deferred because a separate physical computer is unavailable. Do not announce `PROJECT COMPLETE` unless Group 3 is completed or the user explicitly accepts it as a limitation for sign-off.
+
+## Additional local verification evidence — 2026-12-16
+
+The following results were collected on the repository-structure branch after the earlier Group 1–3 status was recorded. They supplement the evidence above; they do not silently change the accepted project scope or convert unverified runtime behavior into PASS.
+
+### Focused Runner redaction regression
+
+- The exact `ConvertTo-SafeLogText` function was extracted from the Runner AST and exercised against 10 synthetic secret patterns: **10/10 removed**, with a redaction marker present for each case.
+- Synthetic stdout/stderr were passed through the function, written to temporary live/result files, and read back. Both files had **zero synthetic secret leaks** and 11 redaction markers.
+- Result: **PASS — synthetic function and simulated-persistence scope only**. No live OpenCode/model execution occurred. Real model-output redaction through a live Runner remains **NOT VERIFIED**.
+
+### Local automated test results
+
+- PowerShell parser checks: PASS for scripts in `local-agent/`, `tests/`, `examples/`, and `scripts/`.
+- Add-Numbers: 3/3 PASS.
+- Runner fingerprint reconciliation: PASS.
+- Isolated Runner: 3/3 PASS (success, failure, timeout); these use an isolated test harness, not a live model.
+- Isolated Publisher: 8/8 PASS, covering success, failed-attempt publication, API failure, redaction, idempotency, leak blocking, read-back mismatch, and UTF-8 round-trip; these are isolated harness scenarios, not a live GitHub write.
+- Master Test Suite: **24 PASS, 0 FAIL, 7 NOT VERIFIED**.
+- The suite reported **zero model calls, zero GitHub writes, and zero project-file modifications**.
+
+### Interpretation of the seven Master Test Suite NOT VERIFIED results
+
+These are the suite's automated-coverage results, not seven newly authorized project tasks and not a replacement for the scoped acceptance records above:
+
+1. **Model fallback behavior:** remains NOT VERIFIED; provider-internal fallback is an already accepted limitation, not a PASS claim and not reopened for testing.
+2. **OpenCode runtime permission enforcement:** NOT VERIFIED by this suite. Static permission configuration is not proof of runtime enforcement; no new runtime probe was performed.
+3. **Saved model-output secret redaction:** NOT VERIFIED for real model output/live Runner execution. The synthetic 10/10 and simulated-persistence PASS above is narrower evidence only.
+4. **Current free-model price and availability:** NOT VERIFIED by the local suite; the suite does not establish current service pricing, availability, or account quota.
+5. **VS Code task runtime/restart behavior:** NOT VERIFIED by the automated suite. The separately recorded manual Watcher task entry-point and Extension Host restart/re-activation checks remain **SCOPED PASS**; this automated label does not invalidate that manual evidence.
+6. **GitHub result publication approval/write:** NOT exercised by this suite, which made zero GitHub writes. The prior bounded live publication/read-back acceptance evidence remains recorded above; the isolated Publisher tests alone are not evidence of a live write.
+7. **Supervised end-to-end acceptance:** not exercised by this suite; its isolated Runner/Publisher tests did not perform a live model call or a live GitHub publication. The previously recorded staged acceptance evidence remains the source for those completed stages.
+
+No new active task is added by this report. The sole active checklist item remains Group 3: independent clean-clone reproducibility on a separate physical computer. The two accepted Group 1 limitations and Group 2 scoped PASS remain as previously documented.
