@@ -6,10 +6,10 @@ This is **not** a GitHub Actions bridge to the Windows machine. The agent and Op
 
 ## Start here
 
-- [LOCAL-AGENT-USER-GUIDE.md](LOCAL-AGENT-USER-GUIDE.md) — operating instructions and approval sequence.
-- [LOCAL-AGENT-POLICY.md](LOCAL-AGENT-POLICY.md) — security boundaries and model policy.
-- [LOCAL-AGENT-IMPLEMENTATION-STATUS.md](LOCAL-AGENT-IMPLEMENTATION-STATUS.md) — verified implementation evidence and current acceptance state.
-- [REMAINING-TASKS.md](REMAINING-TASKS.md) — the **only authoritative active checklist**.
+- [LOCAL-AGENT-USER-GUIDE.md](docs/LOCAL-AGENT-USER-GUIDE.md) — operating instructions and approval sequence.
+- [LOCAL-AGENT-POLICY.md](docs/LOCAL-AGENT-POLICY.md) — security boundaries and model policy.
+- [LOCAL-AGENT-IMPLEMENTATION-STATUS.md](docs/LOCAL-AGENT-IMPLEMENTATION-STATUS.md) — verified implementation evidence and current acceptance state.
+- [REMAINING-TASKS.md](docs/REMAINING-TASKS.md) — the **only authoritative active checklist**.
 
 ## Architecture
 

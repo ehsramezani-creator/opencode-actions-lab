@@ -1,6 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$RunnerFile = Join-Path $PSScriptRoot "local-agent\Invoke-ApprovedRequest.ps1"
+$Root = Split-Path -Parent $PSScriptRoot
+$RunnerFile = Join-Path $Root "local-agent\Invoke-ApprovedRequest.ps1"
 $Tokens = $null
 $Errors = $null
 $Ast = [System.Management.Automation.Language.Parser]::ParseFile(

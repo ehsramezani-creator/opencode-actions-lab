@@ -2,7 +2,7 @@
 param()
 
 $ErrorActionPreference = "Stop"
-$Root = $PSScriptRoot
+$Root = Split-Path -Parent $PSScriptRoot
 $Agent = Join-Path $Root "local-agent"
 $StateScript = Join-Path $Agent "Request-State.ps1"
 $Watcher = Join-Path $Agent "Watch-Requests.ps1"
@@ -12,7 +12,7 @@ $Publisher = Join-Path $Agent "Publish-ExecutionResult.ps1"
 $PublisherTests = Join-Path $Root "Test-Publisher-Isolated.ps1"
 $Config = Join-Path $Root "opencode.json"
 $Tasks = Join-Path $Root ".vscode\tasks.json"
-$Policy = Join-Path $Root "LOCAL-AGENT-POLICY.md"
+$Policy = Join-Path $Root "docs\LOCAL-AGENT-POLICY.md"
 
 $Results = [System.Collections.Generic.List[object]]::new()
 function Add-Result {
