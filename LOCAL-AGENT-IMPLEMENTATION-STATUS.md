@@ -102,8 +102,8 @@ The historical 24 PASS / 0 FAIL / 7 NOT VERIFIED result remains a historical sna
 - The user explicitly accepted two limitations for project sign-off: shell-bypass resistance remains `NOT VERIFIED`; OpenCode/provider-internal model fallback remains `NOT VERIFIED`. These are accepted limitations, not PASS claims. Runner-level model pinning/no automatic alternate-model selection is PASS based on inspected Runner code.
 - Model documentation/terms were checked on 2026-12-16. No inference was executed. Live account availability and account-specific quota were not established.
 - Group 1 — Security and release closure — is closed.
-- The only remaining project work is exactly the Group 2 VS Code task/runtime entry-point and restart behavior, Group 3 independent clean-clone reproducibility on a separate machine, and final acceptance recording/PROJECT COMPLETE, as specified in `REMAINING-TASKS.md`.
-- Group 2 runtime entry-point/restart behavior has NOT yet been demonstrated in the current continuation. The next supervised action is to start only `Local Agent: Start Watcher` from VS Code Tasks, then run `Developer: Restart Extension Host`, and report the resulting task/extension state. Do not run Runner or Publisher; no SEND/PUBLISH is authorized.
+- Group 2 VS Code task entry-point and Extension Host restart/re-activation behavior passed on 2026-12-16; see the Group 2 acceptance addendum below. Group 2 is closed and is no longer remaining work.
+- The only remaining project work is Group 3 independent clean-clone reproducibility on a separate machine, followed by final acceptance recording/PROJECT COMPLETE, as specified in `REMAINING-TASKS.md`.
 - Group 3 must use a fresh clone on a separate machine without copying credentials, machine-specific state, State/Logs, backups, or other machine-specific data. Keep it confined to reproducibility acceptance; do not repeat accepted suites.
 - `REMAINING-TASKS.md` is the sole active checklist and controls scope. Older remaining-work lists and contradictory historical notes in this file are superseded by this section and that checklist. Do not add checks or reopen accepted work.
 
