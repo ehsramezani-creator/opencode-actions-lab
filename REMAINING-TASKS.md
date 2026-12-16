@@ -1,6 +1,6 @@
 # Remaining Tasks — OpenCode Automation
 
-Last updated: 2026-12-16
+Last updated: 2026-12-16 (Group 1 outcome recorded)
 
 This is the **sole and final active checklist** for project completion. Only the tasks explicitly listed below are authorized. Do not add new reviews, checks, test cases, acceptance areas, or follow-up work to this document. Do not reopen accepted work unless a listed task exposes a concrete failure directly relevant to that task.
 
@@ -12,20 +12,19 @@ Completing the tasks below and recording the final acceptance decision constitut
 
 Complete this group as one coordinated security/release phase. Keep its distinct actions and approval boundaries separate.
 
-- [ ] **Integrate and merge the saved-output redaction fix**
-  - Use the already locally verified `ConvertTo-SafeLogText` implementation (10/10 synthetic cases; sanitization-before-persistence evidence already recorded).
-  - Review only the exact proposed diff on `fix/watcher-noninterrupting` against `main`; do not expand the review into unrelated files or new test suites.
-  - Create/update the PR and merge the fix into `main` only after the user gives separate explicit merge approval.
-  - Do not repeat the 10-case regression unless the integrated function differs from the already-tested implementation.
+- [x] **Integrate and merge the saved-output redaction fix**
+  - PR #30 merged into `main` after separate explicit user approval.
+  - Merge commit: `5f87b78c3ad1ed4288218f047a75ab7f7222c109`; merged change is limited to `local-agent/Invoke-ApprovedRequest.ps1`.
+  - The exact integrated `ConvertTo-SafeLogText` implementation is the one already verified locally with 10/10 synthetic cases; no repeat regression was needed.
 
-- [ ] **Close the two documented security-control questions**
-  - Determine from the existing implementation and available evidence whether shell-bypass resistance is sufficiently enforced for the documented operating model.
-  - Trace the existing model-selection and invocation control flow to establish whether any model fallback path exists. Record the precise conclusion and its evidence; do not broaden this into unrelated security testing.
-  - If either control cannot be established, record it as an explicit accepted limitation or a blocker for sign-off. Do not invent a passing result.
+- [ ] **Close the two documented security-control questions — decision required**
+  - Shell-bypass resistance: `NOT VERIFIED`. Existing evidence establishes static permission configuration and rejection of the tested non-interactive shell request, but does not establish resistance to shell-based bypasses. No additional bypass probe was run.
+  - Model fallback: Runner-level selection is pinned to `opencode/deepseek-v4.1-flash-free` and the inspected Runner path contains no automatic alternate-model selection (`PASS` for Runner-level selection). OpenCode/provider-internal fallback behavior is `NOT VERIFIED` independently.
+  - These two unverified controls are recorded as sign-off blockers unless the user explicitly accepts them as limitations. No passing claim is made.
 
-- [ ] **Check current model conditions before any inference**
-  - Immediately before any model invocation that is actually required by a remaining task, check the exact configured model's current availability, price, limits, and retention terms.
-  - No model invocation is authorized merely by this checklist. Do not run a model just to check availability.
+- [x] **Review documented model conditions; no inference performed**
+  - Official model/provider documentation was checked on 2026-12-16: the configured model was listed as free for a limited time with zero-retention terms; no fixed per-user request quota was documented. Absence of a published quota is not evidence of unlimited availability.
+  - Live account availability and an actual account-specific quota were not established. No model invocation was required or performed; therefore no inference was run. If a remaining task later genuinely requires inference, recheck availability, price, limits, and retention immediately beforehand.
 
 ### Group 2 — VS Code task/runtime completion
 
