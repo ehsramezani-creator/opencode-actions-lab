@@ -6,8 +6,8 @@ Last updated: 2026-12-16
 
 | Group | Status | Closure record |
 |---|---|---|
-| Group 1 — Security and release closure | **CLOSED** | PR #30 merged; exact saved-output redaction implementation passed focused synthetic regression 10/10 before merge. |
-| Group 2 — VS Code task/runtime | **CLOSED — scoped PASS** | Watcher task launch and Extension Host restart/re-activation behavior observed in VS Code. |
+| Group 1 — Security and release closure | **CLOSED** | PR #30 merged; exact saved-output redaction implementation passed focused synthetic regression 10/10 before merge. Runner model pinning passed at the inspected code path. Shell-bypass resistance and provider-internal fallback remain accepted `NOT VERIFIED` limitations, not PASS claims. |
+| Group 2 — VS Code task/runtime | **CLOSED — scoped PASS** | Watcher task entry-point and Extension Host restart/re-activation behavior observed in VS Code. |
 | Group 3 — Independent clean-clone reproducibility | **DEFERRED / NOT VERIFIED** | Requires a separate physical computer; none is currently available. |
 | Final acceptance | **BLOCKED** | Group 3 is the sole outstanding item unless explicitly accepted by the user as a sign-off limitation. |
 
@@ -17,16 +17,18 @@ The only authoritative active checklist is [REMAINING-TASKS.md](REMAINING-TASKS.
 
 - PR #30 merged into `main`; merge commit: `5f87b78c3ad1ed4288218f047a75ab7f7222c109`.
 - The merged `ConvertTo-SafeLogText` implementation is the exact implementation that passed the focused 10/10 synthetic redaction regression. No repeat regression was needed after merge.
-- Runner-level explicit model pinning to `opencode/deepseek-v4.1-flash-free` and no automatic alternate-model selection in the inspected Runner path: PASS.
+- Runner-level explicit model pinning to `opencode/deepseek-v4.1-flash-free` and no automatic alternate-model selection in the inspected Runner path: **PASS for that code path**.
+- Additional session-database evidence collected on 2026-12-16: for the inspected session, all five assistant messages recorded `model.id=deepseek-v4.1-flash-free` and `model.providerID=opencode` (variant `default`). This confirms consistent model/provider metadata in those assistant message records; it does not prove which backend model the provider ultimately served.
+- A bounded non-interactive shell probe allowed the configured `Write-Output` probe. `Get-Date`, `cmd.exe /c ...`, and nested `powershell.exe ...` each triggered permission requests and were auto-rejected because the run was non-interactive. This is limited supporting evidence only; it does **not** establish shell-bypass resistance.
 - The user explicitly accepted these two limitations for sign-off: shell-bypass resistance — `NOT VERIFIED`; OpenCode/provider-internal model fallback — `NOT VERIFIED`. Neither is a PASS claim; neither is to be probed again under the current scope.
-- Model/provider documentation was reviewed on 2026-12-16. No inference was executed during that review; live account availability and account-specific quota were not established.
+- Model/provider documentation was reviewed on 2026-12-16. No inference was executed during that documentation review; live account availability and account-specific quota were not established.
 
 ## Group 2 — VS Code task/runtime
 
 - The VS Code task `Local Agent: Start Watcher` launched the Watcher in the clean clone and displayed its persistent read-only monitor banner and GitHub CLI authentication status.
 - The extension was launched using `--extensionDevelopmentPath`; its `Local Agent` Explorer view appeared.
 - After `Developer: Restart Extension Host`, the Explorer view reappeared and `Developer: Show Running Extensions` listed `Local Agent Monitor`.
-- Result: PASS for the scoped task entry-point and Extension Host restart/re-activation behavior.
+- Result: **PASS for the scoped task entry-point and Extension Host restart/re-activation behavior**.
 - No Runner, Publisher, model call, or GitHub write occurred during this Group 2 acceptance.
 - Group 2 is closed. Do not repeat or reopen its accepted checks.
 
@@ -63,4 +65,4 @@ The following work is closed and must not be reintroduced as remaining work:
 
 **BLOCKED — Group 3 pending.**
 
-Groups 1 and 2 are closed. The two Group 1 security limitations are explicitly accepted as `NOT VERIFIED`, not represented as passed. Group 3 remains deferred because a separate physical computer is unavailable. Do not announce `PROJECT COMPLETE` unless Group 3 is completed or the user explicitly accepts it as a limitation for sign-off.
+Groups 1 and 2 are closed. The two Group 1 security/model limitations are explicitly accepted as `NOT VERIFIED`, not represented as passed. Group 3 remains deferred because a separate physical computer is unavailable. Do not announce `PROJECT COMPLETE` unless Group 3 is completed or the user explicitly accepts it as a limitation for sign-off.

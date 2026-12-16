@@ -87,8 +87,8 @@ Any older text elsewhere in repository documentation describing these PRs as dra
 | Group 1 — Security and release closure | **CLOSED** |
 | Group 2 — VS Code task/runtime | **CLOSED — scoped PASS** |
 | Group 3 — Independent clean-clone reproducibility on a separate physical computer | **DEFERRED / NOT VERIFIED** |
-| Final acceptance | **BLOCKED** pending Group 3, unless the user explicitly accepts it as a sign-off limitation |
+| Final acceptance | **BLOCKED** pending Group 3 |
 
-The only remaining work is exactly what is listed in [REMAINING-TASKS.md](REMAINING-TASKS.md). No completed work is to be reintroduced, and no new tests, reviews, checks, or acceptance categories are authorized. Do not announce `PROJECT COMPLETE` unless Group 3 is completed or the user explicitly accepts it as a sign-off limitation.
+The only remaining work is the separate-physical-computer clean-clone reproducibility check listed in [REMAINING-TASKS.md](REMAINING-TASKS.md). Group 1 and Group 2 are closed and must not be reintroduced. The shell-bypass and provider-internal fallback limitations remain explicitly accepted as `NOT VERIFIED`, not passed. No additional tests, reviews, checks, or acceptance categories are authorized. Do not announce `PROJECT COMPLETE` unless Group 3 is completed or the user explicitly accepts it as a sign-off limitation.
 
 The Watcher remains manual-start only. Automatic startup is out of scope.

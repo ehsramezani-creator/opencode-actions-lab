@@ -222,9 +222,7 @@ The current authoritative status is:
 | Group 3 — Independent clean-clone reproducibility on a separate physical computer | **DEFERRED / NOT VERIFIED** |
 | Final acceptance | **BLOCKED** pending Group 3, unless the user explicitly accepts it as a sign-off limitation |
 
-The only active checklist is [REMAINING-TASKS.md](REMAINING-TASKS.md). It contains exactly two groups:
-1. Work possible now: the user's explicit final-acceptance decision about accepting Group 3 as a sign-off limitation.
-2. Work requiring another physical computer: independent clean-clone reproducibility without copying credentials, machine-specific state, runtime State/Logs, backups, or other device-specific data.
+The only active checklist is [REMAINING-TASKS.md](REMAINING-TASKS.md). It contains one outstanding item: independent clean-clone reproducibility on a separate physical computer, without copying credentials, machine-specific state, runtime State/Logs, backups, or other device-specific data. A second clone on this same computer is not equivalent.
 
 No other tasks, tests, reviews, or acceptance categories are open or authorized. Completed items must not be reintroduced or repeated. In particular:
 - PR #21, #22, #26, and #30 are merged into `main`.
