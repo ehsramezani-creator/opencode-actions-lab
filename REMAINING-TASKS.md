@@ -16,13 +16,14 @@ Last updated: 2026-12-16
 - Limited top-level state/log ACL inspection: PASS for absence of broad write ACEs for Everyone, Authenticated Users, and BUILTIN\Users only. This is not a full effective-access or descendant-file ACL audit.
 - PR #26 fingerprint reconciliation: merged into main at 1f8f290802a919c7c656aed36d3627f78edfa36e; focused regression and isolated Runner suite passed. Do not repeat.
 - Original four acceptance stages, Issue #12 Publisher UTF-8 live verification, and accepted Issues #13/#25 remain closed.
+- Runner redaction fix and focused synthetic persistence regression: 10/10 canaries PASS in the local clean clone; URL credentials and replacement-group defects corrected. The tested source change is not yet confirmed on the GitHub `main` branch, so integration remains open.
 
 ## Remaining work — priority order
 
-1. **Runner saved-output redaction regression — highest priority**
-   - [ ] Correct the Runner's ConvertTo-SafeLogText replacement logic. The function is invoked in the real stdout/stderr line path before live/result persistence, but the latest synthetic regression found a URL-credentials failure and malformed replacement output for patterns without capture group 1.
-   - [ ] Re-run focused synthetic canaries and verify sanitized content in temporary live/result artifacts. No model call, real secret, GitHub write, SEND, or PUBLISH is needed.
-   - Scope: the actual Publisher path on Issue #29 already passed; do not repeat it.
+1. **Integrate the verified Runner redaction fix — highest priority**
+   - [ ] Transfer the locally tested `ConvertTo-SafeLogText` fix into the intended project branch and confirm the exact function diff; do not repeat the already-passed 10/10 synthetic test unless the integrated source differs.
+   - [ ] Run only the focused redaction regression against the integrated source and confirm the sanitized temporary live/result artifacts. No model call, real secret, GitHub write, SEND, or PUBLISH is needed.
+   - Scope: Issue #29's actual Publisher path and its approval/read-back test already passed; do not repeat them.
 
 2. **Interrupted-recovery process lifecycle**
    - [ ] Verify OS-level absence/cleanup of a controlled Runner-like process tree after interrupted recovery. Existing recovery tests verified identity matching and state transition, not cleanup of a real orphaned process tree.
