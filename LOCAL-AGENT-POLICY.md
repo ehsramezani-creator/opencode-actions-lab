@@ -149,3 +149,15 @@ PR #21 (Watcher correction), PR #22 (documentation), and PR #26 (Runner fingerpr
 Remaining project work is limited to Runner saved-output redaction integration (the 10/10 local synthetic fix is not yet confirmed in main), required remaining VS Code task-runtime coverage, independent-machine clean-clone reproducibility, a decision on whether shell-bypass/no-model-fallback evidence is a sign-off requirement, current model-term checks before any future inference, and final sign-off. The active checklist is REMAINING-TASKS.md.
 
 Recovery remains intentionally fail-closed: the Recovery script rejects an active registered process and does not terminate it. The separate process-tree helper test passed, but does not establish that Recovery kills an active process tree. Watcher remains manual-start only.
+
+## Authoritative current project closure status — 2026-12-16
+
+This section supersedes earlier statements in this historical policy document that describe PR #21 as unmerged, PR #30's redaction correction as not integrated, or security-control decisions as still awaiting user sign-off.
+
+- PR #21, PR #22, PR #26, and PR #30 are merged into `main`. PR #30 merge commit: `5f87b78c3ad1ed4288218f047a75ab7f7222c109`; it integrates the saved-output redaction correction in `local-agent/Invoke-ApprovedRequest.ps1`. Its exact implementation had already passed the focused 10/10 synthetic regression before merge.
+- The user explicitly accepted shell-bypass resistance and OpenCode/provider-internal model fallback as limitations for project sign-off. Both remain `NOT VERIFIED`; do not describe them as passed or run additional probes under the current scope.
+- Runner-level explicit model pinning to `opencode/deepseek-v4.1-flash-free` with no automatic alternate-model selection in the inspected Runner path is PASS. Provider-internal fallback is separately unverified.
+- Model/provider documentation was checked on 2026-12-16. No model invocation was performed; live account availability and account-specific quota remain unestablished.
+- Group 1 is closed. The only active checklist is `REMAINING-TASKS.md`: Group 2 VS Code task entry-point/restart behavior; Group 3 independent clean-clone reproducibility on a separate machine; then final acceptance and PROJECT COMPLETE.
+- Do not execute Runner or Publisher without their separate exact interactive SEND/PUBLISH approvals. No such approval is currently given. Watcher remains manual-start only.
+- Earlier historical statements about remaining tasks, open PRs, or unresolved security sign-off are superseded by this current status and `REMAINING-TASKS.md`. Scope is frozen; no extra tests, reviews, or acceptance categories may be added.
