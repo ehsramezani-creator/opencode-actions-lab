@@ -115,3 +115,34 @@ The historical 24 PASS / 0 FAIL / 7 NOT VERIFIED result remains a historical sna
 - Result: PASS for the remaining VS Code task entry-point and extension-host restart/re-activation acceptance target. No Runner or Publisher execution, model call, or GitHub write occurred.
 - This does not close Group 3: independent-machine clean-clone reproducibility remains unverified. The current Group 2 evidence is bounded to the described Windows/VS Code environment.
 
+
+
+## Authoritative grouped closure and current execution split — 2026-12-16
+
+This addendum follows `REMAINING-TASKS.md`, the sole active checklist, and supersedes all earlier conflicting "Remaining work", "Current open work", and final-checkpoint summaries in this historical status file.
+
+### Group 1 — Security and release closure: CLOSED
+- PR #30 is merged into `main` (merge commit `5f87b78c3ad1ed4288218f047a75ab7f7222c109`); the saved-output redaction correction is integrated. Its exact implementation passed the focused 10/10 synthetic regression before merge; no repeat was required.
+- Shell-bypass resistance and OpenCode/provider-internal model fallback were explicitly accepted as limitations and remain `NOT VERIFIED`. They are not PASS claims.
+- Runner-level model pinning/no automatic alternate-model selection in the inspected Runner path is PASS. No model invocation was performed for this closure.
+
+### Group 2 — VS Code task/runtime: CLOSED — scoped PASS
+- The `Local Agent: Start Watcher` task launched the Watcher in the clean clone.
+- The extension's Explorer view appeared after launching the Extension Development Host; after `Developer: Restart Extension Host`, the view reappeared and `Developer: Show Running Extensions` listed `Local Agent Monitor`.
+- This PASS is limited to the specified task entry-point and extension-host restart/re-activation target. No Runner, Publisher, model call, or GitHub write occurred.
+
+### Group 3 — Independent clean-clone reproducibility: DEFERRED / NOT VERIFIED
+- The required target is a fresh clone on a separate physical computer, without transferring credentials, machine state, State/Logs, backups, or other machine-specific data.
+- The user confirmed that no second computer is currently available. Therefore Group 3 cannot be performed now; a second clone on this same computer is not equivalent.
+- Do not mark Group 3 PASS and do not add substitute tests.
+
+### Final acceptance — current status
+- Outcomes of Groups 1 and 2 are recorded; Group 3 is recorded as deferred / NOT VERIFIED.
+- **Current decision: BLOCKED — Group 3 pending.**
+- Final checklist closure and `PROJECT COMPLETE` remain unavailable unless Group 3 is completed or the user explicitly accepts it as a limitation for sign-off.
+- No additional tests, reviews, audits, or acceptance categories are authorized. Do not reopen accepted work.
+
+### Work currently possible on this computer
+- Record/review the existing Groups 1–2 outcomes.
+- Keep Group 3 explicitly deferred / NOT VERIFIED and the final status BLOCKED.
+- No execution or test work remains possible on this computer within the frozen checklist until a separate computer is available or the user changes the sign-off decision.
