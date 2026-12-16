@@ -19,3 +19,9 @@ Last updated: 2026-12-16
 - سایر مراحل پذیرش و پیاده‌سازی ثبت‌شده در سند وضعیت پیاده‌سازی تکمیل شده‌اند.
 
 تا زمانی که Group 3 تکمیل یا صریحاً به‌عنوان محدودیت نهایی پذیرفته نشده است، وضعیت نهایی پروژه `BLOCKED` باقی می‌ماند.
+
+## Scope clarification — 2026-12-16
+
+The Master Test Suite's latest report is **24 PASS, 0 FAIL, 7 NOT VERIFIED**. Those seven labels describe the automated suite's coverage; they do not create seven new active tasks or supersede the project's recorded scoped acceptance decisions. In particular, the manual VS Code checks remain **SCOPED PASS**, the previously accepted Group 1 limitations remain accepted as **NOT VERIFIED** (not PASS), and synthetic Runner redaction evidence is limited to its documented synthetic scope. The detailed evidence and item-by-item interpretation are recorded in [LOCAL-AGENT-IMPLEMENTATION-STATUS.md](LOCAL-AGENT-IMPLEMENTATION-STATUS.md).
+
+The only active remaining task is still the separate-physical-computer clean-clone reproducibility check described above. No model call, GitHub publication, additional runtime probe, or new acceptance category was performed or authorized by these local tests.
