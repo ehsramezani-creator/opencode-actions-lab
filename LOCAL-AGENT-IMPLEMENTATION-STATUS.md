@@ -6,10 +6,10 @@ Last updated: 2026-12-16
 - Original four acceptance stages: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end.
 - Publisher UTF-8 live verification passed on Issue #12. Attempt: 32d16990-f9cf-4dc6-aeeb-4593ed892ee3; comment: 7681488021; Publisher read-back and independent ChatGPT read-back passed.
 - PR #16 and PR #20 are merged into main.
-- VS Code live output and attempt-specific output registration passed on Issue #13. VS Code task/restart and child-process lifecycle remain separate checks.
+- VS Code live output/attempt-specific output registration passed on Issue #13. On 2026-12-16, the Explorer view and request list loaded; Watcher tray icon appeared, disappeared on stop, and returned on restart. VS Code task/restart UI acceptance is PASS; OS-level child-process cleanup across all Runner outcomes remains open.
 - Stage 5 prepared-clone Runner stream capture passed: child stdout and stderr were captured independently.
 - Watcher Issue #25 Windows runtime test passed: in-run edit deferral was displayed, Runner completed normally, and final state became changed-needs-review with stale approval/attempt/process metadata cleared. The missing intermediate T3 snapshot remains a documented evidence limitation; PR #21 remains draft/unmerged.
-- Runner fingerprint reconciliation and focused regression test passed in the prepared Windows clone. Isolated Runner success/failure/timeout tests passed. PR #26 still requires PR-branch parity rerun and review.
+- PR #26 Runner fingerprint reconciliation was merged into main at `1f8f290802a919c7c656aed36d3627f78edfa36e` (merged 2026-12-15). On its exact fetched head commit `66ce699`, `Test-Runner-Fingerprint-Reconciliation.ps1` passed and `Test-Runner-Isolated.ps1` passed all three success/failure/timeout scenarios. PR-branch parity gate is closed.
 
 ## Stage 6 — Clean-clone static acceptance
 - Independent local clean clone created and populated with 20 tracked files plus 3 additional project files.
@@ -57,7 +57,7 @@ Last updated: 2026-12-16
 Issue #27–#29 are completed test attempts. Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synthetic-canary publication/read-back are PASS; neither is an open task. The remaining scope is four workstreams:
 
 1. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
-2. **VS Code and process lifecycle (highest priority):** verify VS Code task execution, extension/Watcher restart behavior, child-process cleanup after success/failure/timeout/interrupted recovery, and PR #26 focused fingerprint-regression plus isolated Runner-suite parity on its branch.
+2. **Process lifecycle:** verify OS-level child-process cleanup after actual Runner success/failure/timeout/interrupted recovery. VS Code Explorer/task/Watcher restart checks passed on 2026-12-16. PR #26 parity tests are complete and merged.
 3. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
 4. **Supervised end-to-end integration:** after the preceding workstreams, perform only necessary integration with separate exact SEND and PUBLISH approvals; preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
 
@@ -65,9 +65,18 @@ Optional: run the manual GitHub Actions CLI-install workflow only if that separa
 
 ## Pull requests and safety boundaries
 - PR #21: Watcher correction, draft/unmerged; merge requires separate explicit approval.
-- PR #26: Runner fix and tests complete in prepared clone; PR-branch focused regression and isolated Runner suite rerun remain before review/merge. Draft/unmerged.
+- PR #26: merged into `main` on 2026-12-15; merge commit `1f8f290802a919c7c656aed36d3627f78edfa36e`. PR-head fingerprint regression PASS and isolated Runner suite PASS (3/3) on 2026-12-16.
 - PR #22: documentation update, unmerged.
 - Watcher remains manual-start only; no automatic sign-in task.
 - Never reuse Issues #8–#25. Issue #17 is not a clean policy-compliant E2E pass.
 - SEND authorizes execution only; PUBLISH authorizes publication only. Neither authorizes Git operations. PR merge requires separate explicit approval.
 - Preserve local changes, backups, state, and logs; no destructive reset, clean, pull, or rebase against a divergent working tree.
+
+
+## 2026-12-16 PR #26 branch parity and VS Code lifecycle evidence
+- PR #26 head fetched successfully with HTTP/1.1 shallow fetch; exact tested head commit: `66ce699` (grafted shallow worktree). The detached worktree was created from `refs/remotes/origin/pr/26/head`, so tests ran against PR code rather than the clean-clone main checkout.
+- `Test-Runner-Fingerprint-Reconciliation.ps1`: `REGRESSION_TEST=PASS`.
+- `Test-Runner-Isolated.ps1`: success/completed PASS; failure/failed PASS with stderr marker; timeout/failed PASS with timeout and partial result saved. Overall 3/3 PASS. Synthetic issue IDs were mocked; no real GitHub issues or model calls were used.
+- PR #26 was already merged to main (merge commit `1f8f290802a919c7c656aed36d3627f78edfa36e`, merged 2026-12-15). The parity run closes the outstanding PR-branch test gate.
+- User confirmed VS Code Local Agent view and request list loaded, tray icon appeared, disappeared after Watcher stop, and returned after restart.
+- Process snapshot showed no Runner request process; only persistent OpenCode Desktop `opencode-cli.exe serve --service` PID 3884 was present and left untouched. This single snapshot does not prove cleanup for every outcome; outcome-specific OS process cleanup remains open.
