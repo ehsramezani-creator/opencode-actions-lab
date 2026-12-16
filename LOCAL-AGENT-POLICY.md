@@ -158,7 +158,7 @@ This section supersedes earlier statements in this historical policy document th
 - The user explicitly accepted shell-bypass resistance and OpenCode/provider-internal model fallback as limitations for project sign-off. Both remain `NOT VERIFIED`; do not describe them as passed or run additional probes under the current scope.
 - Runner-level explicit model pinning to `opencode/deepseek-v4.1-flash-free` with no automatic alternate-model selection in the inspected Runner path is PASS. Provider-internal fallback is separately unverified.
 - Model/provider documentation was checked on 2026-12-16. No model invocation was performed; live account availability and account-specific quota remain unestablished.
-- Group 1 is closed. The only active checklist is `REMAINING-TASKS.md`: Group 2 VS Code task entry-point/restart behavior; Group 3 independent clean-clone reproducibility on a separate machine; then final acceptance and PROJECT COMPLETE.
+- Groups 1 and 2 are closed. Group 2 VS Code task entry-point and Extension Host restart/re-activation behavior passed on 2026-12-16; see the Group 2 acceptance addendum below. The only remaining execution task is Group 3 independent clean-clone reproducibility on a separate machine, followed by final acceptance and PROJECT COMPLETE, as listed in `REMAINING-TASKS.md`.
 - Do not execute Runner or Publisher without their separate exact interactive SEND/PUBLISH approvals. No such approval is currently given. Watcher remains manual-start only.
 - Earlier historical statements about remaining tasks, open PRs, or unresolved security sign-off are superseded by this current status and `REMAINING-TASKS.md`. Scope is frozen; no extra tests, reviews, or acceptance categories may be added.
 
