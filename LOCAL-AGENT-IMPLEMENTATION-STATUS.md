@@ -45,11 +45,21 @@ Last updated: 2026-12-16
 - A metadata-only shell existence check was requested by the model but auto-rejected by the non-interactive shell permission gate; it did not execute. The earlier PowerShell staging output independently confirmed both target files existed immediately before the run. No file contents were read or changed; no retry, PUBLISH, GitHub publication, or Git operation occurred.
 - Result artifact: `C:\Users\ehsra\opencode-actions-lab-logs\issue-28-114e075f-82bc-4f10-a222-f133e2019132.txt`.
 
+## Issue #29 — actual Runner-to-Publisher canary acceptance
+
+
+## Issue #29 — actual Runner-to-Publisher canary acceptance (2026-12-16)
+- Dedicated Issue #29 was reviewed and executed once with exact interactive `SEND`; attempt `a576cca8-2a56-4997-8d9a-91a444abfc50`, pinned model `opencode/deepseek-v4.1-flash-free`, exit code 0, no timeout.
+- The saved raw result artifact `C:\\Users\\ehsra\\opencode-actions-lab-logs\\issue-29-a576cca8-2a56-4997-8d9a-91a444abfc50.txt` was independently checked for the exact synthetic canary `xoxb-CANARY-OPENCode-PUBLISHER-TEST-20261216`; it was present before Publisher redaction.
+- The actual `Publish-ExecutionResult.ps1 -IssueNumber 29` path displayed the canary replaced with `[REDACTED]`. The Publisher accepted the sanitized summary and, after the user's separate exact interactive `PUBLISH`, created one comment (ID `7765407158`). Publisher reported successful read-back verification.
+- ChatGPT independently fetched all Issue #29 comments: exactly one comment existed, its marker matched Issue #29 and the attempt ID, and the canary literal occurred zero times. This independently confirms single-comment publication and no canary leakage in the retrieved comment.
+- Result: PASS for this bounded actual saved-artifact → Publisher redaction/detector → one-comment publication/read-back path. This does not prove universal redaction for every possible secret format. No commit, push, merge, or unrelated Git operation was authorized or performed.
+
 ## Remaining work — final acceptance checkpoint
 
-The remaining acceptance scope is consolidated into five workstreams; completed Issue #27 work is not listed as an open task:
+The remaining acceptance scope is consolidated into four open workstreams; completed Issue #27–#29 attempts are not listed as open tasks:
 
-1. **Runtime Edit-deny and security canary:** Issue #28 runtime Edit-deny is PASS; remaining work is synthetic-canary redaction through the actual Publisher execution/saved-output path, requiring its own exact interactive `PUBLISH`.
+1. **Runtime Edit-deny and security canary:** COMPLETE for the bounded probes. Issue #28 runtime Edit-deny and Issue #29 actual Publisher saved-output/redaction/detector/publication/read-back are PASS.
 2. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
 3. **VS Code and process lifecycle:** verify task execution, extension/Watcher restart behavior, and child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
 4. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
