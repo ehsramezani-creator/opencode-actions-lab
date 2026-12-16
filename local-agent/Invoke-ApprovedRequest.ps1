@@ -21,27 +21,45 @@ New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 function ConvertTo-SafeLogText([AllowNull()][string]$Text) {
     if ($null -eq $Text) { return "" }
 
-    # Common credential formats: named secrets, bearer auth, provider tokens,
-    # URL credentials, and PEM private-key blocks.
-    $Patterns = @(
+    $Text = [regex]::Replace(
+        $Text,
         '(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|client[_-]?secret|password|passwd|secret|credential)\b\s*["'']?\s*[:=]\s*["'']?)[^,\s"'']+',
+        '$1[REDACTED]'
+    )
+
+    $Text = [regex]::Replace(
+        $Text,
         '(?i)(\bAuthorization\s*:\s*Bearer\s+)[A-Za-z0-9._~+/=-]+',
+        '$1[REDACTED]'
+    )
+
+    $Text = [regex]::Replace(
+        $Text,
         '(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+',
+        'Bearer [REDACTED]'
+    )
+
+    foreach ($Pattern in @(
         '\bgh[pousr]_[A-Za-z0-9]{20,}\b',
         '\bgithub_pat_[A-Za-z0-9_]{20,}\b',
         '\bsk-[A-Za-z0-9_-]{20,}\b',
-        '\bAKIA[0-9A-Z]{16}\b',
+        '\bAKIA[0-9A-Z]{16}\b'
+    )) {
+        $Text = [regex]::Replace($Text, $Pattern, '[REDACTED TOKEN]')
+    }
+
+    $Text = [regex]::Replace(
+        $Text,
         '(?i)(https?://)[^/\s:@]+:[^/\s@]+@',
-        '(?s)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----.*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'
+        '$1[REDACTED]@'
     )
 
-    foreach ($Pattern in $Patterns) {
-        if ($Pattern.StartsWith('(?s)')) {
-            $Text = [regex]::Replace($Text, $Pattern, '[REDACTED PRIVATE KEY]')
-        } else {
-            $Text = [regex]::Replace($Text, $Pattern, '$1[REDACTED]')
-        }
-    }
+    $Text = [regex]::Replace(
+        $Text,
+        '(?s)-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----.*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',
+        '[REDACTED PRIVATE KEY]'
+    )
+
     return $Text
 }
 function Write-Audit([string]$Event, [string]$Result) {
