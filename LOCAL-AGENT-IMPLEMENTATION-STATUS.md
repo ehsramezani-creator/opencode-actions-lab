@@ -106,3 +106,12 @@ The historical 24 PASS / 0 FAIL / 7 NOT VERIFIED result remains a historical sna
 - Group 2 runtime entry-point/restart behavior has NOT yet been demonstrated in the current continuation. The next supervised action is to start only `Local Agent: Start Watcher` from VS Code Tasks, then run `Developer: Restart Extension Host`, and report the resulting task/extension state. Do not run Runner or Publisher; no SEND/PUBLISH is authorized.
 - Group 3 must use a fresh clone on a separate machine without copying credentials, machine-specific state, State/Logs, backups, or other machine-specific data. Keep it confined to reproducibility acceptance; do not repeat accepted suites.
 - `REMAINING-TASKS.md` is the sole active checklist and controls scope. Older remaining-work lists and contradictory historical notes in this file are superseded by this section and that checklist. Do not add checks or reopen accepted work.
+
+## Group 2 VS Code task/runtime acceptance — 2026-12-16 (authoritative addendum)
+
+- In the clean clone, the VS Code task `Local Agent: Start Watcher` launched `local-agent/Watch-Requests.ps1`. Its task terminal showed the authenticated GitHub CLI account and the `PERSISTENT READ-ONLY MONITOR` banner, including the explicit no-model/no-execution/no-GitHub-write boundary.
+- The extension was launched in Extension Development Host mode using `--extensionDevelopmentPath` for `vscode-extension`. The `Local Agent` Explorer view appeared.
+- After `Developer: Restart Extension Host`, the `Local Agent` Explorer view reappeared and `Developer: Show Running Extensions` listed `Local Agent Monitor`.
+- Result: PASS for the remaining VS Code task entry-point and extension-host restart/re-activation acceptance target. No Runner or Publisher execution, model call, or GitHub write occurred.
+- This does not close Group 3: independent-machine clean-clone reproducibility remains unverified. The current Group 2 evidence is bounded to the described Windows/VS Code environment.
+
