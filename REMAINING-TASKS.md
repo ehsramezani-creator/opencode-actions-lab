@@ -17,10 +17,12 @@ Complete this group as one coordinated security/release phase. Keep its distinct
   - Merge commit: `5f87b78c3ad1ed4288218f047a75ab7f7222c109`; merged change is limited to `local-agent/Invoke-ApprovedRequest.ps1`.
   - The exact integrated `ConvertTo-SafeLogText` implementation is the one already verified locally with 10/10 synthetic cases; no repeat regression was needed.
 
-- [ ] **Close the two documented security-control questions — decision required**
-  - Shell-bypass resistance: `NOT VERIFIED`. Existing evidence establishes static permission configuration and rejection of the tested non-interactive shell request, but does not establish resistance to shell-based bypasses. No additional bypass probe was run.
-  - Model fallback: Runner-level selection is pinned to `opencode/deepseek-v4.1-flash-free` and the inspected Runner path contains no automatic alternate-model selection (`PASS` for Runner-level selection). OpenCode/provider-internal fallback behavior is `NOT VERIFIED` independently.
-  - These two unverified controls are recorded as sign-off blockers unless the user explicitly accepts them as limitations. No passing claim is made.
+- [x] **Close the two documented security-control questions — limitations explicitly accepted**
+  - On 2026-12-16, the user explicitly accepted both limitations:
+    - Shell-bypass resistance remains `NOT VERIFIED`. Existing evidence establishes static permission configuration and rejection of the tested non-interactive shell request, but does not establish resistance to shell-based bypasses. No additional bypass probe was run.
+    - OpenCode/provider-internal model fallback remains `NOT VERIFIED` independently. Runner-level selection is pinned to `opencode/deepseek-v4.1-flash-free`, and the inspected Runner path contains no automatic alternate-model selection (`PASS` for Runner-level selection).
+  - These are accepted limitations, not passing security claims. No additional bypass probe or model invocation was performed.
+  - Group 1 is closed; proceed to Group 2 under the existing scope freeze.
 
 - [x] **Review documented model conditions; no inference performed**
   - Official model/provider documentation was checked on 2026-12-16: the configured model was listed as free for a limited time with zero-retention terms; no fixed per-user request quota was documented. Absence of a published quota is not evidence of unlimited availability.
