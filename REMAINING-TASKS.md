@@ -32,16 +32,10 @@ Complete this group as one coordinated security/release phase. Keep its distinct
 
 - [x] Complete the VS Code task entry-point/restart behavior required by the existing acceptance target.
   - In the clean clone, VS Code `Tasks: Run Task` → `Local Agent: Start Watcher` launched `Watch-Requests.ps1`; the task terminal displayed the GitHub CLI authenticated account and `PERSISTENT READ-ONLY MONITOR` with the no-model/no-execution/no-GitHub-write boundary.
-  - The extension was then opened with `--extensionDevelopmentPath` pointing to `vscode-extension`; `Local Agent` appeared in Explorer. After `Developer: Restart Extension Host`, the view remained available and `Developer: Show Running Extensions` listed `Local Agent Monitor`.
+  - The extension was opened with `--extensionDevelopmentPath` pointing to `vscode-extension`; `Local Agent` appeared in Explorer. After `Developer: Restart Extension Host`, the view remained available and `Developer: Show Running Extensions` listed `Local Agent Monitor`.
   - Bounded result: VS Code task entry point and extension-host restart/re-activation PASS. No Runner, Publisher, model call, or GitHub write was performed.
-- [ ] Do not repeat already accepted Recovery task, Explorer/request list, live output registration, or Watcher tray stop/restart UI checks.
-- [ ] Do not invoke Runner or Publisher in a way that causes execution or publication without separate exact `SEND` or `PUBLISH` approval, respectively.
-
-### Group 2 — VS Code task/runtime completion
-
-- [x] Complete only the still-unverified VS Code task entry-point/restart behavior required by the existing acceptance target.
-- [x] Do not repeat already accepted Recovery task, Explorer/request list, live output registration, or Watcher tray stop/restart UI checks; these remained excluded and were not repeated.
-- [x] Do not invoke Runner or Publisher in a way that causes execution or publication without separate exact `SEND` or `PUBLISH` approval, respectively; neither was invoked.
+- [x] Previously accepted Recovery task, Explorer/request list, live output registration, and Watcher tray stop/restart UI remained excluded and were not repeated.
+- [x] Runner and Publisher were not invoked; no `SEND` or `PUBLISH` approval was requested or used.
 
 ### Group 3 — Independent clean-clone reproducibility
 
