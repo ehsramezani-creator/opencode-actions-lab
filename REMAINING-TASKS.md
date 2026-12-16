@@ -16,15 +16,17 @@ Last updated: 2026-12-16
    - [ ] Verify setup and execution on an independent machine without copying credentials, machine state, logs, or backups.
 
 2. **Process lifecycle**
-   - [ ] Verify no orphaned child processes after actual Runner success, failure, timeout, and interrupted/recovered runs. The isolated suite passed all three state/result scenarios, but does not by itself prove OS process cleanup for every scenario.
+   - [x] Instrumented isolated Runner success, failure, and timeout scenarios: all three expected states/results passed; four tracked processes were observed and Runner parent plus timeout child cleanup was confirmed.
+   - [x] Interrupted-run recovery state test: synthetic stale-running record transitioned to `interrupted-needs-review`; attempt history was preserved; no model call or GitHub write occurred.
+   - [ ] Verify OS-level process cleanup for interrupted/recovered runs. The recovery test verified state transition only, not a live process tree.
+   - [x] Limited state/log ACL inspection found no broad write ACE for Everyone, Authenticated Users, or BUILTIN\\Users. This is not a complete effective-access or child-file ACL audit.
    - [ ] Preserve the persistent OpenCode Desktop service; it is not a Runner child to terminate.
 
 3. **Historical NOT VERIFIED checks**
-   - [ ] Resolve only the 7 historical checks still marked NOT VERIFIED; preserve the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
+   - [ ] Reconcile the remaining historical NOT VERIFIED checks against current evidence. The limited top-level ACL inspection is now PASS; do not rerun checks already covered by Issues #28/#29 or current VS Code/Runner evidence. Preserve the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED as a historical snapshot, not a current test count.
 
-4. **Supervised end-to-end integration**
-   - [ ] After the preceding workstreams, perform only necessary integration with separate exact SEND and PUBLISH approvals.
-   - [ ] Preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
+4. **Final acceptance sign-off**
+   - [ ] Reconcile the remaining independent-machine and historical-check limitations before final sign-off. Issue #29 already passed the bounded real Runner → saved artifact → separately approved Publisher → single comment → Publisher and independent read-back path; do not repeat it absent a source change or a specifically identified uncovered requirement.
 
 ## Optional
 - [ ] Run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
