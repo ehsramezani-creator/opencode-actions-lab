@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Force -Path $Repo,$Agent,$StateDir,$Logs | Out-Nul
 
 try {
     $SourceFile = Join-Path $RepoRoot "local-agent\Invoke-ApprovedRequest.ps1"
-    $StateFile = Join-Path $Root "local-agent\Request-State.ps1"
+    $StateFile = Join-Path $RepoRoot "local-agent\Request-State.ps1"
 
     if (!(Test-Path $SourceFile) -or !(Test-Path $StateFile)) {
         throw "Source files missing."
