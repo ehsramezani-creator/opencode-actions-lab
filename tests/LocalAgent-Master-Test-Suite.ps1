@@ -78,10 +78,15 @@ if (Test-Path $Runner) {
     } else {
         Add-Result "Fixed model ID" "FAIL" "Required exact model ID was not found."
     }
-    if ($RunnerText -match '(?i)\b(fallback|auto.?select|automatic.?model)\b') {
-        Add-Result "No model fallback" "NOT VERIFIED" "Fallback-related terms exist; inspect runtime/control flow manually."
+    # Verify the actual model invocation path, not unrelated words such as
+    # "FallbackLog" used by audit-log error handling.
+    $ModelArgumentCount = [regex]::Matches($RunnerText, '(?m)^\s*"--model"\s*,\s*\$Model\s*,?\s*$').Count
+    $ProcessStartCount = [regex]::Matches($RunnerText, '\$Process\.Start\(\)').Count
+    $FixedModelAssignment = $RunnerText -match '(?m)^\s*\$Model\s*=\s*"opencode/deepseek-v4\.1-flash-free"\s*$'
+    if ($FixedModelAssignment -and $ModelArgumentCount -eq 1 -and $ProcessStartCount -eq 1) {
+        Add-Result "No model fallback" "PASS" "Runner selects one fixed model and has exactly one OpenCode process start/model argument; audit-log fallback handling is unrelated."
     } else {
-        Add-Result "No model fallback" "PASS" "No fallback or automatic model-selection logic detected in Runner source."
+        Add-Result "No model fallback" "FAIL" "Expected one fixed model assignment, one --model argument, and one OpenCode process start. Found model arguments=$ModelArgumentCount; process starts=$ProcessStartCount; fixed model=$FixedModelAssignment."
     }
 } else {
     Add-Result "Exact uppercase SEND gate" "NOT VERIFIED" "Runner file missing."
