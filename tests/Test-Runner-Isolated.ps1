@@ -1,3 +1,4 @@
+$RepoRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = "Stop"
 
 $Root = Join-Path $env:TEMP ("LocalAgent-Test-" + [guid]::NewGuid())
@@ -10,8 +11,8 @@ $Results = @()
 New-Item -ItemType Directory -Force -Path $Repo,$Agent,$StateDir,$Logs | Out-Null
 
 try {
-    $SourceFile = Join-Path $PSScriptRoot "local-agent\Invoke-ApprovedRequest.ps1"
-    $StateFile = Join-Path $PSScriptRoot "local-agent\Request-State.ps1"
+    $SourceFile = Join-Path $RepoRoot "local-agent\Invoke-ApprovedRequest.ps1"
+    $StateFile = Join-Path $RepoRoot "local-agent\Request-State.ps1"
 
     if (!(Test-Path $SourceFile) -or !(Test-Path $StateFile)) {
         throw "Source files missing."
@@ -26,7 +27,7 @@ try {
     )
 
     $Runner = $Runner.Replace(
-        '. "$PSScriptRoot\Request-State.ps1"',
+        '. "$Root\Request-State.ps1"',
         ('. "' + (Join-Path $Agent "Request-State.ps1") + '"')
     )
 

@@ -1,6 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$Script = Join-Path $PSScriptRoot "Add-Numbers.ps1"
+$Root = Split-Path -Parent $PSScriptRoot
+$Script = Join-Path $Root "examples\Add-Numbers.ps1"
 $Results = [System.Collections.Generic.List[object]]::new()
 
 function Add-Result {
