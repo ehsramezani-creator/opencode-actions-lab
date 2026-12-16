@@ -80,3 +80,13 @@ Optional: run the manual GitHub Actions CLI-install workflow only if that separa
 - PR #26 was already merged to main (merge commit `1f8f290802a919c7c656aed36d3627f78edfa36e`, merged 2026-12-15). The parity run closes the outstanding PR-branch test gate.
 - User confirmed VS Code Local Agent view and request list loaded, tray icon appeared, disappeared after Watcher stop, and returned after restart.
 - Process snapshot showed no Runner request process; only persistent OpenCode Desktop `opencode-cli.exe serve --service` PID 3884 was present and left untouched. This single snapshot does not prove cleanup for every outcome; outcome-specific OS process cleanup remains open.
+
+
+## 2026-12-16 instrumented process lifecycle and recovery acceptance
+- PowerShell parser validation passed; VS Code task JSON and extension package JSON parsed successfully.
+- `Test-Runner-Fingerprint-Reconciliation.ps1`: `REGRESSION_TEST=PASS`.
+- Instrumented isolated Runner suite completed all three scenarios: success → completed PASS; failure → failed PASS with stderr marker; timeout → failed PASS with timeout and partial result saved.
+- Instrumentation observed four tracked processes and confirmed Runner parent and timeout-child cleanup. This is OS-process evidence for the three isolated Runner scenarios, not for every possible execution environment.
+- Interrupted-run recovery test used a synthetic stale-running state record (issue #424242). Recovery changed it to `interrupted-needs-review`, preserved one attempt-history entry, and made no model call or GitHub write. This verifies recovery-state handling, not termination/absence of a real orphaned process after recovery.
+- Limited ACL inspection of the top-level state and log directories found no broad write ACE for Everyone, Authenticated Users, or BUILTIN\\Users. This is not a complete effective-access audit and does not establish every child file's ACL.
+- Independent-machine reproducibility remains unverified. Historical Master Test Suite's 24 PASS / 0 FAIL / 7 NOT VERIFIED is retained as a historical baseline; individual historical checks must be reconciled rather than blindly rerun.
