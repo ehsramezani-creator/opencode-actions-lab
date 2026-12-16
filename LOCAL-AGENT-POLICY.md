@@ -161,3 +161,11 @@ This section supersedes earlier statements in this historical policy document th
 - Group 1 is closed. The only active checklist is `REMAINING-TASKS.md`: Group 2 VS Code task entry-point/restart behavior; Group 3 independent clean-clone reproducibility on a separate machine; then final acceptance and PROJECT COMPLETE.
 - Do not execute Runner or Publisher without their separate exact interactive SEND/PUBLISH approvals. No such approval is currently given. Watcher remains manual-start only.
 - Earlier historical statements about remaining tasks, open PRs, or unresolved security sign-off are superseded by this current status and `REMAINING-TASKS.md`. Scope is frozen; no extra tests, reviews, or acceptance categories may be added.
+
+## Group 2 VS Code task/runtime acceptance — 2026-12-16 (authoritative addendum)
+
+- The VS Code `Local Agent: Start Watcher` task launched the Watcher in the clean clone and displayed its persistent read-only monitor banner and GitHub CLI authentication status.
+- The extension was launched with `--extensionDevelopmentPath`; its `Local Agent` Explorer view appeared. Following `Developer: Restart Extension Host`, the view reappeared and `Developer: Show Running Extensions` listed `Local Agent Monitor`.
+- Result: PASS for the scoped VS Code task entry-point and Extension Host restart/re-activation behavior. No Runner, Publisher, model call, or GitHub write was performed.
+- Group 3 independent-machine clean-clone reproducibility remains open. This evidence must not be interpreted as independent-machine acceptance.
+
