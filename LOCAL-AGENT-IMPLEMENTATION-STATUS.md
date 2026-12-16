@@ -6,7 +6,7 @@ Last updated: 2026-12-16
 - Original four acceptance stages: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end.
 - Publisher UTF-8 live verification passed on Issue #12. Attempt: 32d16990-f9cf-4dc6-aeeb-4593ed892ee3; comment: 7681488021; Publisher read-back and independent ChatGPT read-back passed.
 - PR #16 and PR #20 are merged into main.
-- VS Code live output/attempt-specific output registration passed on Issue #13. On 2026-12-16, the Explorer view and request list loaded; Watcher tray icon appeared, disappeared on stop, and returned on restart. VS Code task/restart UI acceptance is PASS; OS-level child-process cleanup across all Runner outcomes remains open.
+- VS Code live output/attempt-specific output registration passed on Issue #13. On 2026-12-16, the Explorer view and request list loaded; Watcher tray icon appeared, disappeared on stop, and returned on restart. Explorer/tray UI restart is PASS; VS Code task execution remains unverified. OS-level cleanup after isolated Runner success/failure/timeout is now PASS; interrupted-recovery process-tree cleanup remains open.
 - Stage 5 prepared-clone Runner stream capture passed: child stdout and stderr were captured independently.
 - Watcher Issue #25 Windows runtime test passed: in-run edit deferral was displayed, Runner completed normally, and final state became changed-needs-review with stale approval/attempt/process metadata cleared. The missing intermediate T3 snapshot remains a documented evidence limitation; PR #21 remains draft/unmerged.
 - PR #26 Runner fingerprint reconciliation was merged into main at `1f8f290802a919c7c656aed36d3627f78edfa36e` (merged 2026-12-15). On its exact fetched head commit `66ce699`, `Test-Runner-Fingerprint-Reconciliation.ps1` passed and `Test-Runner-Isolated.ps1` passed all three success/failure/timeout scenarios. PR-branch parity gate is closed.
@@ -54,14 +54,15 @@ Last updated: 2026-12-16
 
 ## Remaining work — final acceptance checkpoint
 
-Issue #27–#29 are completed test attempts. Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synthetic-canary publication/read-back are PASS; neither is an open task. The remaining scope is four workstreams:
+Issue #27–#29 are completed attempts. Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path synthetic-canary publication/read-back are PASS. The bounded Publisher path and supervised Runner-to-Publisher acceptance are closed; do not repeat them.
 
-1. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
-2. **Process lifecycle:** verify OS-level child-process cleanup after actual Runner success/failure/timeout/interrupted recovery. VS Code Explorer/task/Watcher restart checks passed on 2026-12-16. PR #26 parity tests are complete and merged.
-3. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
-4. **Supervised end-to-end integration:** after the preceding workstreams, perform only necessary integration with separate exact SEND and PUBLISH approvals; preserve attempt ID, exit code, result artifact, comment ID, and independent read-back evidence.
+1. **Runner saved-output redaction regression:** the current working-copy Runner invokes ConvertTo-SafeLogText on each stdout/stderr line before persistence. The latest synthetic regression found a URL-credentials failure and malformed replacement output for patterns without capture group 1. Correct the function and verify synthetic canaries in temporary live/result artifacts without a model call or GitHub write.
+2. **Interrupted-recovery process lifecycle:** verify OS-level cleanup/absence of a controlled process tree after interrupted recovery. Existing identity-match/mismatch and recovery-state tests passed, but did not prove cleanup of a real orphaned process tree.
+3. **VS Code task runtime:** run only the required task execution/restart checks. Explorer/request-list and Watcher tray UI restart are already accepted.
+4. **Independent clean-clone reproducibility:** verify setup and execution on a genuinely independent machine without copying credentials, state, logs, or backups.
+5. **Historical NOT VERIFIED reconciliation:** reconcile the seven-item historical baseline against current evidence; do not blindly rerun accepted tests. Runtime .env read/edit denial and shell ask-gate have Issues #27/#28 evidence; Issue #29 closes the bounded Publisher approval/read-back item. Remaining limitations include shell-bypass resistance, full no-model-fallback control-flow evidence, Runner saved-output redaction, current model terms before any future inference, and VS Code task runtime.
 
-Optional: run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
+Final sign-off follows only after these items are verified or explicitly accepted as documented limitations. Optional manual GitHub Actions CLI-install workflow remains out of scope unless separately required.
 
 ## Pull requests and safety boundaries
 - PR #21: Watcher correction, draft/unmerged; merge requires separate explicit approval.
@@ -90,3 +91,11 @@ Optional: run the manual GitHub Actions CLI-install workflow only if that separa
 - Interrupted-run recovery test used a synthetic stale-running state record (issue #424242). Recovery changed it to `interrupted-needs-review`, preserved one attempt-history entry, and made no model call or GitHub write. This verifies recovery-state handling, not termination/absence of a real orphaned process after recovery.
 - Limited ACL inspection of the top-level state and log directories found no broad write ACE for Everyone, Authenticated Users, or BUILTIN\\Users. This is not a complete effective-access audit and does not establish every child file's ACL.
 - Independent-machine reproducibility remains unverified. Historical Master Test Suite's 24 PASS / 0 FAIL / 7 NOT VERIFIED is retained as a historical baseline; individual historical checks must be reconciled rather than blindly rerun.
+
+
+## 2026-12-16 recovery identity and Runner redaction follow-up
+
+- Recovery function tests using a real active PowerShell process confirmed exact PID/path/start-time identity matching: PASS. A registered PID with mismatched identity is rejected fail-closed: PASS. An exited process transitions the synthetic request to interrupted-needs-review: PASS. These tests do not establish OS-level cleanup of a real orphaned process tree after interrupted recovery.
+- Read-only AST inspection confirmed the Runner calls ConvertTo-SafeLogText for each captured stdout/stderr line before adding the sanitized line to the live-output file and final result collections. The file writes use .NET IO methods, so a CommandAst-only search for Set-Content/Add-Content/WriteAllText does not enumerate those writes.
+- Latest focused synthetic redaction run: PASS=8, FAIL=1, REVIEW_REQUIRED=1. URL credentials were not fully redacted; replacement output for patterns without capture group 1 was malformed. The function is connected to the actual Runner output path, but Runner saved-output redaction is NOT VERIFIED until the defects are corrected and temporary persisted artifacts are inspected.
+- No model call, SEND, PUBLISH, GitHub write, or project-file modification occurred during the AST inspection.
