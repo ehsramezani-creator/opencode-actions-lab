@@ -2,10 +2,13 @@
 
 Last updated: 2026-12-16
 
+Checkpoint: harmless dummy `.env` and `.env.test` staging is complete. Dedicated Issue #28 is open and labelled `opencode:ready`; it is awaiting user review and exact interactive `SEND`. No execution or publication has occurred.
+
 ## Final acceptance checkpoint — five remaining workstreams
 
 1. **Runtime Edit-deny and security canary**
-   - [ ] Stage harmless dummy `.env` and `.env.test` files, then run a separately reviewed edit-deny probe; confirm `permission.rejected` rather than `File not found`.
+   - [x] Stage harmless dummy `.env` and `.env.test` files in the dedicated clean clone (both confirmed present, 49 bytes each; 2026-12-16).
+   - [ ] Run the separately reviewed Issue #28 edit-deny probe; confirm both Edit operations return explicit policy rejection (`permission.rejected`), not `File not found`. No SEND has been given; execution remains pending.
    - [ ] Test synthetic-canary redaction through the actual Publisher path. This requires a separate exact interactive `PUBLISH` approval; it must not be bundled into `SEND`.
 
 2. **Independent clean-clone reproducibility**
