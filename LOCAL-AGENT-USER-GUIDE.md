@@ -268,3 +268,14 @@ Do not claim Stage 6 complete until the remaining items have evidence. Do not re
 5. Reconcile historical NOT VERIFIED checks against current evidence; preserve 24 PASS / 0 FAIL / 7 NOT VERIFIED as a historical baseline, not a current count.
 
 Issue #29 already passed the bounded actual Runner artifact → separately approved Publisher → one comment → Publisher and independent read-back path. Do not repeat it. PR #21 remains draft/unmerged; PR #26 is merged. Watcher remains manually started; do not recreate automatic sign-in startup.
+
+
+## Consolidated acceptance status — 2026-12-16
+
+The following are completed and are not open tasks: the four original acceptance stages; Issue #12 Publisher UTF-8 live verification; Issue #29 actual saved-artifact → Publisher redaction → separately approved PUBLISH → one-comment/read-back path; Issues #27/#28 runtime .env read/edit denial; Runner stdout/stderr capture and isolated success/failure/timeout cleanup; PR #26 fingerprint reconciliation; Issue #25 Watcher in-run edit deferral and post-completion review transition; Issue #13 VS Code live output/attempt-specific registration; Explorer/request-list and Watcher tray stop/restart UI; Recovery identity checks, actual VS Code Recovery task, separate process-tree helper test, synthetic cleanup and State ACL preservation; and clean-clone static acceptance.
+
+PR #21, PR #22, and PR #26 are merged into main; older references in this guide describing PR #21 as draft/unmerged are superseded. The Watcher correction's Issue #25 test retains its documented missing intermediate T3 snapshot limitation.
+
+Only the following work remains: integrate the locally verified Runner saved-output redaction correction (not yet confirmed in main); finish required remaining VS Code task-runtime/restart coverage; verify independent-machine clean-clone reproducibility; decide whether shell-bypass resistance and full no-model-fallback control-flow evidence are required for sign-off; recheck current model terms before any future inference; and final sign-off. See REMAINING-TASKS.md for the active checklist.
+
+Recovery intentionally rejects an active registered process; it does not itself terminate that process tree. The separate process-tree helper test passed. Do not repeat the accepted Recovery task, live-output, Explorer, or tray UI checks. Watcher remains manual-start only.
