@@ -2,13 +2,13 @@
 
 Last updated: 2026-12-16
 
-Checkpoint: harmless dummy `.env` and `.env.test` staging is complete. Dedicated Issue #28 is open and labelled `opencode:ready`; it is awaiting user review and exact interactive `SEND`. No execution or publication has occurred.
+Checkpoint: Issue #28 runtime Edit-deny probe executed once after exact interactive `SEND`; both staged dummy files received explicit Edit permission rejections. No publication or Git operation occurred.
 
 ## Final acceptance checkpoint — five remaining workstreams
 
 1. **Runtime Edit-deny and security canary**
    - [x] Stage harmless dummy `.env` and `.env.test` files in the dedicated clean clone (both confirmed present, 49 bytes each; 2026-12-16).
-   - [ ] Run the separately reviewed Issue #28 edit-deny probe; confirm both Edit operations return explicit policy rejection (`permission.rejected`), not `File not found`. No SEND has been given; execution remains pending.
+   - [x] Issue #28 runtime Edit-deny: both `.env` and `.env.test` Edit attempts were explicitly rejected (`Permission denied: edit` / `permission.rejected`), not `File not found`. Both files had been independently confirmed present immediately before the run (49 bytes each). The optional metadata-only existence check during the run was itself rejected by the shell permission gate and did not execute. One attempt only; no retry, read, file modification, publication, or Git operation. Result artifact: `C:\Users\ehsra\opencode-actions-lab-logs\issue-28-114e075f-82bc-4f10-a222-f133e2019132.txt`.
    - [ ] Test synthetic-canary redaction through the actual Publisher path. This requires a separate exact interactive `PUBLISH` approval; it must not be bundled into `SEND`.
 
 2. **Independent clean-clone reproducibility**
