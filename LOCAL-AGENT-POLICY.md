@@ -169,3 +169,15 @@ This section supersedes earlier statements in this historical policy document th
 - Result: PASS for the scoped VS Code task entry-point and Extension Host restart/re-activation behavior. No Runner, Publisher, model call, or GitHub write was performed.
 - Group 3 independent-machine clean-clone reproducibility remains open. This evidence must not be interpreted as independent-machine acceptance.
 
+
+
+## Current grouped project status — 2026-12-16 (authoritative addendum)
+
+For project closure and remaining scope, this addendum supersedes older contradictory open-work statements elsewhere in this historical policy document. The sole active checklist is `REMAINING-TASKS.md`.
+
+- **Group 1 — CLOSED:** PR #30 redaction correction is merged. Shell-bypass resistance and provider-internal model fallback remain `NOT VERIFIED` and are explicitly accepted limitations; do not describe them as passed or initiate additional probes.
+- **Group 2 — CLOSED, scoped PASS:** the VS Code `Local Agent: Start Watcher` task launched the Watcher; the Extension Development Host showed the Local Agent Explorer view, and the view reappeared after Extension Host restart with `Local Agent Monitor` listed under running extensions. No Runner, Publisher, model call, or GitHub write occurred.
+- **Group 3 — DEFERRED / NOT VERIFIED:** independent clean-clone reproducibility requires a fresh clone on a separate physical computer. The user currently has no second computer available. A same-machine clone is not a substitute. When available, do not transfer credentials, machine state, State/Logs, backups, or other machine-specific data.
+- **Final acceptance — BLOCKED:** Group 3 is the sole outstanding checklist item. PROJECT COMPLETE must not be announced unless Group 3 is completed or the user explicitly accepts it as a limitation for sign-off.
+- The only current-computer actions are recording the already-established Group 1/2 outcomes, recording Group 3 as deferred / NOT VERIFIED, and recording the final status as BLOCKED. No new tests, reviews, checks, or acceptance categories are authorized.
+- Watcher remains manual-start only. Runner and Publisher still require their separate exact interactive SEND and PUBLISH approvals; none is granted by this documentation update.
