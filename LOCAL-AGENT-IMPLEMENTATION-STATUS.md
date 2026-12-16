@@ -61,3 +61,30 @@ Last updated: 2026-12-16
 - SEND authorizes execution only; PUBLISH authorizes publication only. Neither authorizes Git operations. PR merge requires separate explicit approval.
 - Preserve local changes, backups, state, and logs; no destructive reset, clean, pull, or rebase against a divergent working tree.
 - Never reuse Issues #8–#25. Issue #17 is not a clean policy-compliant E2E pass.
+
+
+## Consolidated acceptance record — 2026-12-16 (authoritative)
+
+Completed items, closed and not to be reintroduced as remaining work:
+- Four original acceptance stages: Runner success/failure/timeout; supervised OpenCode execution with exact SEND; GitHub publication/read-back; supervised end-to-end.
+- Publisher UTF-8 live verification on Issue #12, including Publisher read-back and independent ChatGPT retrieval.
+- Issue #29 bounded real saved-artifact → Publisher redaction/detector → separate exact PUBLISH → exactly one comment → Publisher read-back and independent ChatGPT read-back; published comment contained zero canary occurrences.
+- Issues #27/#28 bounded runtime .env read-deny/edit-deny evidence and tested non-interactive shell approval rejection.
+- Runner stdout/stderr separation; isolated success/failure/timeout outcomes; parent and timeout-child cleanup in those isolated scenarios.
+- Runner fingerprint reconciliation and focused regression; PR #26 merged.
+- Issue #25 actual Windows Watcher in-run edit deferral and post-completion changed-needs-review transition. The intermediate T3 snapshot limitation remains documented.
+- Issue #13 VS Code live output and attempt-specific output registration; Explorer/request-list; Watcher tray stop/restart UI.
+- Recovery exact process-identity checks, fail-closed behavior, separate process-tree helper test, actual VS Code Recovery task, synthetic record cleanup, unchanged real records, and preserved State ACL/SDDL.
+- Clean-clone static acceptance and bounded prepared-clone acceptance results.
+- PR #21 Watcher correction and PR #22 documentation update are merged into main; PR #26 is also merged. Older statements in this file describing PR #21 or PR #22 as draft/unmerged are superseded.
+
+## Current open work (only)
+1. Integrate the locally verified Runner saved-output redaction correction into an intended feature branch; repeat its focused test only if the integrated function differs. GitHub main has not yet been confirmed to contain this correction.
+2. Complete only the remaining required VS Code task-runtime/restart coverage. Recovery, live output, Explorer/request list, and Watcher tray UI restart are already accepted.
+3. Verify clean-clone reproducibility on an independent machine without transferring credentials or machine-specific state.
+4. Decide whether shell-bypass resistance and full no-model-fallback control-flow evidence are required; current evidence does not prove either universally. Recheck current model terms before any future inference.
+5. Final sign-off after remaining items are verified or explicitly accepted as limitations.
+
+Recovery lifecycle decision: keep the current fail-closed behavior. Recover-InterruptedRequest.ps1 rejects an active registered process and does not kill it. The separate Stop-RegisteredRequestProcess parent/child test passed; it is not an open Recovery test and must not be conflated with Recovery behavior.
+
+The historical 24 PASS / 0 FAIL / 7 NOT VERIFIED result remains a historical snapshot, not a current test count. Do not rerun accepted tests or reuse Issues #8–#29.
