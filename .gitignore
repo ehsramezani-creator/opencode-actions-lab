@@ -1,0 +1,10 @@
+/opencode.json
+/-logs/
+/logs/
+/backups/
+*.live.txt
+*.tmp
+*.before-*
+*.bak
+*.pre-*
+/node_modules/
