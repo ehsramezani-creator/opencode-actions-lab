@@ -1,4 +1,4 @@
-$Root = Split-Path -Parent $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = "Stop"
 
 $Root = Join-Path $env:TEMP ("LocalAgent-Test-" + [guid]::NewGuid())
@@ -11,7 +11,7 @@ $Results = @()
 New-Item -ItemType Directory -Force -Path $Repo,$Agent,$StateDir,$Logs | Out-Null
 
 try {
-    $SourceFile = Join-Path $Root "local-agent\Invoke-ApprovedRequest.ps1"
+    $SourceFile = Join-Path $RepoRoot "local-agent\Invoke-ApprovedRequest.ps1"
     $StateFile = Join-Path $Root "local-agent\Request-State.ps1"
 
     if (!(Test-Path $SourceFile) -or !(Test-Path $StateFile)) {

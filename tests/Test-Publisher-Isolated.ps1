@@ -1,4 +1,4 @@
-$Root = Split-Path -Parent $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = "Stop"
 
 $Root = Join-Path $env:TEMP ("LocalAgent-PublisherTest-" + [guid]::NewGuid().ToString("N"))
@@ -176,7 +176,7 @@ $script:PublisherPath = Join-Path $Agent "Publish-ExecutionResult.ps1"
 
 try {
     $PublisherSource = Get-Content -LiteralPath `
-        (Join-Path $Root "local-agent\Publish-ExecutionResult.ps1") -Raw
+        (Join-Path $RepoRoot "local-agent\Publish-ExecutionResult.ps1") -Raw
     # Keep this isolated test self-contained; production state helpers are intentionally
     # not required because every test writes to its own temporary state directory.
     $StateSource = @'
