@@ -112,7 +112,7 @@ Stage 6 is the comprehensive acceptance phase. Completed and closed items includ
 
 The final acceptance checkpoint has four open workstreams. Issue #28 runtime Edit-deny and Issue #29 actual Publisher-path canary redaction/publication/read-back are complete PASS items and are not remaining tasks:
 1. Independent clean-clone reproducibility without transferring credentials, machine state, logs, or backups.
-2. **Highest priority — VS Code and process lifecycle:** VS Code task execution, extension/Watcher restart behavior, child-process cleanup after success/failure/timeout/interrupted recovery, plus PR #26 focused fingerprint-regression and isolated Runner-suite parity on its branch.
+2. **Highest priority — VS Code and process lifecycle:** VS Code task execution, extension/Watcher restart behavior, child-process cleanup after success/failure/timeout/interrupted recovery, with PR #26 PR-head fingerprint regression and isolated Runner-suite parity now complete and merged.
 3. Rerun only the 7 historical `NOT VERIFIED` checks; retain the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
 4. Supervised end-to-end integration after the preceding checks, using separate exact `SEND` and `PUBLISH` approvals.
 
@@ -122,4 +122,12 @@ No paid fallback, automatic publication, implicit Git write, or broad permission
 
 ## Runner fingerprint reconciliation
 
-When an existing non-running request's GitHub content fingerprint changes, the Runner marks it `changed-needs-review` and clears all prior approval/attempt identity: `approvalAtUtc`, `attemptId`, `processId`, `processStartTimeUtc`, `processPath`, and `processRegisteredAtUtc`. A new execution requires a fresh review and exact SEND. This prevents stale process metadata from surviving a changed request. The focused regression test is `Test-Runner-Fingerprint-Reconciliation.ps1`; PR #26 carries this change and remains unmerged pending Windows rerun/review.
+When an existing non-running request's GitHub content fingerprint changes, the Runner marks it `changed-needs-review` and clears all prior approval/attempt identity: `approvalAtUtc`, `attemptId`, `processId`, `processStartTimeUtc`, `processPath`, and `processRegisteredAtUtc`. A new execution requires a fresh review and exact SEND. This prevents stale process metadata from surviving a changed request. The focused regression test is `Test-Runner-Fingerprint-Reconciliation.ps1`; PR #26 carried this change and was merged into `main` on 2026-12-15 (merge commit `1f8f290802a919c7c656aed36d3627f78edfa36e`). Its PR-head focused regression and isolated Runner success/failure/timeout suite passed on Windows on 2026-12-16.
+
+
+## PR #26 Windows parity acceptance — 2026-12-16
+- PR #26 is merged into `main` at `1f8f290802a919c7c656aed36d3627f78edfa36e` (merged 2026-12-15).
+- The exact PR head commit `66ce699` was fetched into a detached acceptance worktree. The fingerprint reconciliation regression reported PASS.
+- The isolated Runner suite passed success/completed, failure/failed with stderr capture, and timeout/failed with partial-result capture (3/3). The harness used synthetic issue data and mocked execution; it did not create real GitHub issues or call a model.
+- This closes PR #26's branch-parity gate. Do not repeat unless the source changes.
+- The 2026-12-16 VS Code Explorer/request-list and Watcher tray stop/restart checks passed. OS-level process cleanup after each Runner outcome remains a separate open verification.
