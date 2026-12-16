@@ -20,7 +20,7 @@ Last updated: 2026-12-16
    - [x] Interrupted-run recovery state test: synthetic stale-running record transitioned to `interrupted-needs-review`; attempt history was preserved; no model call or GitHub write occurred.
    - [ ] Verify OS-level process cleanup for interrupted/recovered runs. The recovery test verified state transition only, not a live process tree.
    - [x] Limited state/log ACL inspection found no broad write ACE for Everyone, Authenticated Users, or BUILTIN\\Users. This is not a complete effective-access or child-file ACL audit.
-   - [ ] Preserve the persistent OpenCode Desktop service; it is not a Runner child to terminate.
+   - Operating constraint: preserve the persistent OpenCode Desktop service; it is not a Runner child to terminate.
 
 3. **Historical NOT VERIFIED checks**
    - [ ] Reconcile the remaining historical NOT VERIFIED checks against current evidence. The limited top-level ACL inspection is now PASS; do not rerun checks already covered by Issues #28/#29 or current VS Code/Runner evidence. Preserve the historical baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED as a historical snapshot, not a current test count.
