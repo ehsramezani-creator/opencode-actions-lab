@@ -5,6 +5,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+# Decode native GitHub CLI output as UTF-8 before parsing JSON.
+$Utf8NoBom = [Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = $Utf8NoBom
+$OutputEncoding = $Utf8NoBom
 $ExpectedRepo = "ehsramezani-creator/opencode-actions-lab"
 $RepoPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd("\")
 $Model = "opencode/deepseek-v4.1-flash-free"
