@@ -2,39 +2,48 @@
 
 Last updated: 2026-12-16
 
+This is the sole active checklist. Accepted items are recorded in the project documents and must not be re-added or rerun without a relevant source change.
+
 ## Remaining work — priority order
 
-1. **Integrate the verified Runner redaction fix — highest priority**
-   - [ ] Transfer the locally tested `ConvertTo-SafeLogText` fix into the intended project branch and confirm the exact function diff.
-   - [ ] Run the focused 10-case regression and temporary live/result artifact checks only if the integrated source differs from the already-tested local source.
-   - Scope: no model call, real secret, GitHub write, SEND, or PUBLISH is needed. Issue #29's actual Publisher path and read-back are already accepted; do not repeat them.
+1. **Integrate Runner saved-output redaction fix**
+   - [ ] Transfer the locally verified ConvertTo-SafeLogText implementation (10/10 synthetic cases; temporary live/result artifacts contained no canary leaks; AST confirmed sanitization before persistence) into the intended feature branch and confirm the exact diff.
+   - [ ] Run the focused regression only if the integrated function differs from the already-tested local implementation.
+   - [ ] Submit for review and merge only with separate explicit approval. No SEND, PUBLISH, model call, real secret, or GitHub publication is needed for source integration.
 
-2. **Close the recovery lifecycle boundary**
-   - [ ] Decide whether recovery should remain fail-closed when the registered process is still active, or whether a separately approved cleanup action is required. Current evidence: the process-tree stop helper successfully stopped a controlled parent and child; the VS Code Recovery task successfully changed a stale synthetic request to `interrupted-needs-review` with no model call or GitHub write. The Recovery script itself rejects an active original process and does not invoke the stop helper. Do not describe these separate tests as proof that Recovery terminates an orphaned process tree.
+2. **Finish required VS Code task-runtime coverage**
+   - [ ] Confirm remaining task entry points/restart behavior that are part of the acceptance target. Recovery task, Explorer/request list, live output registration, and Watcher tray stop/restart UI are already accepted.
+   - [ ] Do not run Runner or Publisher tasks in a way that triggers execution/publication without separate exact SEND/PUBLISH approval.
 
-3. **Complete VS Code task-runtime coverage**
-   - [ ] Exercise only the remaining required VS Code tasks (Watcher, approved Runner, Publisher, and any required restart behavior) under their existing manual approval gates. The Recovery task was executed successfully from VS Code. Explorer/request-list and Watcher tray UI restart are already accepted; do not repeat those UI checks. Do not authorize SEND or PUBLISH unless a specific test is separately approved.
+3. **Independent-machine reproducibility**
+   - [ ] Verify a clean clone on a separate machine without copying credentials, machine state, logs, backups, or other machine-specific runtime data.
 
-4. **Independent clean-clone reproducibility**
-   - [ ] Verify setup and execution on an independent machine without copying credentials, machine state, logs, backups, or other machine-specific runtime data.
+4. **Close documented security limitations**
+   - [ ] Decide whether shell-bypass resistance and full no-model-fallback control-flow evidence are required for sign-off; current evidence does not prove either universally.
+   - [ ] Before any future inference, recheck exact model availability, price, limits, and retention terms. Historical provider terms are not current guarantees.
 
-5. **Historical NOT VERIFIED reconciliation**
-   - [ ] Reconcile the historical seven NOT VERIFIED items against current evidence; do not rerun completed checks. The historical 24 PASS / 0 FAIL / 7 NOT VERIFIED result is a historical snapshot, not a current test count.
-   - Existing evidence closes runtime .env read/edit denial (Issues #27/#28), the shell ask-gate behavior, and the bounded Publisher approval/read-back path (Issue #29). Remaining documented limitations include shell-bypass resistance, full no-model-fallback control-flow evidence, integration of the locally verified Runner redaction fix, current model terms before any future inference, and remaining VS Code task runtime.
+5. **Final acceptance sign-off**
+   - [ ] Sign off after items 1–4 are verified or explicitly accepted as documented limitations. Do not rerun accepted tests.
 
-6. **Final acceptance sign-off**
-   - [ ] Sign off after items 1–5 are verified or explicitly accepted as documented limitations. Do not repeat Issue #29 or any other accepted test without a source change.
+## Completed — excluded from remaining work
 
-## Optional
-- [ ] Run the manual GitHub Actions CLI-install workflow only if that separate CI check is required.
+- Four original acceptance stages: Runner success/failure/timeout; supervised OpenCode with exact SEND; GitHub publication/read-back; supervised end-to-end.
+- Publisher UTF-8 live verification on Issue #12, including Publisher and independent ChatGPT read-back.
+- Issue #29 actual saved-artifact redaction/detector path, separate exact PUBLISH, one-comment behavior, Publisher read-back, and independent read-back; zero canary occurrences in the published comment.
+- Runtime .env read-deny and edit-deny evidence on Issues #27 and #28, including rejection by the non-interactive shell approval gate in the tested scenario.
+- Runner stdout/stderr separation; isolated success/failure/timeout outcomes; parent/timeout-child cleanup in those isolated scenarios.
+- Runner fingerprint reconciliation and focused regression (PR #26 merged).
+- Watcher in-run issue-edit deferral and post-completion review transition on Issue #25. The missing intermediate T3 snapshot remains an evidence limitation, not an open runtime test.
+- VS Code live output and attempt-specific output registration (Issue #13); Explorer/request-list; Watcher tray stop/restart UI.
+- Recovery process identity checks, fail-closed active-process behavior, process-tree helper test, actual VS Code Recovery task, synthetic record cleanup, unchanged real records, and preserved State ACL/SDDL.
+- Clean-clone static acceptance and recorded prepared-clone acceptance evidence.
+- PR #21 Watcher correction, PR #22 documentation update, and PR #26 Runner fingerprint reconciliation are merged into main.
 
-## Pull requests and operating boundaries
+## Operating boundaries
 
-- PR #26 is merged; do not repeat its tests unless a source change invalidates the evidence.
-- PR #21 Watcher non-interrupting correction remains draft/unmerged; review and merge require separate explicit approval.
-- PR #22 documentation update remains a separate PR; this direct documentation refresh does not imply that PR was merged.
-- Watcher remains manual-start only; no automatic Windows sign-in task.
-- Notifications are informational, never approval.
-- Exact SEND authorizes execution only; exact PUBLISH authorizes publication only. Neither authorizes Git operations.
+- Watcher remains manual-start only; automatic sign-in startup is out of scope.
+- Recovery intentionally rejects an active registered process; it does not itself terminate that process tree. The separate process-tree helper test is not evidence that Recovery kills active processes.
+- Exact SEND authorizes execution only. Exact PUBLISH authorizes publication only. Neither authorizes Git operations.
 - Preserve local changes, backups, credentials, state, and logs. No destructive reset/clean/pull/rebase against a divergent working tree.
-- Issue #17 is not a clean policy-compliant E2E pass. Do not reuse historical test Issues #8–#25.
+- Do not reuse historical test Issues #8–#29. Issue #17 was not a clean policy-compliant E2E pass.
+- Optional manual GitHub Actions CLI-install workflow is out of scope unless separately requested.
