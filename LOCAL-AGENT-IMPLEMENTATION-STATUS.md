@@ -95,3 +95,14 @@ Completed items, closed and not to be reintroduced as remaining work:
 Recovery lifecycle decision: keep the current fail-closed behavior. Recover-InterruptedRequest.ps1 rejects an active registered process and does not kill it. The separate Stop-RegisteredRequestProcess parent/child test passed; it is not an open Recovery test and must not be conflated with Recovery behavior.
 
 The historical 24 PASS / 0 FAIL / 7 NOT VERIFIED result remains a historical snapshot, not a current test count. Do not rerun accepted tests or reuse Issues #8–#29.
+
+## Authoritative current status — 2026-12-16 (supersedes stale open-work summaries above)
+
+- PR #30 is merged into `main` after separate explicit user approval. Merge commit: `5f87b78c3ad1ed4288218f047a75ab7f7222c109`. It changes only `local-agent/Invoke-ApprovedRequest.ps1` and integrates the exact `ConvertTo-SafeLogText` implementation already verified with 10/10 synthetic cases. No repeat regression was needed.
+- The user explicitly accepted two limitations for project sign-off: shell-bypass resistance remains `NOT VERIFIED`; OpenCode/provider-internal model fallback remains `NOT VERIFIED`. These are accepted limitations, not PASS claims. Runner-level model pinning/no automatic alternate-model selection is PASS based on inspected Runner code.
+- Model documentation/terms were checked on 2026-12-16. No inference was executed. Live account availability and account-specific quota were not established.
+- Group 1 — Security and release closure — is closed.
+- The only remaining project work is exactly the Group 2 VS Code task/runtime entry-point and restart behavior, Group 3 independent clean-clone reproducibility on a separate machine, and final acceptance recording/PROJECT COMPLETE, as specified in `REMAINING-TASKS.md`.
+- Group 2 runtime entry-point/restart behavior has NOT yet been demonstrated in the current continuation. The next supervised action is to start only `Local Agent: Start Watcher` from VS Code Tasks, then run `Developer: Restart Extension Host`, and report the resulting task/extension state. Do not run Runner or Publisher; no SEND/PUBLISH is authorized.
+- Group 3 must use a fresh clone on a separate machine without copying credentials, machine-specific state, State/Logs, backups, or other machine-specific data. Keep it confined to reproducibility acceptance; do not repeat accepted suites.
+- `REMAINING-TASKS.md` is the sole active checklist and controls scope. Older remaining-work lists and contradictory historical notes in this file are superseded by this section and that checklist. Do not add checks or reopen accepted work.
