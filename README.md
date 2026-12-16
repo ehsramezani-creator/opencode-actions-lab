@@ -114,3 +114,21 @@ The Watcher correction in PR #21 passed PowerShell parsing and isolated branch t
 The following Stage 6 items are complete and excluded from the remaining checklist: prepared-clone Runner stdout/stderr separation; Issue #13 VS Code live output and attempt-specific output registration; Issue #25 actual Windows Watcher in-run deferral and post-completion review transition (with the documented intermediate-snapshot evidence limitation); and prepared-clone Runner fingerprint reconciliation with focused regression and isolated success/failure/timeout tests. Their evidence is retained in this document and `LOCAL-AGENT-IMPLEMENTATION-STATUS.md`.
 
 Open work is limited to: (1) fresh-clone security/reproducibility (runtime permission enforcement, exact model/no fallback, synthetic-canary redaction, current model terms, and safe configuration); (2) VS Code task/restart and child-process lifecycle; (3) clone Publisher approval/read-back and only the necessary supervised integration with separate exact SEND and PUBLISH; and (4) optional manual GitHub Actions CLI-install workflow only if required. PR #21 and PR #26 remain draft/unmerged; their PR review/integration gates are separate from the completed runtime tests. Do not repeat accepted tests or reuse Issues #8–#25. Watcher remains manual-start only.
+
+
+## Authoritative consolidated status — 2026-12-16
+
+This section supersedes older checklist/status snapshots elsewhere in this README. Completed items are closed and must not be reintroduced as remaining work:
+- All four original acceptance stages.
+- Publisher UTF-8 live verification (Issue #12) and bounded actual Runner-artifact → Publisher redaction → exact PUBLISH → one-comment/read-back verification (Issue #29).
+- Runtime .env read/edit denial evidence (Issues #27/#28) and the tested non-interactive shell approval rejection.
+- Runner stdout/stderr capture, isolated success/failure/timeout handling and cleanup, fingerprint reconciliation (PR #26), and its focused regression.
+- Actual Windows Watcher in-run edit deferral and post-completion review transition (Issue #25; intermediate T3 snapshot limitation retained).
+- VS Code live output/attempt-specific registration (Issue #13), Explorer/request list, Watcher tray stop/restart UI, and the Recovery task.
+- Recovery process identity checks, fail-closed behavior, separate process-tree helper test, synthetic recovery cleanup, unchanged real records, and preserved State ACL/SDDL.
+- Clean-clone static acceptance and recorded prepared-clone acceptance evidence.
+- PR #21, PR #22, and PR #26 are merged into main. Earlier statements in this README calling PR #21 or PR #22 draft/unmerged are historical and superseded.
+
+Only these items remain open: (1) integrate the locally verified Runner saved-output redaction correction into an intended feature branch (not yet confirmed in main); (2) finish only required remaining VS Code task-runtime/restart coverage; (3) independent-machine clean-clone reproducibility; (4) decide whether shell-bypass resistance and full no-model-fallback control-flow evidence are required, and recheck current model terms before future inference; and (5) final sign-off. See REMAINING-TASKS.md for the sole active checklist.
+
+Recovery remains intentionally fail-closed: it rejects an active registered process and does not itself terminate the process tree. The separate process-tree helper test passed and does not change that boundary. Watcher remains manual-start only. SEND, PUBLISH, and Git operations retain separate approval boundaries.
