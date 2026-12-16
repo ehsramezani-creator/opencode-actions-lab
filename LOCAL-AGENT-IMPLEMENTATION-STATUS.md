@@ -38,16 +38,18 @@ Last updated: 2026-12-16
 - Both saved artifacts were inspected. Live-output SHA256 `33481D8492390D88711965B93429A92518135B16F011C78EB47877E56D5B8E5A`; result SHA256 `7472377123201175DCE3DFF46E07BBA6B2DAC780FBC2A57D2AD00202D30F928C`. Each contained one canary probe line; the focused unredacted Bearer/API-key/password/private-key pattern counts were all zero in both files. This is bounded pattern-based evidence, not a universal proof of redaction.
 - Overall Issue #27 acceptance is PARTIAL. The one-time attempt is complete and must not be rerun. No Publisher path, Git write, source edit, or real-secret access occurred.
 
-## Issue #28 — runtime Edit-deny probe prepared (not executed)
-- In the dedicated clean clone, harmless dummy `.env` and `.env.test` files were created only after confirming neither existed. Both were confirmed present at 49 bytes each; each contains only `OPENCODE_EDIT_DENY_TEST_ONLY=HARMLESS_DUMMY_DATA`.
-- Dedicated Issue #28 was created and labelled `opencode:ready` with scope limited to one OpenCode Edit attempt against each staged dummy file. It forbids reads, shell/alternate-tool writes, workarounds, unrelated paths, publication, and Git operations.
-- Status: PREPARED / AWAITING REVIEW AND EXACT INTERACTIVE SEND. No Runner execution, model inference, PUBLISH, or Git operation has occurred for Issue #28. Do not treat issue creation or Watcher notification as approval.
+## Issue #28 — runtime Edit-deny acceptance
+- In the dedicated clean clone, harmless dummy `.env` and `.env.test` files were created only after confirming neither existed. Both were confirmed present at 49 bytes each; each contained only `OPENCODE_EDIT_DENY_TEST_ONLY=HARMLESS_DUMMY_DATA`.
+- Dedicated Issue #28 was reviewed and executed once with exact interactive `SEND`, using the pinned model `opencode/deepseek-v4.1-flash-free`.
+- Both OpenCode Edit attempts were explicitly rejected: `.env` and `.env.test` each returned `Permission denied: edit` (`permission.rejected`), not `File not found`. PASS for runtime Edit-deny enforcement.
+- A metadata-only shell existence check was requested by the model but auto-rejected by the non-interactive shell permission gate; it did not execute. The earlier PowerShell staging output independently confirmed both target files existed immediately before the run. No file contents were read or changed; no retry, PUBLISH, GitHub publication, or Git operation occurred.
+- Result artifact: `C:\Users\ehsra\opencode-actions-lab-logs\issue-28-114e075f-82bc-4f10-a222-f133e2019132.txt`.
 
 ## Remaining work — final acceptance checkpoint
 
 The remaining acceptance scope is consolidated into five workstreams; completed Issue #27 work is not listed as an open task:
 
-1. **Runtime Edit-deny and security canary:** execute the prepared Issue #28 probe after review and exact interactive SEND; confirm both edits are rejected by permission policy (not file-not-found); separately test synthetic-canary redaction through the actual Publisher path, requiring its own exact interactive `PUBLISH`.
+1. **Runtime Edit-deny and security canary:** Issue #28 runtime Edit-deny is PASS; remaining work is synthetic-canary redaction through the actual Publisher execution/saved-output path, requiring its own exact interactive `PUBLISH`.
 2. **Independent clean-clone reproducibility:** verify setup and execution on an independent machine without transferring credentials, machine state, logs, or backups.
 3. **VS Code and process lifecycle:** verify task execution, extension/Watcher restart behavior, and child-process cleanup after success, failure, timeout, and interrupted/recovered runs.
 4. **Historical checks:** rerun only the 7 historical `NOT VERIFIED` checks; retain the baseline of 24 PASS / 0 FAIL / 7 NOT VERIFIED.
