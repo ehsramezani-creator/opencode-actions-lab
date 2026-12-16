@@ -2,28 +2,48 @@
 
 Last updated: 2026-12-16
 
-This is the sole active checklist. Accepted items are recorded in the project documents and must not be re-added or rerun without a relevant source change.
+This is the **sole and final active checklist** for project completion. Only the tasks explicitly listed below are authorized. Do not add new reviews, checks, test cases, acceptance areas, or follow-up work to this document. Do not reopen accepted work unless a listed task exposes a concrete failure directly relevant to that task.
 
-## Remaining work — priority order
+Completing the tasks below and recording the final acceptance decision constitutes the **project completion announcement**.
 
-1. **Integrate Runner saved-output redaction fix**
-   - [ ] Transfer the locally verified ConvertTo-SafeLogText implementation (10/10 synthetic cases; temporary live/result artifacts contained no canary leaks; AST confirmed sanitization before persistence) into the intended feature branch and confirm the exact diff.
-   - [ ] Run the focused regression only if the integrated function differs from the already-tested local implementation.
-   - [ ] Submit for review and merge only with separate explicit approval. No SEND, PUBLISH, model call, real secret, or GitHub publication is needed for source integration.
+## Remaining work — grouped execution order
 
-2. **Finish required VS Code task-runtime coverage**
-   - [ ] Complete only the still-unverified VS Code task entry-point/restart behavior required by the acceptance target. Recovery task, Explorer/request list, live output registration, and Watcher tray stop/restart UI are already accepted; do not repeat them.
-   - [ ] Do not run Runner or Publisher tasks in a way that triggers execution/publication without separate exact SEND/PUBLISH approval.
+### Group 1 — Security and release closure (highest priority)
 
-3. **Independent-machine reproducibility**
-   - [ ] Verify a clean clone on a separate machine without copying credentials, machine state, logs, backups, or other machine-specific runtime data.
+Complete this group as one coordinated security/release phase. Keep its distinct actions and approval boundaries separate.
 
-4. **Close documented security limitations**
-   - [ ] Decide whether shell-bypass resistance and full no-model-fallback control-flow evidence are required for sign-off; current evidence does not prove either universally.
-   - [ ] Before any future inference, recheck exact model availability, price, limits, and retention terms. Historical provider terms are not current guarantees.
+- [ ] **Integrate and merge the saved-output redaction fix**
+  - Use the already locally verified `ConvertTo-SafeLogText` implementation (10/10 synthetic cases; sanitization-before-persistence evidence already recorded).
+  - Review only the exact proposed diff on `fix/watcher-noninterrupting` against `main`; do not expand the review into unrelated files or new test suites.
+  - Create/update the PR and merge the fix into `main) only after the user gives separate explicit merge approval.
+  - Do not repeat the 10-case regression unless the integrated function differs from the already-tested implementation.
 
-5. **Final acceptance sign-off**
-   - [ ] Sign off after items 1–4 are verified or explicitly accepted as documented limitations. Do not rerun accepted tests.
+- [ ] **Close the two documented security-control questions**
+  - Determine from the existing implementation and available evidence whether shell-bypass resistance is sufficiently enforced for the documented operating model.
+  - Trace the existing model-selection and invocation control flow to establish whether any model fallback path exists. Record the precise conclusion and its evidence; do not broaden this into unrelated security testing.
+  - If either control cannot be established, record it as an explicit accepted limitation or a blocker for sign-off. Do not invent a passing result.
+
+- [ ] **Check current model conditions before any inference**
+  - Immediately before any model invocation that is actually required by a remaining task, check the exact configured model's current availability, price, limits, and retention terms.
+  - No model invocation is authorized merely by this checklist. Do not run a model just to check availability.
+
+### Group 2 — VS Code task/runtime completion
+
+- [ ] Complete only the still-unverified VS Code task entry-point/restart behavior required by the existing acceptance target.
+- [ ] Do not repeat already accepted Recovery task, Explorer/request list, live output registration, or Watcher tray stop/restart UI checks.
+- [ ] Do not invoke Runner or Publisher in a way that causes execution or publication without separate exact `SEND` or `PUBLISH` approval, respectively.
+
+### Group 3 — Independent clean-clone reproducibility
+
+- [ ] Verify reproducibility from a fresh clone on a separate machine.
+- [ ] Do not copy credentials, machine state, runtime State/Logs, backups, or other machine-specific data into that clone.
+- [ ] Keep this limited to the independent-clone acceptance objective; do not turn it into a new broad audit or repeat already accepted test suites.
+
+### Final step — Project acceptance and completion announcement
+
+- [ ] Record the outcome of Groups 1–3, including any explicitly accepted limitations.
+- [ ] Confirm that every item in this checklist is either completed or explicitly accepted as a limitation. If a required control remains unresolved and is not accepted, report the specific blocker instead of declaring completion.
+- [ ] Once the checklist is closed, announce **PROJECT COMPLETE**. No additional testing or checklist expansion follows unless the user separately authorizes a new scope.
 
 ## Completed — excluded from remaining work
 
@@ -42,9 +62,10 @@ This is the sole active checklist. Accepted items are recorded in the project do
 
 ## Operating boundaries
 
+- **Scope freeze:** this document is closed to additional checks, tests, reviews, and task categories. Work is restricted to the remaining checklist above.
 - Watcher remains manual-start only; automatic sign-in startup is out of scope.
 - Recovery intentionally rejects an active registered process; it does not itself terminate that process tree. The separate process-tree helper test is not evidence that Recovery kills active processes.
-- Exact SEND authorizes execution only. Exact PUBLISH authorizes publication only. Neither authorizes Git operations.
+- Exact SEND authorizes execution only. Exact PUBLISH authorizes publication only. Neither authorizes Git operations or the other approval.
 - Preserve local changes, backups, credentials, state, and logs. No destructive reset/clean/pull/rebase against a divergent working tree.
 - Do not reuse historical test Issues #8–#29. Issue #17 was not a clean policy-compliant E2E pass.
 - Optional manual GitHub Actions CLI-install workflow is out of scope unless separately requested.
