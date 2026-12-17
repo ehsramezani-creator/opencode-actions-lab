@@ -33,7 +33,10 @@
   },
   "commands": {
     "default": "ask",
-    "allowExact": [],
+    "allowExact": [
+      "python sqrt.py",
+      "python --version"
+    ],
     "denyPatterns": [
       "git *",
       "gh *",
