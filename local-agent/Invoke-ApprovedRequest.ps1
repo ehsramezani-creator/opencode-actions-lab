@@ -14,6 +14,7 @@ $ExpectedRepo = "ehsramezani-creator/opencode-actions-lab"
 $RepoPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd("\")
 $Model = "opencode/deepseek-v4.1-flash-free"
 $OpenCodeCli = "$env:APPDATA\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
+$SecurityCheck = Join-Path $PSScriptRoot "Test-OpenCodeSecurity.ps1"
 $TimeoutSeconds = 900
 $MaxTitleLength = 300
 $MaxBodyLength = 12000
@@ -86,6 +87,7 @@ function Write-Audit([string]$Event, [string]$Result) {
 
 if (!(Test-Path $OpenCodeCli -PathType Leaf)) { throw "OpenCode CLI missing." }
 if (!(Get-Command gh -ErrorAction SilentlyContinue)) { throw "GitHub CLI missing." }
+if (!(Test-Path -LiteralPath $SecurityCheck -PathType Leaf)) { throw "OpenCode security preflight script missing." }
 
 $GitRoot = git -C $RepoPath rev-parse --show-toplevel
 if ($LASTEXITCODE -ne 0 -or
@@ -99,6 +101,9 @@ if ($LASTEXITCODE -ne 0 -or $Origin -notin @(
     "https://github.com/$ExpectedRepo",
     "git@github.com:$ExpectedRepo.git"
 )) { throw "Git origin validation failed." }
+
+Write-Host "`n=== OPENCODE SECURITY PREFLIGHT ===" -ForegroundColor Cyan
+& $SecurityCheck -RepoPath $RepoPath -OpenCodeCli $OpenCodeCli
 
 $IssueJson = gh issue view $IssueNumber --repo $ExpectedRepo `
     --json number,title,body,url,state,labels
@@ -205,6 +210,10 @@ if ($Fresh.state -ne "OPEN" -or $FreshFingerprint -ne $Fingerprint -or
     throw "Issue changed after review. Approval rejected."
 }
 
+# Revalidate the effective security configuration after SEND and immediately before claiming execution.
+Write-Host "`n=== RECHECK OPENCODE SECURITY ===" -ForegroundColor Cyan
+& $SecurityCheck -RepoPath $RepoPath -OpenCodeCli $OpenCodeCli
+
 # Record approval and claim execution under the shared lock.
 $AttemptId = [guid]::NewGuid().ToString()
 Enter-AgentLock | Out-Null
@@ -282,6 +291,9 @@ $StartInfo.RedirectStandardError = $true
 
     $Process = [System.Diagnostics.Process]::new()
     $Process.StartInfo = $StartInfo
+
+    Write-Host "`n=== FINAL OPENCODE SECURITY CHECK ===" -ForegroundColor Cyan
+    & $SecurityCheck -RepoPath $RepoPath -OpenCodeCli $OpenCodeCli
 
     Write-Host "`nSending to exact model: $Model" -ForegroundColor Cyan
     if (!$Process.Start()) { throw "Could not start OpenCode." }

@@ -80,6 +80,9 @@ From the repository root, run:
 ```powershell
 $RequiredFiles = @(
     ".github\workflows\opencode-install-check.yml",
+    "opencode.jsonc",
+    "config\opencode-security.json",
+    "local-agent\Test-OpenCodeSecurity.ps1",
     "Apply-Runner-Secret-Redaction.ps1",
     "examples\Add-Numbers.ps1",
     "local-agent\Invoke-ApprovedRequest.ps1",
@@ -120,22 +123,36 @@ if ($ParseFailures.Count) {
 
 **Pass when:** no required file is missing and every `local-agent\*.ps1` file passes the PowerShell parser. This is a static syntax check; it does not execute scripts or test a live model request.
 
-## Step 6 — Review Local Machine Configuration and Effective Permissions
+## Step 6 — Verify the Effective OpenCode Security Policy
 
-This is a required preflight step. A fresh clone does not reproduce machine-specific OpenCode settings or permission rules. Inspect the configuration sources that can affect this OpenCode installation, including user/global, project, agent-specific, and managed settings where applicable. Review the effective configuration rather than assuming that one file contains every active rule.
+A fresh clone does not reproduce machine-specific OpenCode settings. This branch now includes a native, versioned opencode.jsonc and a fail-closed Runner guard. Do not infer safety from the project file alone.
 
-Confirm these behavioral restrictions for the Local Agent workflow:
+Run the guard from the repository root:
 
-- File access and edits remain limited to the intended repository workspace; access to external directories is denied or requires explicit approval.
-- Reading and editing within the workspace are permitted only as intended by the project workflow. Sensitive environment files (including .env variants) remain denied.
-- Shell/command execution requires approval by default. Only narrowly scoped, non-mutating inspection commands may be pre-approved.
-- Git write operations (including commit, push, and merge) are denied; OpenCode must not publish to GitHub.
-- Subagents, web access, skills, plugins, and MCP tools are denied unless a specific capability is explicitly required and separately reviewed for this workflow.
-- No broad allow rule, saved approval, agent override, or managed setting silently weakens these restrictions.
+    $OpenCodeCli = Join-Path $env:APPDATA "ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
+    & .\local-agent\Test-OpenCodeSecurity.ps1 -RepoPath (Get-Location).Path -OpenCodeCli $OpenCodeCli
 
-Use the permission terminology and configuration behavior supported by the installed OpenCode version; this checklist specifies the required behavior, not a version-specific JSON syntax. If the effective rules cannot be identified or any restriction cannot be confirmed, record **NO-GO**. A connected MCP server or an existing executable only proves that the integration is available; it does not prove that its use is permitted or appropriately restricted.
+Pass only when the command completes and prints:
 
-Do not copy credentials, local configuration, state, or logs into the repository. For the security model and component responsibilities, see [Technical Overview](doc/TOOL-OVERVIEW.md).
+    SECURITY_PREFLIGHT=PASS
+
+The guard checks all of the following without making a model request or GitHub issue/comment write:
+
+- Exact OpenCode CLI version 2.5.1.
+- No OPENCODE_CONFIG, OPENCODE_CONFIG_DIR, or OPENCODE_CONFIG_CONTENT environment override.
+- No active Windows managed registry configuration or higher-priority system configuration.
+- No unreviewed parent/project OpenCode configuration, instruction files, or global Agent/plugin/skill/command files.
+- Exact versioned native rules and matching security manifest.
+- Effective build Agent permissions from opencode --standalone debug agents.
+- Loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
+
+The effective policy permits workspace file reading/editing and code search, denies external-directory access and sensitive .env files (except read-only .env.example), asks before shell commands, and denies Git/GitHub CLI commands, common direct network commands, subagents, web tools, browser, Code Mode, MCP, plugins, and skills.
+
+If the guard fails, record NO-GO. Do not bypass the check, remove a deny rule, or substitute another configuration source. A configured global MCP server may still appear in the local configuration; the project policy must block its use.
+
+Security limitation: this is OpenCode policy enforcement, not an operating-system sandbox. Shell runs with the Windows user's authority and command scanning is best-effort. Shell-bypass resistance remains NOT VERIFIED. The guard is a configuration/preflight check, not a model execution test.
+
+This step does not authorize SEND, start Runner, or execute a model.
 
 ## Step 7 — Record the Preflight Decision
 
@@ -147,8 +164,9 @@ Mark this preflight **GO** only if every required step above passes:
 - [ ] The exact configured model is listed and the required CLI options are available.
 - [ ] Current provider access, pricing, quota, and data terms have been checked.
 - [ ] Required repository files are present and all Local Agent PowerShell files parse.
-- [ ] Effective local OpenCode configuration and permissions have been reviewed against every required restriction in Step 6.
+- [ ] Versioned opencode.jsonc, the security manifest, and the Runner guard are present and parse successfully.
+- [ ] The no-model security guard prints SECURITY_PREFLIGHT=PASS for the effective OpenCode 2.5.1 configuration.
 
-If any required item fails or cannot be verified, record **NO-GO** and do not start Runner. Passing this checklist is only an initial environment check; it is not a model execution test or authorization to execute a request.
+If any required item fails or cannot be verified, record **NO-GO** and do not start Runner. The security preflight is not a SEND approval and does not authorize model execution. Passing this checklist is only an initial environment check; it is not a model execution test or authorization to execute a request.
 
 For the controlled operating procedure, continue to [Practical Operating Guide](doc/PRACTICAL-GUIDE.md). For architecture and security details, see [Technical Overview](doc/TOOL-OVERVIEW.md).
