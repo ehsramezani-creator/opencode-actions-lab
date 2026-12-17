@@ -186,6 +186,15 @@ foreach ($InstructionPath in @(
         throw "OpenCode security preflight failed: unreviewed global instruction file is present."
     }
 }
+foreach ($InstructionPath in @(
+    (Join-Path $GlobalConfigRoot "AGENTS.md"),
+    (Join-Path $GlobalConfigRoot "CLAUDE.md"),
+    (Join-Path (Join-Path $HOME ".claude") "CLAUDE.md")
+)) {
+    if (Test-Path -LiteralPath $InstructionPath -PathType Leaf) {
+        throw "OpenCode security preflight failed: unreviewed global instruction file is present."
+    }
+}
 foreach ($DirectoryName in @("agents", "agent", "plugins", "skills", "commands")) {
     $GlobalDirectory = Join-Path $GlobalConfigRoot $DirectoryName
     if (Test-Path -LiteralPath $GlobalDirectory -PathType Container) {
@@ -197,6 +206,11 @@ foreach ($DirectoryName in @("agents", "agent", "plugins", "skills", "commands")
 }
 
 $NestedInstructionFiles = @(Get-ChildItem -LiteralPath $RepoPath -Recurse -File -Force -Include "AGENTS.md", "CLAUDE.md" -ErrorAction Stop)
+if ($NestedInstructionFiles.Count -gt 0) {
+    throw "OpenCode security preflight failed: nested repository instruction files are present."
+}
+
+$NestedInstructionFiles = @(Get-ChildItem -LiteralPath $RepoPath -Recurse -File -Force -ErrorAction Stop | Where-Object { $_.Name -in @("AGENTS.md", "CLAUDE.md") })
 if ($NestedInstructionFiles.Count -gt 0) {
     throw "OpenCode security preflight failed: nested repository instruction files are present."
 }
@@ -290,7 +304,7 @@ if ($NativeConfig.'$schema' -cne "https://opencode.ai/config.json" -or
 Assert-ExactRules -Actual $NativeConfig.agents.build.permissions -Expected $ExpectedAgentRules -Name "Native build-agent permissions"
 Assert-ExactRules -Actual $NativeConfig.policies -Expected $ExpectedPolicies -Name "Native security policies"
 
-$EffectiveAgents = @(Invoke-OpenCodeJsonDiagnostic -Arguments @("debug", "agents"))
+$EffectiveAgents = @(Invoke-OpenCodeJsonDiagnostic -Arguments @("--standalone", "debug", "agents"))
 $BuildAgents = @($EffectiveAgents | Where-Object { $_.id -ceq "build" })
 if ($BuildAgents.Count -ne 1) {
     throw "OpenCode security preflight failed: effective build agent could not be identified uniquely."
@@ -302,7 +316,7 @@ if ($EffectiveBuildRules.Count -lt $ExpectedAgentRules.Count) {
 $EffectiveBuildSuffix = @($EffectiveBuildRules | Select-Object -Last $ExpectedAgentRules.Count)
 Assert-ExactRules -Actual $EffectiveBuildSuffix -Expected $ExpectedAgentRules -Name "Effective build-agent permission suffix"
 
-$EffectiveConfig = @(Invoke-OpenCodeJsonDiagnostic -Arguments @("debug", "config"))
+$EffectiveConfig = @(Invoke-OpenCodeJsonDiagnostic -Arguments @("--standalone", "debug", "config"))
 $ConfigDocuments = @($EffectiveConfig | Where-Object { $_.type -eq "document" })
 $ProjectDocuments = @(
     $ConfigDocuments | Where-Object {

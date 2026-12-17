@@ -13,6 +13,17 @@ Last updated: 2026-12-16
 
 The only authoritative active checklist is [REMAINING-TASKS.md](REMAINING-TASKS.md). No additional tests, reviews, checks, or acceptance categories are authorized.
 
+## Security enforcement follow-up — 2026-12-17
+
+The user authorized a focused security-enforcement implementation after the fresh-clone preflight exposed the built-in `build` agent's broad wildcard allow.
+
+- Added versioned native `opencode.jsonc` and aligned `config/opencode-security.json` manifest.
+- Added `local-agent/Test-OpenCodeSecurity.ps1` as a fail-closed preflight. It checks the pinned OpenCode version, environment overrides, managed/system configuration, ancestor/project instruction/config sources, exact policy content, and effective `build` permissions/config sources using standalone OpenCode diagnostics.
+- Integrated the guard twice in Runner: before issue review and after exact `SEND` plus fingerprint revalidation, before process start.
+- Added static security policy regression coverage and an isolated Runner stub so synthetic Runner tests do not launch real OpenCode.
+- No model request, GitHub write, or local machine mutation was performed for this implementation.
+- Status: **SOURCE IMPLEMENTED — LOCAL NO-MODEL PREFLIGHT PENDING**. Runtime permission enforcement is not yet PASS. The policy does not constitute an OS sandbox; shell-bypass resistance remains unverified.
+
 ## Group 1 — Security and release closure
 
 - PR #30 merged into `main`; merge commit: `5f87b78c3ad1ed4288218f047a75ab7f7222c109`.

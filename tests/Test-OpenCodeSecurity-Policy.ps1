@@ -121,7 +121,8 @@ foreach ($RequiredGuardPattern in @(
     'debug',
     'agents',
     'config',
-    'SECURITY_PREFLIGHT=PASS'
+    'SECURITY_PREFLIGHT=PASS',
+    '--standalone'
 )) {
     if ($GuardText -notmatch [regex]::Escape($RequiredGuardPattern)) {
         throw "Security guard is missing required check: $RequiredGuardPattern"
