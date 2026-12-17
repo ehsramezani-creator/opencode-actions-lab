@@ -44,7 +44,7 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     throw "GitHub CLI missing."
 }
 
-gh auth status | Out-Host
+gh auth status *> $null
 if ($LASTEXITCODE -ne 0) { throw "GitHub authentication failed." }
 
 Write-Host "`nPERSISTENT READ-ONLY MONITOR" -ForegroundColor Cyan
@@ -94,10 +94,9 @@ while ($true) {
                     $Records += $Record
                     $Changed = $true
 
-                    Write-Host "`nNEW REQUEST #$($issue.number)" -ForegroundColor Yellow
-                    Write-Host $issue.title
-                    Write-Host $issue.url
-                    Write-Host ([string]$issue.body)
+                    Write-Host "`nNEW REQUEST #$($issue.number) — READY FOR REVIEW" -ForegroundColor Yellow
+                    Write-Host "Title: $($issue.title)"
+                    Write-Host "URL: $($issue.url)"
                 }
                 else {
                     $Record.lastSeenAtUtc = [DateTime]::UtcNow.ToString("o")
@@ -134,9 +133,8 @@ while ($true) {
                         $Changed = $true
 
                         Write-Host "`nCHANGED REQUEST #$($issue.number) — REVIEW REQUIRED" -ForegroundColor Red
-                        Write-Host $issue.title
-                        Write-Host $issue.url
-                        Write-Host ([string]$issue.body)
+                        Write-Host "Title: $($issue.title)"
+                        Write-Host "URL: $($issue.url)"
                     }
                 }
                 # READY FOR SEND: notify once per request fingerprint.
