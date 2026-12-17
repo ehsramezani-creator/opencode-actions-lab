@@ -209,7 +209,7 @@ Approval for the previous version is not valid for the changed request. While an
 
 ## 10. Recover an Interrupted Execution
 
-If **Terminal 2 — Runner / Publisher** was closed or execution was interrupted and State remains `running`, first investigate the process status. Run the recovery command in Terminal 2 after reopening it and entering the repository clone. To record recovery:
+If **Terminal 2 — Receive** was closed or execution was interrupted and State remains `running`, first investigate the process status. Run the recovery command in Terminal 2 after reopening it. The Receive loop does not replace or automate the recovery procedure. To record recovery:
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
