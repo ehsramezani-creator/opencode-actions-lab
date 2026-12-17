@@ -271,7 +271,7 @@ if ($Manifest.policyVersion -ne 1 -or
     $Manifest.enforcement.failureMode -cne "deny" -or
     $Manifest.enforcement.nativeConfig -cne "opencode.jsonc" -or
     $Manifest.enforcement.runnerGuard -cne "local-agent/Test-OpenCodeSecurity.ps1" -or
-    (@($Manifest.enforcement.verification) -join "|") -cne "opencode --standalone debug paths|opencode --standalone debug agents|opencode --standalone debug config|opencode --standalone api permission.saved.list" -or
+    (@($Manifest.enforcement.verification) -join "|") -cne "opencode debug paths config|opencode --standalone debug agents|opencode --standalone debug config|opencode --standalone api permission.saved.list" -or
     $Manifest.workspace.externalDirectories -cne "deny" -or
     $Manifest.workspace.sensitiveFiles.default -cne "deny" -or
     $Manifest.commands.default -cne "ask" -or
