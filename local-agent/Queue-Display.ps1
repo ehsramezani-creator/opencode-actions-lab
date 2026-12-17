@@ -72,7 +72,8 @@ function Wait-ForQueueRefresh {
     Write-Host "Runner/Publisher output is preserved. Press N to refresh the queue, or Q to quit." -ForegroundColor Cyan
     while ($true) {
         $Key = [Console]::ReadKey($true)
-        if ($Key.KeyChar -match '^(?i:n)    param([Parameter(Mandatory)][string]$PromptText)
+        if ($Key.KeyChar -match '^(?i:n)
+    param([Parameter(Mandatory)][string]$PromptText)
     $Buffer = ""
     $LastRefresh = [DateTime]::UtcNow
     Show-QueueScreen -TypedText $Buffer
@@ -102,7 +103,8 @@ function Wait-ForQueueRefresh {
             Write-Host "N"
             return $true
         }
-        if ($Key.KeyChar -match '^(?i:q)    param([Parameter(Mandatory)][string]$PromptText)
+        if ($Key.KeyChar -match '^(?i:q)
+    param([Parameter(Mandatory)][string]$PromptText)
     $Buffer = ""
     $LastRefresh = [DateTime]::UtcNow
     Show-QueueScreen -TypedText $Buffer
