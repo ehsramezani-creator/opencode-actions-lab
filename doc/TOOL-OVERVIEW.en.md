@@ -99,7 +99,7 @@ The current script defines the CLI path as a fixed value. Model selection is del
 - CLI path: `%APPDATA%\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
 - Runner timeout: 900 seconds
 
-The Runner does not pass a model ID or provider to OpenCode CLI. OpenCode uses the default/selected model in its local configuration, so changing the model or provider in OpenCode does not require changes to the Local Agent code. Availability, pricing, quotas, and data-retention terms remain specific to the selected provider. If OpenCode cannot run its configured model, the Runner records the failure and does not select a substitute.
+The Runner does not pass a model ID or provider to OpenCode CLI; OpenCode uses its configured default model for a new run. Changing the `model` value in `opencode.json` or `opencode.jsonc` is sufficient to change models without changing Local Agent code. Selecting a model with `/models` in an interactive session changes only that session, not the configured default. Also ensure that the `build` agent does not define its own model override, because an agent-specific model takes precedence. Availability, pricing, quotas, and data-retention terms remain specific to the selected provider. If OpenCode cannot run the configured model, the Runner records the failure and does not select a substitute.
 
 ### 3.5 State and Concurrency Lock — `local-agent/Request-State.ps1`
 
