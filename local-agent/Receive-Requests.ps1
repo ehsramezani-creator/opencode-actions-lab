@@ -36,7 +36,7 @@ while ($true) {
         Write-Host "Runner returned for Issue #$IssueNumber. Receiver is ready for another number." -ForegroundColor Green
     }
     catch {
-        Write-Error -ErrorAction Continue "Runner failed for Issue #$IssueNumber: $($_.Exception.Message)"
+        Write-Error -ErrorAction Continue "Runner failed for Issue #${IssueNumber}: $($_.Exception.Message)"
         Write-Host "Receiver remains active. Investigate the error before submitting another Issue." -ForegroundColor Yellow
     }
 }
