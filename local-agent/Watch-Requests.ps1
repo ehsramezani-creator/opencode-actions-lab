@@ -20,14 +20,18 @@ $script:NotifyIcon.Icon = [System.Drawing.SystemIcons]::Information
 $script:NotifyIcon.Visible = $true
 $script:NotifyIcon.Text = "OpenCode Local Agent"
 $script:TerminalWindowName = "OpenCode-Actions-Lab"
-$script:NotificationTargetTabIndex = 1
+$script:TerminalTabIndexes = @{
+    "Terminal 2 — Receive" = 1
+    "Terminal 3 — Publish" = 2
+}
+$script:NotificationTargetTabName = "Terminal 2 — Receive"
 
 # A balloon click focuses the matching tab in the dedicated Windows Terminal window.
 $script:NotifyIcon.add_BalloonTipClicked({
     try {
         $WtCommand = Get-Command "wt.exe" -ErrorAction Stop
         $WtPath = $WtCommand.Source
-        $TargetIndex = [int]$script:NotificationTargetTabIndex
+        $TargetIndex = [int]$script:TerminalTabIndexes[$script:NotificationTargetTabName]
         & $WtPath -w $script:TerminalWindowName focus-tab -t $TargetIndex
         if ($LASTEXITCODE -ne 0) {
             Write-Warning "Could not focus the requested Windows Terminal tab."
@@ -46,10 +50,10 @@ function Show-AgentNotification {
 
     try {
         if ($Title -eq "READY FOR SEND") {
-            $script:NotificationTargetTabIndex = 1
+            $script:NotificationTargetTabName = "Terminal 2 — Receive"
         }
         elseif ($Title -eq "READY FOR PUBLISH") {
-            $script:NotificationTargetTabIndex = 2
+            $script:NotificationTargetTabName = "Terminal 3 — Publish"
         }
 
         $script:NotifyIcon.BalloonTipTitle = $Title
