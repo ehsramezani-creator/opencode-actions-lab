@@ -4,6 +4,17 @@ Use this checklist once after obtaining a fresh clone of the `mini` branch. It v
 
 Follow the steps in order. If a required check fails, stop at that step, resolve the issue, and repeat only that check.
 
+### One-Time Setup vs. Checks on Later Runs
+
+This document is the initial setup procedure for a fresh clone on a computer. Complete the setup once. Do not repeat installation, authentication, or configuration steps when they have already passed; repeat them only if the computer, account, repository clone, or relevant configuration changes, or if a check later fails.
+
+Some checks are intentionally repeated for safety:
+
+- Before every actual model run, verify the exact CLI/model and the current provider availability, pricing, quota, and data terms. These service conditions can change; a first-run result is not a permanent guarantee.
+- Runner automatically invokes the security guard before request review, again after the exact `SEND` approval and request revalidation, and immediately before starting OpenCode. These are runtime enforcement checks, not repeated setup tasks. Do not bypass them.
+- The guard checks for newly persisted project-level approvals each time. If one appears, stop and review that specific record using the procedure in Step 6; do not silently remove it.
+
+
 ## Step 1 — Obtain and Identify the Clone
 
 Open PowerShell 7 and clone the `mini` branch into a new, empty destination:
