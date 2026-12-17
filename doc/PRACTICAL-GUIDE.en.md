@@ -57,6 +57,31 @@ The request body must be clear and bounded and should specify at least:
 
 Do not put passwords, tokens, private keys, or confidential information in the Issue. After creating it, note the Issue number and confirm that the Issue is open and has the exact `opencode:ready` label.
 
+### Standard Draft to Send to ChatGPT
+
+After preparing the program description, send the following draft to ChatGPT and replace the “Program description” placeholder with your actual requirements:
+
+> **I want to build the following program:**
+>
+> Program description:
+>
+> After the request has been finalized:
+> 1. Create a GitHub Issue in the `ehsramezani-creator/opencode-actions-lab` repository.
+> 2. Record the complete request title and body.
+> 3. Add the `opencode:ready` label and verify that it was applied.
+> 4. Report the Issue number and its direct URL.
+> 5. Wait for my `SEND` approval before executing the request.
+> 6. Wait for my separate `PUBLISH` approval before publishing the result to GitHub.
+> 7. After publication, retrieve and analyze the result from GitHub.
+> 8. Check whether the files and changes match the original request.
+> 9. If errors are found, prepare a corrective request.
+>
+> **Success criterion:** ChatGPT independently retrieves, reads, and reviews the actual result of the OpenCode execution.
+>
+> Do not perform any step without my manual approval.
+
+This is the standard conversation-starting and workflow-initiation draft. Describe the program’s technical requirements and acceptance criteria precisely in the program description. `SEND` and `PUBLISH` remain separate approvals; neither may be performed automatically.
+
 ## 4. Start Watcher (Optional, for Monitoring and Notifications)
 
 Watcher is not required to run Runner, but it is useful for seeing new requests and receiving notifications. In a separate PowerShell window:
