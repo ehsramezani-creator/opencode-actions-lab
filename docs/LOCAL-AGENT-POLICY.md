@@ -95,9 +95,9 @@ $OutputEncoding = $Utf8NoBom
 
 | Group | Status | Notes |
 |---|---|---|
-| Group 1 — Security and release closure | **CLOSED** | PR #30 merged; saved-output redaction focused regression 10/10; Runner model pinning PASS for inspected path. Shell-bypass resistance and provider-internal model fallback are explicitly accepted limitations, both NOT VERIFIED. |
+| Group 1 — Security and release closure | **REOPENED — SOURCE IMPLEMENTED / LOCAL PREFLIGHT PENDING** | Prior acceptance evidence remains; new fail-closed OpenCode security guard is committed but has not yet passed the target-machine no-model preflight. Shell-bypass resistance and provider-internal model fallback remain NOT VERIFIED. |
 | Group 2 — VS Code task/runtime | **CLOSED — scoped PASS** | Watcher task entry-point and Extension Host restart/re-activation observed; no Runner, Publisher, model call, or GitHub write. |
 | Group 3 — Independent clean-clone reproducibility | **DEFERRED / NOT VERIFIED** | Requires a separate physical computer, currently unavailable. A same-machine clone is not equivalent. |
-| Final acceptance | **BLOCKED** | Group 3 is the sole outstanding item unless explicitly accepted by the user as a sign-off limitation. |
+| Final acceptance | **BLOCKED** | Local security-preflight activation and Group 3 independent clean-clone reproducibility remain outstanding. |
 
-The sole active checklist is [REMAINING-TASKS.md](REMAINING-TASKS.md). Do not add tests, reviews, checks, or acceptance categories. Do not repeat closed work. Do not announce PROJECT COMPLETE until Group 3 is completed or explicitly accepted as a limitation for sign-off.
+The sole active checklist is [REMAINING-TASKS.md](REMAINING-TASKS.md). Do not add tests, reviews, checks, or acceptance categories. Do not repeat closed work. Do not announce PROJECT COMPLETE until the local security preflight passes and Group 3 is completed or explicitly accepted as a limitation for sign-off.

@@ -6,10 +6,10 @@ Last updated: 2026-12-16
 
 | Group | Status | Closure record |
 |---|---|---|
-| Group 1 — Security and release closure | **CLOSED** | PR #30 merged; exact saved-output redaction implementation passed focused synthetic regression 10/10 before merge. Runner model pinning passed at the inspected code path. Shell-bypass resistance and provider-internal fallback remain accepted `NOT VERIFIED` limitations, not PASS claims. |
+| Group 1 — Security and release closure | **REOPENED — SOURCE IMPLEMENTED / LOCAL PREFLIGHT PENDING** | Prior PR #30/redaction/model-pin evidence remains. New fail-closed OpenCode security guard is committed; target-machine no-model preflight is pending. Shell-bypass resistance and provider-internal fallback remain `NOT VERIFIED`. |
 | Group 2 — VS Code task/runtime | **CLOSED — scoped PASS** | Watcher task entry-point and Extension Host restart/re-activation behavior observed in VS Code. |
 | Group 3 — Independent clean-clone reproducibility | **DEFERRED / NOT VERIFIED** | Requires a separate physical computer; none is currently available. |
-| Final acceptance | **BLOCKED** | Group 3 is the sole outstanding item unless explicitly accepted by the user as a sign-off limitation. |
+| Final acceptance | **BLOCKED** | Local security-preflight activation and Group 3 independent clean-clone reproducibility remain outstanding. |
 
 The only authoritative active checklist is [REMAINING-TASKS.md](REMAINING-TASKS.md). No additional tests, reviews, checks, or acceptance categories are authorized.
 
@@ -74,7 +74,7 @@ The following work is closed and must not be reintroduced as remaining work:
 
 ## Final acceptance decision
 
-**BLOCKED — Group 3 pending.**
+**BLOCKED — local security-preflight activation and Group 3 pending.**
 
 Groups 1 and 2 are closed. The two Group 1 security/model limitations are explicitly accepted as `NOT VERIFIED`, not represented as passed. Group 3 remains deferred because a separate physical computer is unavailable. Do not announce `PROJECT COMPLETE` unless Group 3 is completed or the user explicitly accepts it as a limitation for sign-off.
 
@@ -110,4 +110,4 @@ These are the suite's automated-coverage results, not seven newly authorized pro
 6. **GitHub result publication approval/write:** NOT exercised by this suite, which made zero GitHub writes. The prior bounded live publication/read-back acceptance evidence remains recorded above; the isolated Publisher tests alone are not evidence of a live write.
 7. **Supervised end-to-end acceptance:** not exercised by this suite; its isolated Runner/Publisher tests did not perform a live model call or a live GitHub publication. The previously recorded staged acceptance evidence remains the source for those completed stages.
 
-No new active task is added by this report. The sole active checklist item remains Group 3: independent clean-clone reproducibility on a separate physical computer. The two accepted Group 1 limitations and Group 2 scoped PASS remain as previously documented.
+The active checklist now also includes local no-model activation of the source-implemented OpenCode security preflight. Group 3 remains the separate-physical-computer independent clean-clone reproducibility check. The two accepted Group 1 limitations and Group 2 scoped PASS remain as previously documented.
