@@ -179,7 +179,7 @@ Any other input cancels publication. After approval, Publisher rechecks the Issu
 Published and verified: <GitHub comment URL>
 ```
 
-The Publish loop returns to its number prompt after publication, cancellation, or an error. If read-back fails after a comment was created, stop and inspect the existing comment independently; do not submit the same Issue again or create a duplicate.
+The Publish loop returns to its number prompt after successful publication or cancellation. On any Publisher error, Terminal 3 stops rather than accepting another Issue number; investigate the error before restarting it. If read-back fails after a comment was created, inspect the existing comment independently and do not publish the same Issue again.
 
 PUBLISH authorizes one result comment on the same Issue only; it does not authorize commit, push, merge, or publication of project files.
 
