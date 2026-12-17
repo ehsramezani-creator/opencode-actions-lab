@@ -351,7 +351,7 @@ if ($ProjectDocuments.Count -ne 1) {
 Assert-ExactRules -Actual $ProjectDocuments[0].info.policies -Expected $ExpectedPolicies -Name "Loaded project policies"
 
 $SavedPermissionResponse = Invoke-OpenCodeJsonDiagnostic -Arguments @(
-    "--standalone", "api", "permission.saved.list", "--param", "location[directory]=$RepoPath"
+    "--standalone", "api", "--param", "location[directory]=$RepoPath", "permission.saved.list"
 )
 if ($null -eq $SavedPermissionResponse -or
     $null -eq $SavedPermissionResponse.PSObject.Properties["data"]) {
