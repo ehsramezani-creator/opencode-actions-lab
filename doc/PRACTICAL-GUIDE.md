@@ -28,17 +28,17 @@ Use exactly three tabs in one Windows Terminal window, all running PowerShell 7:
 
 The launcher is Start-OpenCode-Lab.ps1 in the repository root. Run it from the repository clone:
 
-\`\`\`powershell
+```powershell
 pwsh -NoProfile -File .\Start-OpenCode-Lab.ps1
-\`\`\`
+```
 
 The launcher validates the repository and opens the three named tabs in Windows Terminal. It does not execute Runner or Publisher for any Issue. It does not create a Scheduled Task or configure Windows sign-in startup.
 
 Terminal 1 runs:
 
-\`\`\`powershell
+```powershell
 pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
-\`\`\`
+```
 
 Terminal 2 runs Receive-Requests.ps1; Terminal 3 runs Publish-Requests.ps1. All three tabs start in the repository root.
 
@@ -127,9 +127,9 @@ After reviewing the complete Issue in Terminal 1 — Watcher, enter only its num
 
 Receive invokes the existing Invoke-ApprovedRequest.ps1 with the HideIssueDetails switch. Runner still performs its security preflight, validates the Issue and fingerprint, and requests the exact manual approval:
 
-\`\`\`text
+```text
 SEND
-\`\`\`
+```
 
 The full Issue body is not printed again in Terminal 2; use the details already displayed in Terminal 1 to review the request. Runner still displays the fingerprint and the approval prompt. If the Issue is wrong, changed, ambiguous, or out of scope, do not enter SEND.
 
@@ -145,7 +145,7 @@ Runner writes the Live Output and final result artifacts and records the attempt
 
 Default data paths:
 
-\`\`\`text
+```text
 State:
 %USERPROFILE%\opencode-actions-lab-state\requests.json
 
@@ -157,7 +157,7 @@ Live output:
 
 Final result:
 %USERPROFILE%\opencode-actions-lab-logs\issue-<ISSUE>-<ATTEMPT>.txt
-\`\`\`
+```
 
 When Runner returns, review the exact result file path it reported. Confirm the Issue number and Attempt ID, exit code, output, errors, and scope. completed means the process exited with code zero; it does not by itself guarantee correctness. Do not submit an Issue number to Terminal 3 until the result has been reviewed and is ready for publication.
 
@@ -169,15 +169,15 @@ The Publish receiver invokes the existing Publish-ExecutionResult.ps1. Publisher
 
 To publish, type this exact text:
 
-\`\`\`text
+```text
 PUBLISH
-\`\`\`
+```
 
 Any other input cancels publication. After approval, Publisher rechecks the Issue, creates one comment, and reads that comment back from GitHub to verify it. The expected success message is:
 
-\`\`\`text
+```text
 Published and verified: <GitHub comment URL>
-\`\`\`
+```
 
 The Publish loop returns to its number prompt after publication, cancellation, or an error. If read-back fails after a comment was created, stop and inspect the existing comment independently; do not submit the same Issue again or create a duplicate.
 
@@ -198,31 +198,26 @@ Publisher's read-back verification and ChatGPT's independent retrieval are two s
 
 ## 9. If the Request Changes
 
-If the Issue title or body changes after it has been recorded in State, its SHA-256 fingerprint changes and its state becomes `changed-needs-review`. In that case:
+If the Issue title or body changes after it has been recorded in State, its SHA-256 fingerprint changes and its state becomes changed-needs-review. Watcher displays the complete changed Issue in Terminal 1 and sends READY FOR SEND again.
 
-1. Read the new Issue text in GitHub.
-2. Confirm that the change was intentional and is approved by you.
-3. Run Runner again so it displays the updated request.
-4. Only after reviewing it fully, enter `SEND` for that new version.
+1. Read the changed Issue in Terminal 1.
+2. Confirm that the change was intentional and approved by you.
+3. Enter the Issue number again in Terminal 2 — Receive.
+4. Review the new fingerprint and enter SEND only after you have reviewed the changed Issue.
 
-Approval for the previous version is not valid for the changed request. While an attempt is active, Watcher does not interfere with it; it defers review of the change until the attempt ends.
+Approval for the previous version is not valid for the changed request. While an attempt is active, Watcher does not interfere with it; it displays the changed request and defers state reconciliation until the attempt ends.
 
 ## 10. Recover an Interrupted Execution
 
-If **Terminal 2 — Receive** was closed or execution was interrupted and State remains `running`, first investigate the process status. Run the recovery command in Terminal 2 after reopening it. The Receive loop does not replace or automate the recovery procedure. To record recovery:
+If Terminal 2 — Receive was closed or execution was interrupted and State remains running, first investigate the process status. Reopen the three-tab launcher only after confirming that no duplicate Runner or Watcher process is active. In Terminal 2 — Receive, run:
 
-```powershell
-Set-Location "$HOME\\opencode-actions-lab"
-pwsh -NoProfile -File .\\local-agent\\Recover-InterruptedRequest.ps1 -IssueNumber 123
-```
+\`\`\`powershell
+pwsh -NoProfile -File .\local-agent\Recover-InterruptedRequest.ps1 -IssueNumber 123
+\`\`\`
 
-If the main process is still active, the recovery script rejects the operation. It also stops if process identity cannot be verified. Only after confirming that the main process is no longer active will it request this exact text:
+Replace 123 with the actual Issue number. If the main process is still active, the recovery script rejects the operation. It also stops if process identity cannot be verified. Only after confirming that the main process is no longer active will it request the exact text RECOVER.
 
-```text
-RECOVER
-```
-
-After recovery, the state becomes `interrupted-needs-review`. This script neither reruns the model nor writes anything to GitHub. It does not terminate an active process.
+After recovery, the state becomes interrupted-needs-review. This script neither reruns the model nor writes anything to GitHub. It does not terminate an active process.
 
 ## 11. Important Errors and Correct Responses
 
