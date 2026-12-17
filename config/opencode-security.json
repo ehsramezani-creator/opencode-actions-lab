@@ -1,5 +1,4 @@
 {
-  "$schema": "./opencode-security.schema.json",
   "policyVersion": 1,
   "status": "specification-only",
   "runtime": {
