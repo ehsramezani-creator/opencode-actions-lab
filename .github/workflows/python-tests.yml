@@ -1,0 +1,47 @@
+name: Python tests
+
+on:
+  push:
+    branches:
+      - mini
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run Python unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out selected ref
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Verify Python test suite exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d tests/python ]]; then
+            echo "::error::Missing tests/python/"
+            exit 1
+          fi
+          if ! find tests/python -type f -name 'test_*.py' -print -quit | grep -q .; then
+            echo "::error::No test_*.py files found"
+            exit 1
+          fi
+
+      - name: Run Python tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -m unittest discover -s tests/python -p "test_*.py" -v
