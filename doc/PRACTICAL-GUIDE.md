@@ -67,11 +67,12 @@ After preparing the program description, send the following draft to ChatGPT and
 > 2. Record the complete request title and body.
 > 3. Add the `opencode:ready` label and verify that it was applied.
 > 4. Report the Issue number and its direct URL.
-> 5. Wait for my `SEND` approval before executing the request.
-> 6. Wait for my separate `PUBLISH` approval before publishing the result to GitHub.
-> 7. After publication, retrieve and analyze the result from GitHub.
-> 8. Check whether the files and changes match the original request.
-> 9. If errors are found, prepare a corrective request.
+> 5. Instruct me to start the required Watcher in a separate PowerShell window, and wait for my confirmation that it is running.
+> 6. Only after I confirm that Watcher is running, provide the Runner command and guide me through reviewing the Issue and entering `SEND` manually.
+> 7. Wait for my separate `PUBLISH` approval before publishing the result to GitHub.
+> 8. After publication, retrieve and analyze the result from GitHub.
+> 9. Check whether the files and changes match the original request.
+> 10. If errors are found, prepare a corrective request.
 >
 > **Success criterion:** ChatGPT independently retrieves, reads, and reviews the actual result of the OpenCode execution.
 >
@@ -79,21 +80,23 @@ After preparing the program description, send the following draft to ChatGPT and
 
 This is the standard conversation-starting and workflow-initiation draft. Describe the program’s technical requirements and acceptance criteria precisely in the program description. `SEND` and `PUBLISH` remain separate approvals; neither may be performed automatically.
 
-## 4. Start Watcher (Optional, for Monitoring and Notifications)
+## 4. Start Watcher (Required Before Runner)
 
-Watcher is not required to run Runner, but it is useful for seeing new requests and receiving notifications. In a separate PowerShell window:
+Starting Watcher is a mandatory step for every practical request. It must be running before ChatGPT gives the user the Runner command and before the user starts the Runner or enters `SEND`. ChatGPT must wait for the user to confirm that Watcher is running before proceeding to the Runner instructions.
+
+In a separate PowerShell window:
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
 pwsh -NoProfile -File .\\local-agent\\Watch-Requests.ps1
 ```
 
-Keep this window open. Watcher checks the queue every 15 seconds and may display these notifications:
+Keep this window open throughout the request workflow, including execution and publication review. Watcher checks the queue every 15 seconds and may display these notifications:
 
 - `READY FOR SEND`: a new or changed request is ready for user review.
 - `READY FOR PUBLISH`: an attempt has ended and its result is ready for publication review.
 
-Watcher only monitors; it neither runs the model nor publishes anything to GitHub. Press `Ctrl+C` in that window to stop it. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
+Watcher only monitors; it neither runs the model nor publishes anything to GitHub. If Watcher cannot be started or stops unexpectedly, do not proceed with Runner until it is running again. Press `Ctrl+C` in that window to stop it after the workflow is finished. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
 
 ## 5. Review the Request and Run Runner with SEND
 
