@@ -1,0 +1,61 @@
+{
+  "$schema": "./opencode-security.schema.json",
+  "policyVersion": 1,
+  "status": "specification-only",
+  "runtime": {
+    "product": "OpenCode",
+    "testedVersion": "2.5.1",
+    "agent": "build"
+  },
+  "enforcement": {
+    "required": true,
+    "failureMode": "deny",
+    "note": "This file is a project policy manifest, not an OpenCode-native configuration file. The Local Agent must validate and enforce it before starting OpenCode. Until that integration and its tests exist, this file alone provides no runtime security."
+  },
+  "workspace": {
+    "fileRead": "allow",
+    "fileCreateAndEdit": "allow",
+    "externalDirectories": "deny",
+    "sensitiveFiles": {
+      "default": "deny",
+      "allowExamples": [
+        ".env.example"
+      ]
+    }
+  },
+  "commands": {
+    "default": "ask",
+    "allowExact": [
+      "Get-ChildItem -Force",
+      "git status",
+      "git branch",
+      "git log",
+      "Write-Output"
+    ],
+    "denyPatterns": [
+      "git add *",
+      "git commit *",
+      "git push *",
+      "git pull *",
+      "git merge *",
+      "git reset *",
+      "git clean *"
+    ]
+  },
+  "capabilities": {
+    "subagents": "deny",
+    "web": "deny",
+    "skills": "deny",
+    "plugins": "deny",
+    "mcp": "deny"
+  },
+  "publication": {
+    "githubWritesFromRunner": "deny",
+    "requiresSeparatePublisher": true,
+    "publisherApprovalToken": "PUBLISH"
+  },
+  "approval": {
+    "executionToken": "SEND",
+    "approvalMustMatchCurrentRequestFingerprint": true
+  }
+}
