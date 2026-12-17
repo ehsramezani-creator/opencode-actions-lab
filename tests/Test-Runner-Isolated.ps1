@@ -69,6 +69,12 @@ try {
     Set-Content -LiteralPath (Join-Path $Agent "Request-State.ps1") -Value $StateCode -Encoding UTF8
     Set-Content -LiteralPath (Join-Path $Agent "Invoke-ApprovedRequest.ps1") -Value $Runner -Encoding UTF8
 
+    $SecurityStub = @'
+param([string]$RepoPath, [string]$OpenCodeCli)
+Write-Output "SECURITY_PREFLIGHT=PASS (isolated test stub)"
+'@
+    Set-Content -LiteralPath (Join-Path $Agent "Test-OpenCodeSecurity.ps1") -Value $SecurityStub -Encoding UTF8
+
     git -C $Repo init -q
     if ($LASTEXITCODE -ne 0) { throw "Temporary git init failed." }
 

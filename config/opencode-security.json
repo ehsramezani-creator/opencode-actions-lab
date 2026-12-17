@@ -1,6 +1,6 @@
 {
   "policyVersion": 1,
-  "status": "specification-only",
+  "status": "runner-enforced-pending-local-verification",
   "runtime": {
     "product": "OpenCode",
     "testedVersion": "2.5.1",
@@ -9,7 +9,13 @@
   "enforcement": {
     "required": true,
     "failureMode": "deny",
-    "note": "This file is a project policy manifest, not an OpenCode-native configuration file. The Local Agent must validate and enforce it before starting OpenCode. Until that integration and its tests exist, this file alone provides no runtime security."
+    "nativeConfig": "opencode.jsonc",
+    "runnerGuard": "local-agent/Test-OpenCodeSecurity.ps1",
+    "verification": [
+      "opencode debug agents",
+      "opencode debug config"
+    ],
+    "note": "This manifest is a project policy specification, not an OpenCode-native configuration file. The versioned opencode.jsonc supplies native rules. Runner must validate this manifest, the exact native rules, and the effective OpenCode configuration before approval and again immediately before starting the model. Any mismatch or unreviewed higher-priority policy source blocks execution. Local runtime preflight has not yet been completed."
   },
   "workspace": {
     "fileRead": "allow",
@@ -17,28 +23,22 @@
     "externalDirectories": "deny",
     "sensitiveFiles": {
       "default": "deny",
-      "allowExamples": [
+      "allowReadExamples": [
         ".env.example"
-      ]
+      ],
+      "editExamples": "deny"
     }
   },
   "commands": {
     "default": "ask",
-    "allowExact": [
-      "Get-ChildItem -Force",
-      "git status",
-      "git branch",
-      "git log",
-      "Write-Output"
-    ],
+    "allowExact": [],
     "denyPatterns": [
-      "git add *",
-      "git commit *",
-      "git push *",
-      "git pull *",
-      "git merge *",
-      "git reset *",
-      "git clean *"
+      "git *",
+      "gh *",
+      "curl *",
+      "Invoke-WebRequest *",
+      "Invoke-RestMethod *",
+      "Start-BitsTransfer *"
     ]
   },
   "capabilities": {
@@ -46,7 +46,8 @@
     "web": "deny",
     "skills": "deny",
     "plugins": "deny",
-    "mcp": "deny"
+    "mcp": "deny",
+    "codeMode": "deny"
   },
   "publication": {
     "githubWritesFromRunner": "deny",
