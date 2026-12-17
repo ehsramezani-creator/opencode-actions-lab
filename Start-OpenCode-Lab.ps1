@@ -1,10 +1,36 @@
 $ErrorActionPreference = "Stop"
 $ExpectedRepo = "ehsramezani-creator/opencode-actions-lab"
-$RepoPath = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd("\")
-$GitRoot = git -C $RepoPath rev-parse --show-toplevel
-if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($GitRoot.Trim()).TrimEnd("\") -ine $RepoPath) { throw "This launcher must be located in the root of the opencode-actions-lab clone." }
-$Origin = (git -C $RepoPath remote get-url origin).Trim()
-if ($LASTEXITCODE -ne 0 -or $Origin -notin @("https://github.com/$ExpectedRepo.git","https://github.com/$ExpectedRepo","git@github.com:$ExpectedRepo.git")) { throw "This folder is not the expected GitHub repository." }
+$CandidateRoots = @(
+    $PSScriptRoot,
+    (Get-Location).Path,
+    (Join-Path $HOME "Documents\GitHub\opencode-actions-lab"),
+    (Join-Path $HOME "opencode-actions-lab"),
+    (Join-Path $HOME "source\repos\opencode-actions-lab")
+) | Select-Object -Unique
+
+$ValidRoots = [Collections.Generic.List[string]]::new()
+foreach ($Candidate in $CandidateRoots) {
+    if (!(Test-Path -LiteralPath $Candidate -PathType Container)) { continue }
+    $GitRoot = git -C $Candidate rev-parse --show-toplevel 2>$null
+    if ($LASTEXITCODE -ne 0) { continue }
+    $ResolvedRoot = [IO.Path]::GetFullPath($GitRoot.Trim()).TrimEnd("\")
+    $Origin = (git -C $ResolvedRoot remote get-url origin 2>$null).Trim()
+    if ($LASTEXITCODE -eq 0 -and $Origin -in @(
+        "https://github.com/$ExpectedRepo.git",
+        "https://github.com/$ExpectedRepo",
+        "git@github.com:$ExpectedRepo.git"
+    )) {
+        if ($ResolvedRoot -notin $ValidRoots) { $ValidRoots.Add($ResolvedRoot) }
+    }
+}
+
+if ($ValidRoots.Count -eq 0) {
+    throw "Could not locate the expected opencode-actions-lab clone. Checked the launcher's folder, current folder, and common clone locations."
+}
+if ($ValidRoots.Count -gt 1) {
+    throw "Multiple matching opencode-actions-lab clones were found. Run the launcher from the intended clone to disambiguate."
+}
+$RepoPath = $ValidRoots[0]
 $WatcherScript = Join-Path $RepoPath "local-agent\Watch-Requests.ps1"
 $ReceiveScript = Join-Path $RepoPath "local-agent\Receive-Requests.ps1"
 $PublishLoopScript = Join-Path $RepoPath "local-agent\Publish-Requests.ps1"
