@@ -240,20 +240,22 @@ Do not use destructive commands such as `git reset --hard`, `git clean -fd`, or 
 
 ## 13. GitHub Actions Scope
 
-The workflow below:
+Two manually triggered workflows are available on GitHub-hosted Linux runners:
 
-```text
-.github/workflows/opencode-install-check.yml
-```
+- `.github/workflows/opencode-install-check.yml` installs and verifies the configured OpenCode CLI version. It does not connect to the Windows computer or run the Local Agent.
+- `.github/workflows/python-tests.yml` checks out the selected repository ref, sets up Python 3.14, and runs the standard-library `unittest` suite found under `tests/`. Test files must be named `test_*.py`. The workflow fails clearly if the test directory or test files are missing.
 
-is only a manually triggered check that installs and verifies a specified OpenCode CLI version on a Linux GitHub Actions runner. This workflow:
+The Python test workflow:
 
-- Does not connect to the Windows computer.
-- Does not run the Local Agent.
-- Does not forward an Issue to local OpenCode.
-- Does not publish the result of a local execution.
+- Runs only when manually started from the GitHub Actions tab; it does not run OpenCode or the Local Agent.
+- Uses a GitHub-hosted ephemeral runner with `contents: read` permission only.
+- Does not receive repository secrets, write to the repository, create commits, push changes, modify Issues, or publish results.
+- Executes the repository's test code, so only run it on a ref whose test files you trust.
+- Does not test uncommitted files that exist only on the Windows computer. The code and tests must first be present on the selected GitHub ref.
 
-The actual workflow described in this guide is performed by manually running the PowerShell scripts on the Windows computer.
+To run it, open **Actions → Python tests → Run workflow**, select the intended branch/ref, and start the workflow manually. Review the run and its logs; a successful workflow means the discovered tests passed, not that the entire application is correct.
+
+This is a separate test stage. The Local Agent lifecycle and its SEND/PUBLISH approvals remain unchanged; this workflow does not replace them.
 
 ## 14. Work-Session Startup and Per-Request Checklists
 
