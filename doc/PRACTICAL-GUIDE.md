@@ -18,9 +18,24 @@ Current fixed Runner values (reference only; they are not instructions to repeat
 
 Runner automatically invokes the Security Guard at its designated runtime checkpoints. Do not bypass these controls or confuse them with one-time installation and setup tasks.
 
+### PowerShell Terminal Layout and Initial Preparation
+
+Use exactly two separate **PowerShell 7** windows for the complete local workflow. Give them these fixed names and roles:
+
+- **Terminal 1 — Watcher:** dedicated to running `Watch-Requests.ps1`. Keep it open and do not use it for Runner or Publisher commands.
+- **Terminal 2 — Runner / Publisher:** used for repository checks, Runner, reviewing execution output, Publisher, and recovery when needed. OpenCode is launched by Runner; it does not require a third terminal.
+
+Before the first practical request on this computer, open both PowerShell 7 windows. In each window, enter the prepared repository clone:
+
+```powershell
+Set-Location "$HOME\\opencode-actions-lab"
+```
+
+Keep both windows available. Start Watcher only in Terminal 1 and run all other workflow commands in Terminal 2. Do not configure automatic Windows sign-in startup or a Scheduled Task; Watcher is started manually for each workflow. If the clone is not located at `$HOME\\opencode-actions-lab`, use its actual local path in both terminals.
+
 ## 2. Open the Repository and Check the Current Work Context
 
-For each practical task, open PowerShell and enter the prepared clone:
+For each practical task, use **Terminal 2 — Runner / Publisher** and enter the prepared clone:
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
@@ -67,8 +82,8 @@ After preparing the program description, send the following draft to ChatGPT and
 > 2. Record the complete request title and body.
 > 3. Add the `opencode:ready` label and verify that it was applied.
 > 4. Report the Issue number and its direct URL.
-> 5. Instruct me to start the required Watcher in a separate PowerShell window, and wait for my confirmation that it is running.
-> 6. Only after I confirm that Watcher is running, provide the Runner command and guide me through reviewing the Issue and entering `SEND` manually.
+> 5. Instruct me to start **Terminal 1 — Watcher** and wait for my confirmation that it is running.
+> 6. Only after I confirm that **Terminal 1 — Watcher** is running, provide the Runner command for **Terminal 2 — Runner / Publisher** and guide me through reviewing the Issue and entering `SEND` manually.
 > 7. Wait for my separate `PUBLISH` approval before publishing the result to GitHub.
 > 8. After publication, retrieve and analyze the result from GitHub.
 > 9. Check whether the files and changes match the original request.
@@ -84,23 +99,23 @@ This is the standard conversation-starting and workflow-initiation draft. Descri
 
 Starting Watcher is a mandatory step for every practical request. It must be running before ChatGPT gives the user the Runner command and before the user starts the Runner or enters `SEND`. ChatGPT must wait for the user to confirm that Watcher is running before proceeding to the Runner instructions.
 
-In a separate PowerShell window:
+In **Terminal 1 — Watcher** (the dedicated first PowerShell window):
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
 pwsh -NoProfile -File .\\local-agent\\Watch-Requests.ps1
 ```
 
-Keep this window open throughout the request workflow, including execution and publication review. Watcher checks the queue every 15 seconds and may display these notifications:
+Keep **Terminal 1 — Watcher** open throughout the request workflow, including execution and publication review. Watcher checks the queue every 15 seconds and may display these notifications:
 
 - `READY FOR SEND`: a new or changed request is ready for user review.
 - `READY FOR PUBLISH`: an attempt has ended and its result is ready for publication review.
 
-Watcher only monitors; it neither runs the model nor publishes anything to GitHub. If Watcher cannot be started or stops unexpectedly, do not proceed with Runner until it is running again. Press `Ctrl+C` in that window to stop it after the workflow is finished. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
+Watcher only monitors; it neither runs the model nor publishes anything to GitHub. If Watcher cannot be started or stops unexpectedly, do not proceed with Runner until it is running again. Press `Ctrl+C` in **Terminal 1 — Watcher** to stop it after the workflow is finished. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
 
 ## 5. Review the Request and Run Runner with SEND
 
-In another PowerShell window, run the command from the repository root. Replace the example number with the actual Issue number:
+In **Terminal 2 — Runner / Publisher** (the second PowerShell window), run the command from the repository root. Replace the example number with the actual Issue number:
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
@@ -130,7 +145,7 @@ Any other input cancels execution. After approval, Runner retrieves the Issue fr
 
 During execution:
 
-- Standard output and standard error are displayed in the Runner window with the labels `STDOUT` and `STDERR`.
+- Standard output and standard error are displayed in **Terminal 2 — Runner / Publisher** with the labels `STDOUT` and `STDERR`.
 - The Live Output file is written incrementally.
 - State records the Issue number, attempt ID, PID, and live-output path.
 - Runner waits for at most 900 seconds and then attempts to clean up the OpenCode process and its child processes.
@@ -171,7 +186,7 @@ If the result file is incomplete, inconsistent, or missing, do not publish it. I
 
 ## 7. Review and Publish the Result with PUBLISH
 
-Only after reviewing the result file, run Publisher for the same Issue number:
+Only after reviewing the result file, run Publisher for the same Issue number in **Terminal 2 — Runner / Publisher**:
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
@@ -222,7 +237,7 @@ Approval for the previous version is not valid for the changed request. While an
 
 ## 10. Recover an Interrupted Execution
 
-If the terminal was closed or execution was interrupted and State remains `running`, first investigate the process status. To record recovery:
+If **Terminal 2 — Runner / Publisher** was closed or execution was interrupted and State remains `running`, first investigate the process status. Run the recovery command in Terminal 2 after reopening it and entering the repository clone. To record recovery:
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
