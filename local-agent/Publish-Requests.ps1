@@ -17,13 +17,21 @@ while ($true) {
         continue
     }
     Write-Host "Starting Publisher for Issue #$IssueNumber." -ForegroundColor Cyan
+    $PublisherFailed = $false
     try {
         & $PublisherScript -IssueNumber $IssueNumber
-        Write-Host "Publisher returned for Issue #$IssueNumber. Waiting for another number." -ForegroundColor Green
+        Write-Host "Publisher returned for Issue #$IssueNumber." -ForegroundColor Green
     }
     catch {
         Write-Error -ErrorAction Continue "Publisher failed for Issue #$($IssueNumber): $($_.Exception.Message)"
-        Write-Warning "Stopping Terminal 3 after a Publisher error. Investigate first to prevent an accidental duplicate comment."
+        Write-Warning "Terminal 3 will stop after this pause. Investigate first to prevent an accidental duplicate comment."
+        $PublisherFailed = $true
+    }
+    if (-not (Wait-ForQueueRefresh)) {
+        Write-Host "Publish loop stopped."
         break
     }
-}
+    if ($PublisherFailed) {
+        Write-Warning "Terminal 3 stopped after the Publisher error. Restart only after investigating the publication state."
+        break
+    }
