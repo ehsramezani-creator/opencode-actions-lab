@@ -41,7 +41,7 @@ Write-Host "`nPERSISTENT READ-ONLY MONITOR" -ForegroundColor Cyan
 Write-Host "No model calls. No execution. No GitHub writes."
 Write-Host "All Issue details are displayed here. Receive and Publish terminals only accept Issue numbers."
 Write-Host "Press Ctrl+C to stop."
-$script:InitialSnapshotShown = $false
+$script:LastReviewSnapshotSignature = $null
 
 while ($true) {
     try {
@@ -60,8 +60,6 @@ while ($true) {
             $Changed = $false
 
             foreach ($issue in $issues) {
-                $ShowDetails = -not $script:InitialSnapshotShown
-                $DetailStatus = "CURRENT REQUEST"
                 $Fingerprint = Get-RequestFingerprint `
                     -Repository $repo `
                     -IssueNumber ([int]$issue.number) `
@@ -87,9 +85,6 @@ while ($true) {
                     }
                     $Records += $Record
                     $Changed = $true
-
-                    $ShowDetails = $true
-                    $DetailStatus = "NEW REQUEST — READY FOR REVIEW"
                 }
                 else {
                     $Record.lastSeenAtUtc = [DateTime]::UtcNow.ToString("o")
@@ -123,24 +118,62 @@ while ($true) {
                         }
 
                         $Changed = $true
-
-                        $ShowDetails = $true
-                        $DetailStatus = "CHANGED REQUEST — REVIEW REQUIRED"
                     }
                 }
-                # Terminal 1 is the review queue only. Once SEND has moved
-                # an Issue out of a review state, it is no longer displayed here.
-                if ($ShowDetails -and
-                    $Record.state -in @("discovered", "changed-needs-review")) {
-                    Show-IssueDetails -Issue $issue -Status $DetailStatus
-                }
-
             }
 
             if ($Changed -or !(Test-Path $StateFile)) {
                 Save-AgentState -State ([pscustomobject]@{ requests = @($Records) })
             }
-            $script:InitialSnapshotShown = $true
+
+            # Build a current review-only snapshot. Running/completed/failed/
+            # published Issues stay monitored but never remain in this display.
+            $PendingDisplay = @(
+                foreach ($PendingIssue in $issues) {
+                    $PendingRecord = $Records |
+                        Where-Object { $_.issueNumber -eq [int]$PendingIssue.number } |
+                        Select-Object -First 1
+
+                    if ($PendingRecord -and
+                        $PendingRecord.state -in @("discovered", "changed-needs-review")) {
+                        [pscustomobject]@{
+                            Issue = $PendingIssue
+                            Status = if ($PendingRecord.state -eq "discovered") {
+                                "NEW REQUEST — READY FOR REVIEW"
+                            }
+                            else {
+                                "CHANGED REQUEST — REVIEW REQUIRED"
+                            }
+                            Fingerprint = [string]$PendingRecord.contentFingerprint
+                        }
+                    }
+                }
+            )
+
+            $SnapshotSignature = (@(
+                $PendingDisplay | ForEach-Object {
+                    "$($_.Issue.number)|$($_.Status)|$($_.Fingerprint)"
+                }
+            ) -join "`n")
+
+            if ($SnapshotSignature -ne $script:LastReviewSnapshotSignature) {
+                Clear-Host
+                Write-Host "PERSISTENT READ-ONLY MONITOR" -ForegroundColor Cyan
+                Write-Host "No model calls. No execution. No GitHub writes."
+                Write-Host "CURRENT REVIEW QUEUE — only Issues awaiting SEND are shown."
+                Write-Host "The display refreshes when this queue changes. Press Ctrl+C to stop."
+
+                if ($PendingDisplay.Count -eq 0) {
+                    Write-Host "`nNo Issues are currently awaiting review." -ForegroundColor DarkGray
+                }
+                else {
+                    foreach ($PendingItem in $PendingDisplay) {
+                        Show-IssueDetails -Issue $PendingItem.Issue -Status $PendingItem.Status
+                    }
+                }
+
+                $script:LastReviewSnapshotSignature = $SnapshotSignature
+            }
         }
         finally {
             Exit-AgentLock
@@ -151,8 +184,6 @@ while ($true) {
         Exit-AgentLock
     }
 
-    for ($Tick = 0; $Tick -lt ($pollSeconds * 10); $Tick++) {
-        Start-Sleep -Seconds 1
-    }
+    Start-Sleep -Seconds $pollSeconds
 }
 
