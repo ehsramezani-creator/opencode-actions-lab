@@ -44,7 +44,7 @@ if ($Missing.Count) {
     else { Add-Result "PowerShell parser" "PASS" "All required scripts parse without errors." }
 }
 
-# 2. Parse configuration files independently; the PR intentionally excludes opencode.json.
+# 2. Parse the versioned native OpenCode configuration and manifest.
 $ConfigObject = $null
 $TasksObject = $null
 if (Test-Path -LiteralPath $Config -PathType Leaf) {

@@ -156,6 +156,11 @@ catch {
 
 if (![string]::IsNullOrWhiteSpace($env:ProgramData)) {
     $SystemConfigRoot = Join-Path $env:ProgramData "opencode"
+    foreach ($InstructionName in @("AGENTS.md", "CLAUDE.md")) {
+        if (Test-Path -LiteralPath (Join-Path $SystemConfigRoot $InstructionName) -PathType Leaf) {
+            throw "OpenCode security preflight failed: system-level instruction file is present."
+        }
+    }
     $SystemConfigFiles = @(
         (Join-Path $SystemConfigRoot "opencode.json"),
         (Join-Path $SystemConfigRoot "opencode.jsonc")

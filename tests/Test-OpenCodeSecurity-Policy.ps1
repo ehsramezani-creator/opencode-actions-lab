@@ -98,18 +98,18 @@ if ($Manifest.status -cne "runner-enforced-pending-local-verification" -or
 }
 
 $GuardCalls = [regex]::Matches($RunnerText, '(?m)^\s*&\s*\$SecurityCheck\s+-RepoPath\s+\$RepoPath\s+-OpenCodeCli\s+\$OpenCodeCli\s*$')
-if ($GuardCalls.Count -ne 2) {
-    throw "Runner must invoke the security guard exactly twice."
+if ($GuardCalls.Count -ne 3) {
+    throw "Runner must invoke the security guard three times."
 }
 $FirstStart = $RunnerText.IndexOf('$Process.Start()')
 if ($FirstStart -lt 0) { throw "Runner process start was not found." }
 $CallsBeforeStart = @($GuardCalls | Where-Object { $_.Index -lt $FirstStart })
-if ($CallsBeforeStart.Count -ne 2) {
-    throw "Both security checks must occur before the OpenCode process starts."
+if ($CallsBeforeStart.Count -ne 3) {
+    throw "All three security checks must occur before the OpenCode process starts."
 }
 if ($RunnerText.IndexOf('$FreshFingerprint') -lt 0 -or
     $RunnerText.LastIndexOf('& $SecurityCheck') -lt $RunnerText.IndexOf('$FreshFingerprint')) {
-    throw "Second security check must follow post-approval issue fingerprint revalidation."
+    throw "The post-approval security check must follow issue fingerprint revalidation."
 }
 
 foreach ($RequiredGuardPattern in @(

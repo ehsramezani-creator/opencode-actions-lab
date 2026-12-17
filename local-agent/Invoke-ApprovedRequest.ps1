@@ -292,6 +292,9 @@ $StartInfo.RedirectStandardError = $true
     $Process = [System.Diagnostics.Process]::new()
     $Process.StartInfo = $StartInfo
 
+    Write-Host "`n=== FINAL OPENCODE SECURITY CHECK ===" -ForegroundColor Cyan
+    & $SecurityCheck -RepoPath $RepoPath -OpenCodeCli $OpenCodeCli
+
     Write-Host "`nSending to exact model: $Model" -ForegroundColor Cyan
     if (!$Process.Start()) { throw "Could not start OpenCode." }
     $ProcessStarted = $true

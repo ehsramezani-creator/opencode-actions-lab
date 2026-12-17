@@ -21,7 +21,7 @@ The user authorized a focused security-enforcement implementation after the fres
 - Added `local-agent/Test-OpenCodeSecurity.ps1` as a fail-closed preflight. It checks the pinned OpenCode version, environment overrides, managed/system configuration, ancestor/project instruction/config sources, exact policy content, and effective `build` permissions/config sources using standalone OpenCode diagnostics.
 - Integrated the guard twice in Runner: before issue review and after exact `SEND` plus fingerprint revalidation, before process start.
 - Added static security policy regression coverage and an isolated Runner stub so synthetic Runner tests do not launch real OpenCode.
-- No model request, GitHub write, or local machine mutation was performed for this implementation.
+- No model request, issue/comment publication, or local machine mutation was performed for this implementation. The source changes were committed to the repository as authorized.
 - Status: **SOURCE IMPLEMENTED — LOCAL NO-MODEL PREFLIGHT PENDING**. Runtime permission enforcement is not yet PASS. The policy does not constitute an OS sandbox; shell-bypass resistance remains unverified.
 
 ## Group 1 — Security and release closure
