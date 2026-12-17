@@ -12,7 +12,7 @@
     "nativeConfig": "opencode.jsonc",
     "runnerGuard": "local-agent/Test-OpenCodeSecurity.ps1",
     "verification": [
-      "opencode --standalone debug paths",
+      "opencode debug paths config",
       "opencode --standalone debug agents",
       "opencode --standalone debug config",
       "opencode --standalone api permission.saved.list"
