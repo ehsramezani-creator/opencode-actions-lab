@@ -170,7 +170,7 @@ if (![string]::IsNullOrWhiteSpace($env:ProgramData)) {
         throw "OpenCode security preflight failed: system-level OpenCode configuration has higher precedence."
     }
 
-    foreach ($DirectoryName in @("agents", "plugins", "skills", "commands")) {
+    foreach ($DirectoryName in @("agents", "agent", "plugins", "skills", "commands")) {
         $SystemDirectory = Join-Path $SystemConfigRoot $DirectoryName
         if (Test-Path -LiteralPath $SystemDirectory -PathType Container) {
             $SystemFiles = @(Get-ChildItem -LiteralPath $SystemDirectory -Recurse -File -ErrorAction Stop)
@@ -185,7 +185,8 @@ $GlobalConfigRoot = Join-Path $HOME ".config\opencode"
 foreach ($InstructionPath in @(
     (Join-Path $GlobalConfigRoot "AGENTS.md"),
     (Join-Path $GlobalConfigRoot "CLAUDE.md"),
-    (Join-Path (Join-Path $HOME ".claude") "CLAUDE.md")
+    (Join-Path (Join-Path $HOME ".claude") "CLAUDE.md"),
+    (Join-Path (Join-Path $HOME ".claude") "AGENTS.md")
 )) {
     if (Test-Path -LiteralPath $InstructionPath -PathType Leaf) {
         throw "OpenCode security preflight failed: unreviewed global instruction file is present."
