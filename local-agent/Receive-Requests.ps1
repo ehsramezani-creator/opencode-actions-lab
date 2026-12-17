@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$RunnerScript = Join-Path $PSScriptRoot "Invoke-ApprovedRequest.ps1"
 if (!(Test-Path -LiteralPath $RunnerScript -PathType Leaf)) { throw "Runner script missing: $RunnerScript" }
 Write-Host ""; Write-Host "=== TERMINAL 2 — RECEIVE ===" -ForegroundColor Green
 Write-Host "Issue details are shown only in Terminal 1 — Watcher."
