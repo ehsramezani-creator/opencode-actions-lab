@@ -39,21 +39,17 @@ pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
 
 Keep Terminal 1 running and leave it open throughout the workflow. Use **Terminal 2 — Runner / Publisher** for all remaining commands. Starting Watcher here is part of the first operational stage for every practical request; it is not a one-time installation step. Do not configure automatic Windows sign-in startup or a Scheduled Task. If the clone is moved, update the path in both terminals to its actual location.
 
-## 2. Open the Repository and Check the Current Work Context
+## 2. Check the Current Work Context
 
-For each practical task, use **Terminal 2 — Runner / Publisher** and enter the prepared clone:
+The repository location was already set in **Terminal 2 — Runner / Publisher** during Stage 1. Do not repeat `Set-Location` here. Run only these checks in Terminal 2:
 
 ```powershell
-Set-Location "$HOME\\opencode-actions-lab"
-
 git branch --show-current
 git remote get-url origin
 git status --short
 ```
 
-Confirm that you are in the intended clone and on the expected `mini` branch. Review `git status --short` so existing local changes are known and are not mistaken for changes made by the new task.
-
-**This is not a request to reinstall or reauthenticate.** Under normal conditions, you do not need to rerun `gh auth login`, recheck PowerShell/Git versions, or manually reinstall and re-verify OpenCode CLI for every request. If Runner reports a GitHub authentication failure, or an execution control reports that the CLI is unavailable/invalid, stop and troubleshoot only that failed prerequisite by following `fristrun.md`.
+Confirm the intended clone and `mini` branch. Review `git status --short` so existing local changes are known and preserved.
 
 ## 3. Create a Request in GitHub
 
@@ -189,7 +185,6 @@ If the result file is incomplete, inconsistent, or missing, do not publish it. I
 Only after reviewing the result file, run Publisher for the same Issue number in **Terminal 2 — Runner / Publisher**:
 
 ```powershell
-Set-Location "$HOME\\opencode-actions-lab"
 pwsh -NoProfile -File .\\local-agent\\Publish-ExecutionResult.ps1 -IssueNumber 123
 ```
 
@@ -308,3 +303,28 @@ The actual workflow described in this guide is performed by manually running the
 - [ ] The comment URL was received and the result was independently checked in GitHub/ChatGPT.
 
 For architecture and security boundaries, see the [Technical Overview](TOOL-OVERVIEW.en.md).
+
+
+## 15. Verified End-to-End Run — Issue #39
+
+On 17 December 2026, Issue [#39](https://github.com/ehsramezani-creator/opencode-actions-lab/issues/39) exercised the complete GitHub-to-local-OpenCode workflow.
+
+- Security Preflight passed at the initial check and both subsequent runtime checks.
+- Reviewed request fingerprint: `daad361d01dd39628acc8aab25174b052965ac8df7b20ddf83137c2a328f409c`.
+- Exact model: `opencode/deepseek-v4.1-flash-free`.
+- Runner completed with exit code `0`, without timeout. Attempt ID: `abf0692c-cc25-4876-8424-306adfb811f0`.
+- The execution report identified `sqrt.py` as the only edited file and stated that `opencode.jsonc` was read but not modified.
+- Tests covered positive values, zero and negative zero, surrounding whitespace, a large finite value, negative values, non-numeric and empty input, NaN, positive/negative infinity, overflow to infinity, and EOF/no input.
+- Publisher was separately reviewed and approved with `PUBLISH`; GitHub read-back verification succeeded.
+
+Published result: [Issue #39 execution comment](https://github.com/ehsramezani-creator/opencode-actions-lab/issues/39#issuecomment-7819520307).
+
+### Scope-audit observation
+
+The captured execution trace also contains `Glob "*"` with 17 matches. This is broader repository discovery than the Issue's intended file-only inspection scope. The trace shows an edit to `sqrt.py` and the report says no other file was modified, but the execution log alone does not establish strict file-access confinement. For future file-scoped requests, explicitly prohibit repository-wide glob/search/list operations and use only named permitted file paths. Independently inspect the local working-tree diff/status before treating file-scope compliance as verified.
+
+### Test observations
+
+The recorded run used Python 3.14.7. Representative successful outputs included `4 → 2.0`, `2.25 → 1.5`, `0 → 0.0`, and `1e308 → 1e+154`. Negative, non-numeric, empty, non-finite, overflow, and EOF inputs were reported as errors; the execution report states invalid cases returned exit code 1.
+
+This records the observed run; it does not replace review of the current local files or working-tree status after execution.
