@@ -17,6 +17,7 @@ while ($true) {
     }
     catch {
         Write-Error -ErrorAction Continue "Publisher failed for Issue #${IssueNumber}: $($_.Exception.Message)"
-        Write-Host "Publisher receiver remains active. Investigate before submitting another Issue." -ForegroundColor Yellow
+        Write-Warning "Stopping Terminal 3 after a Publisher error. Investigate first to prevent an accidental duplicate comment."
+        break
     }
 }
