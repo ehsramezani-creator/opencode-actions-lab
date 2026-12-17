@@ -89,18 +89,17 @@ Runner is the local execution control point:
 6. Displays the complete request for the user's review.
 7. Starts execution only when the exact text `SEND` is entered.
 8. After approval, retrieves the Issue again from GitHub to ensure it has not changed.
-9. Runs OpenCode CLI from this repository's root with the `build` agent and the configured model.
+9. Runs OpenCode CLI from this repository's root with the `build` agent; model selection is delegated to the local OpenCode configuration and the Runner does not force a specific model.
 10. Reads standard output and standard error separately, displays them in the terminal, and writes them to a Live Output file.
 11. Treats execution as timed out after 900 seconds. During cleanup, if the process remains, it attempts to stop it together with its child processes.
 12. Records the final result and a `completed` or `failed` state.
 
-The current script defines the model and CLI path as fixed values:
+The current script defines the CLI path as a fixed value. Model selection is delegated to OpenCode:
 
-- Model: `opencode/deepseek-v4.1-flash-free`
 - CLI path: `%APPDATA%\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
 - Runner timeout: 900 seconds
 
-These are settings in the current code; they do not guarantee that the model is free, available, within quota, or subject to any particular data-retention terms. Check the model's current availability and service terms before every new run. If the exact model is unavailable or cannot be confirmed as explicitly free, stop; automatic model substitution is not allowed.
+The Runner does not pass a model ID or provider to OpenCode CLI. OpenCode uses the default/selected model in its local configuration, so changing the model or provider in OpenCode does not require changes to the Local Agent code. Availability, pricing, quotas, and data-retention terms remain specific to the selected provider. If OpenCode cannot run its configured model, the Runner records the failure and does not select a substitute.
 
 ### 3.5 State and Concurrency Lock — `local-agent/Request-State.ps1`
 
