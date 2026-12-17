@@ -145,10 +145,11 @@ The guard checks all of the following without making a model request or GitHub i
 - Exact versioned native rules and matching security manifest.
 - The global config directory reported by opencode --standalone debug paths.
 - Effective build Agent permissions from opencode --standalone debug agents, plus the loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
+- No persisted project-scoped Allow always approvals, checked read-only through opencode --standalone api permission.saved.list.
 
 The effective policy permits workspace file reading/editing and code search, denies external-directory access and sensitive .env files (except read-only .env.example), asks before shell commands, and denies Git/GitHub CLI commands, common direct network commands, subagents, web tools, browser, Code Mode, MCP, plugins, and skills.
 
-If the guard fails, record NO-GO. Do not bypass the check, remove a deny rule, or substitute another configuration source. A configured global MCP server may still appear in the local configuration; the project policy must block its use.
+If the guard fails, record NO-GO. Do not bypass the check, remove a deny rule, or substitute another configuration source. A configured global MCP server may still appear in the local configuration; the project policy must block its use. Existing saved approvals are not deleted; if any are found, the guard stops and requires manual review.
 
 Security limitation: this is OpenCode policy enforcement, not an operating-system sandbox. Shell runs with the Windows user's authority and command scanning is best-effort. Shell-bypass resistance remains NOT VERIFIED. The guard is a configuration/preflight check, not a model execution test.
 

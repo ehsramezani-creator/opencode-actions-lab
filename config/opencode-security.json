@@ -12,8 +12,10 @@
     "nativeConfig": "opencode.jsonc",
     "runnerGuard": "local-agent/Test-OpenCodeSecurity.ps1",
     "verification": [
-      "opencode debug agents",
-      "opencode debug config"
+      "opencode --standalone debug paths",
+      "opencode --standalone debug agents",
+      "opencode --standalone debug config",
+      "opencode --standalone api permission.saved.list"
     ],
     "note": "This manifest is a project policy specification, not an OpenCode-native configuration file. The versioned opencode.jsonc supplies native rules. Runner must validate this manifest, the exact native rules, and the effective OpenCode configuration before approval and again immediately before starting the model. Any mismatch or unreviewed higher-priority policy source blocks execution. Local runtime preflight has not yet been completed."
   },
