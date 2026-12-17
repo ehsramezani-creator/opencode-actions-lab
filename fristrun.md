@@ -159,7 +159,7 @@ The guard checks all of the following without making a model request or GitHub i
 - No active Windows managed registry configuration or higher-priority system configuration.
 - No unreviewed parent/project OpenCode configuration, instruction files, or global Agent/plugin/skill/command files.
 - Exact versioned native rules and matching security manifest.
-- The global config directory reported by `opencode --standalone debug paths config`.
+- The global config directory reported by `opencode debug paths config config`.
 - Effective build Agent permissions from opencode --standalone debug agents, plus the loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
 - No persisted project-scoped saved permission approvals, checked read-only through `opencode --standalone api permission.saved.list`. This API check briefly starts a private standalone server and the CLI closes it when the request finishes; no model is invoked.
 
@@ -211,45 +211,6 @@ If the guard fails, record NO-GO. Do not bypass the check, remove a deny rule, o
 Security limitation: this is OpenCode policy enforcement, not an operating-system sandbox. Shell runs with the Windows user's authority and command scanning is best-effort. Shell-bypass resistance remains NOT VERIFIED. The guard is a configuration/preflight check, not a model execution test.
 
 This step does not authorize SEND, start Runner, or execute a model.
-
-### Handling Persistent Project-Level Saved Approvals
-
-The guard checks saved OpenCode permissions for this project. This is intentional: an old `Allow always` decision can survive a configuration change and weaken the reviewed policy.
-
-Inspect saved approvals read-only:
-
-```powershell
-$SavedPermissions = & $OpenCodeCli --standalone api `
-    --param "location[directory]=$((Get-Location).Path)" `
-    permission.saved.list 2>&1
-
-$SavedPermissions
-```
-
-Review every returned record, including its `id`, `action`, `resource`, and project association. Do not assume that every record is safe or obsolete. Do not remove approvals automatically or in bulk.
-
-If a record is not acceptable for this project, decide explicitly whether it should be removed. Only after that decision, remove the specific reviewed ID:
-
-```powershell
-$ApprovalId = "PASTE_THE_REVIEWED_ID_HERE"
-
-& $OpenCodeCli --standalone api --param "id=$ApprovalId" permission.saved.remove
-if ($LASTEXITCODE -ne 0) {
-    throw "Could not remove the specified saved approval."
-}
-
-$Remaining = & $OpenCodeCli --standalone api `
-    --param "location[directory]=$((Get-Location).Path)" `
-    permission.saved.list 2>&1
-
-$Result = ($Remaining | Out-String | ConvertFrom-Json)
-if (@($Result.data | Where-Object { $_.id -eq $ApprovalId }).Count -ne 0) {
-    throw "The saved approval still exists."
-}
-"Saved approval removal verified."
-```
-
-Replace the placeholder only with the ID you reviewed and decided to remove. If you do not authorize removal, stop and keep the preflight at NO-GO. Never remove a record merely to make the guard pass. After reviewing/removing the specific record, rerun Step 6. A clean result is an empty `data` array and then `SECURITY_PREFLIGHT=PASS`.
 
 ## Step 7 — Record the Preflight Decision
 
