@@ -116,6 +116,8 @@ foreach ($RequiredGuardPattern in @(
     'OPENCODE_CONFIG',
     'OPENCODE_CONFIG_DIR',
     'OPENCODE_CONFIG_CONTENT',
+    'XDG_CONFIG_HOME',
+    'debug paths',
     'HKLM:\SOFTWARE\Policies\opencode',
     'ProgramData',
     'debug',
