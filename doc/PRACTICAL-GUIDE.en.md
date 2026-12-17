@@ -17,7 +17,7 @@ Current Runner values:
 - CLI path: `$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
 - Execution timeout: 900 seconds
 
-**Important:** The Local Agent does not select or pin a specific model. The Runner does not force a model argument on the CLI; OpenCode uses the default/selected model in its local configuration. To change providers or models, change the selection in OpenCode; the tool code does not need to change. Confirm that the selected model is available and review its pricing, quotas, and data-retention terms. If OpenCode cannot run the configured model, execution fails; the Local Agent does not choose a substitute.
+**Important:** The Local Agent does not select or pin a specific model. The Runner does not pass `--model` to the CLI, so OpenCode uses the configured default model for a new run. To change models, change the `model` value in OpenCode configuration (`opencode.json` or `opencode.jsonc`); the tool code does not need to change. Note that `/models` in an interactive session changes only that session, not the configured default. Also ensure that the `build` agent does not define its own model override; if it does, that model takes precedence. The configured model must be available, and its pricing, quotas, and data-retention terms must be acceptable. If OpenCode cannot run the configured model, execution fails; the Local Agent does not choose a substitute.
 
 ## 2. Open the Repository and Perform Initial Checks
 
