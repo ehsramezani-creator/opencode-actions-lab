@@ -112,6 +112,26 @@ if ($RunnerText.IndexOf('$FreshFingerprint') -lt 0 -or
     throw "The post-approval security check must follow issue fingerprint revalidation."
 }
 
+$ExpectedEffectiveRuleFragments = @(
+    '@{ action = "*"; resource = "*"; effect = "allow" }',
+    '@{ action = "read"; resource = "*.env"; effect = "ask" }',
+    '@{ action = "read"; resource = "*.env.*"; effect = "ask" }',
+    '@{ action = "read"; resource = "*.env.example"; effect = "allow" }',
+    '@{ action = "question"; resource = "*"; effect = "allow" }',
+    '@{ action = "browser"; resource = "*"; effect = "deny" }',
+    '@{ action = "skill"; resource = "browser"; effect = "deny" }',
+    '$ExpectedEffectiveAgentRules = @($ExpectedEffectiveAgentPrefix) +',
+    'Complete effective build-agent permissions'
+)
+foreach ($ExpectedFragment in $ExpectedEffectiveRuleFragments) {
+    if ($GuardText -notmatch [regex]::Escape($ExpectedFragment)) {
+        throw "Security guard is missing an exact effective permission rule: $ExpectedFragment"
+    }
+}
+if ($GuardText -match [regex]::Escape('Select-Object -Last $ExpectedAgentRules.Count')) {
+    throw "Security guard still uses unsafe permission-suffix matching."
+}
+
 foreach ($RequiredGuardPattern in @(
     'OPENCODE_CONFIG',
     'OPENCODE_CONFIG_DIR',
