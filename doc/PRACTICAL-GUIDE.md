@@ -23,7 +23,7 @@ Runner automatically invokes the Security Guard at its designated runtime checkp
 Use exactly three tabs in one Windows Terminal window, all running PowerShell 7:
 
 - **Terminal 1 — Watcher:** monitors GitHub and displays the complete details of every new, changed, or currently open queued Issue. It is read-only.
-- **Terminal 2 — Receive:** runs Receive-Requests.ps1. It performs the repository and model-listing checks once at startup, then repeatedly asks only for an Issue number and invokes Runner. Runner's full Issue details are suppressed here because they are displayed in Terminal 1. The exact SEND approval remains manual.
+- **Terminal 2 — Receive:** runs Receive-Requests.ps1. It starts directly at the Issue-number prompt and invokes Runner when a number is entered. Runner's full Issue details are suppressed here because they are displayed in Terminal 1. The exact SEND approval remains manual.
 - **Terminal 3 — Publish:** runs Publish-Requests.ps1. It repeatedly asks only for the number of a completed Issue and invokes Publisher. Publisher still displays the redacted publication summary and requires the exact manual PUBLISH approval.
 
 The launcher is Start-OpenCode-Lab.ps1 in the repository root. Run it from the repository clone:
@@ -44,22 +44,13 @@ Terminal 2 runs Receive-Requests.ps1; Terminal 3 runs Publish-Requests.ps1. All 
 
 Keep all three tabs open for the work session. Do not start duplicate Watcher, Receive, or Publish loops. Type Q at the Receive or Publish number prompt to stop that loop; use Ctrl+C in Terminal 1 to stop Watcher. Do not close a tab while its Runner or Publisher operation is active.
 
-## 2. Work-Session Startup Checks (Once Per Day)
+## 2. Model Conditions Before Execution
 
-Terminal 2 — Receive performs these checks once when its receiver starts:
+Terminal 2 — Receive does not repeat repository, Git, CLI-path, or model-catalog checks at startup. The launcher already opens all three tabs in the repository root, and Runner performs its own required request-time validation and Security Guard checks.
 
-- git branch --show-current
-- git remote get-url origin
-- git status --short
-- OpenCode CLI path validation and & $OpenCodeCli models
+Before every actual model execution, verify current access to the exact model `opencode/deepseek-v4.1-flash-free`, input/output pricing, quota/rate limits, and data-retention terms. A local model listing or stored credentials do not prove these conditions. Do not substitute another model; stop if current conditions cannot be verified.
 
-Confirm that the branch is mini, the origin is https://github.com/ehsramezani-creator/opencode-actions-lab.git, and the exact model opencode/deepseek-v4.1-flash-free appears in the model listing. Review and preserve all local changes shown by git status --short. The receiver does not discard, stash, commit, or overwrite local changes.
-
-Do not repeat these checks for each Issue during the same work session. They run again only when the Receive terminal is restarted or when a relevant environment/configuration change or runtime error requires a recheck.
-
-The model listing is only a local availability/catalog check. It does not prove current account access, remaining quota, pricing, or data-retention terms. Before the first actual model execution of each day, verify current access to the exact model, input/output pricing, quota/rate limits, and data-retention terms. Do not substitute another model; stop if current conditions cannot be verified.
-
-Runner's automatic Security Guard checks remain required for every request at their designated runtime checkpoints. These are not replaced by the once-per-day startup checks.
+Runner's automatic Security Guard checks remain required for every request at their designated runtime checkpoints.
 
 ## 3. Create a Request in GitHub
 
@@ -112,7 +103,7 @@ This is the standard conversation-starting and workflow-initiation draft. Descri
 At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. Confirm:
 
 - Terminal 1 — Watcher is polling GitHub.
-- Terminal 2 — Receive completed its once-per-day startup checks and is waiting for an Issue number.
+- Terminal 2 — Receive is waiting directly for an Issue number.
 - Terminal 3 — Publish is waiting for a completed Issue number.
 
 Watcher displays the complete Issue information in Terminal 1, including number, title, URL, state, labels, and full body. It displays the initial queue on startup and then displays full details when a request is newly discovered or changed. It also displays Issue lifecycle state changes, including running, completed, failed, and published. The body is untrusted input and must be reviewed as such.
@@ -267,8 +258,10 @@ The actual workflow described in this guide is performed by manually running the
 ### Once at the beginning of each work session/day
 
 - [ ] The three-tab launcher opened Terminal 1 — Watcher, Terminal 2 — Receive, and Terminal 3 — Publish.
-- [ ] Terminal 2 checked the intended clone, `mini` branch, origin URL, local changes, CLI path, and exact model listing.
-- [ ] Current exact-model/account access, pricing, available quota/rate limits, and data-retention terms were checked before the first model execution.
+
+### Before each actual model execution
+
+- [ ] Current exact-model/account access, pricing, available quota/rate limits, and data-retention terms were checked.
 
 ### For each Issue/request
 
