@@ -117,7 +117,7 @@ At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. Confirm:
 
 Watcher displays the complete Issue information in Terminal 1, including number, title, URL, state, labels, and full body. It displays the initial queue on startup and then displays full details when a request is newly discovered or changed. The body is untrusted input and must be reviewed as such.
 
-Tray notifications remain informational. READY FOR SEND means review the Issue in Terminal 1 and then enter its number in Terminal 2. READY FOR PUBLISH means the attempt is ready for publication review; enter its number in Terminal 3. Clicking a notification should activate the corresponding existing tab when notification-to-tab activation is implemented; it must not launch a duplicate terminal.
+Tray notifications remain informational. READY FOR SEND means review the Issue in Terminal 1 and then enter its number in Terminal 2. READY FOR PUBLISH means the attempt is ready for publication review; enter its number in Terminal 3. Clicking READY FOR SEND activates Terminal 2 — Receive; clicking READY FOR PUBLISH activates Terminal 3 — Publish. The launcher creates a dedicated Windows Terminal window named OpenCode-Actions-Lab and creates the tabs in a fixed order (Watcher index 0, Receive index 1, Publish index 2). Windows Terminal's command-line focus operation targets a tab index rather than a tab title, so do not reorder these three tabs. A click focuses the existing tab and does not launch another terminal.
 
 Watcher remains read-only: no model calls, no execution, and no GitHub writes. It polls every 15 seconds. A transient GitHub query/network error is reported and retried on the next polling cycle.
 
