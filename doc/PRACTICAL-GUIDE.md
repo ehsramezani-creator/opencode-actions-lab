@@ -57,7 +57,7 @@ Also verify the fixed OpenCode CLI and inspect the available OpenCode models onc
 
 ```powershell
 $OpenCodeCli = Join-Path $env:APPDATA "ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
-& $OpenCodeCli models opencode
+& $OpenCodeCli models
 ```
 
 Confirm that the exact configured model `opencode/deepseek-v4.1-flash-free` is listed. This listing is a local availability/catalog check; it does **not** prove that the account can currently run the model, that quota remains, or that pricing and data-retention terms are unchanged.
