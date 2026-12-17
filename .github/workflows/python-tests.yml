@@ -1,0 +1,40 @@
+name: Python tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run Python unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out selected ref
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Verify test suite exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -d tests ]]; then
+            echo "::error::The repository has no tests/ directory. Add unittest files named test_*.py before running this workflow."
+            exit 1
+          fi
+          if ! find tests -type f -name 'test_*.py' -print -quit | grep -q .; then
+            echo "::error::No test_*.py files were found under tests/."
+            exit 1
+          fi
+      - name: Run standard-library unittest suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -m unittest discover -s tests -p "test_*.py" -v
