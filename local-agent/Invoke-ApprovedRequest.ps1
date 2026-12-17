@@ -12,7 +12,6 @@ $Utf8NoBom = [Text.UTF8Encoding]::new($false)
 $OutputEncoding = $Utf8NoBom
 $ExpectedRepo = "ehsramezani-creator/opencode-actions-lab"
 $RepoPath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd("\")
-$Model = "opencode/deepseek-v4.1-flash-free"
 $OpenCodeCli = "$env:APPDATA\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
 $TimeoutSeconds = 900
 $MaxTitleLength = 300
@@ -273,7 +272,6 @@ $StartInfo.RedirectStandardError = $true
 
     foreach ($Argument in @(
         "run", "--standalone", "--agent", "build",
-        "--model", $Model,
         "--title", "GitHub Issue #$IssueNumber review",
         $Prompt
     )) {
@@ -283,7 +281,7 @@ $StartInfo.RedirectStandardError = $true
     $Process = [System.Diagnostics.Process]::new()
     $Process.StartInfo = $StartInfo
 
-    Write-Host "`nSending to exact model: $Model" -ForegroundColor Cyan
+    Write-Host "`nStarting OpenCode with the model selected in its configuration." -ForegroundColor Cyan
     if (!$Process.Start()) { throw "Could not start OpenCode." }
     $ProcessStarted = $true
 
