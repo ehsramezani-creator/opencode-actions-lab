@@ -123,7 +123,7 @@ Keep **Terminal 1 — Watcher** open throughout the request workflow, including 
 - `READY FOR SEND`: a new or changed request is ready for user review.
 - `READY FOR PUBLISH`: an attempt has ended and its result is ready for publication review.
 
-Watcher only monitors; it neither runs the model nor publishes anything to GitHub. If Watcher cannot be started or stops unexpectedly, do not proceed with Runner until it is running again. Press `Ctrl+C` in **Terminal 1 — Watcher** to stop it after the workflow is finished. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
+Watcher only monitors; it neither runs the model nor publishes anything to GitHub. Its console output is intentionally concise: authentication is checked silently (credentials and token scopes are not printed), and each new or changed request shows only its Issue number, title, URL, and review status. The full Issue body is displayed by Runner in Terminal 2, where the user reviews it before entering `SEND`. READY FOR SEND and READY FOR PUBLISH tray notifications remain enabled. A transient GitHub query/network error may still appear as a warning; the Watcher retries on the next polling cycle. If Watcher cannot be started or stops unexpectedly, do not proceed with Runner until it is running again. Press `Ctrl+C` in **Terminal 1 — Watcher** to stop it after the workflow is finished. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
 
 ## 5. Review the Request and Run Runner with SEND
 
