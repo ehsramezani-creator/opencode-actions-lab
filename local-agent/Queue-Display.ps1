@@ -72,65 +72,11 @@ function Wait-ForQueueRefresh {
     Write-Host "Runner/Publisher output is preserved. Press N to refresh the queue, or Q to quit." -ForegroundColor Cyan
     while ($true) {
         $Key = [Console]::ReadKey($true)
-        if ($Key.KeyChar -match '^(?i:n)
-    param([Parameter(Mandatory)][string]$PromptText)
-    $Buffer = ""
-    $LastRefresh = [DateTime]::UtcNow
-    Show-QueueScreen -TypedText $Buffer
-    while ($true) {
-        if ([Console]::KeyAvailable) {
-            $Key = [Console]::ReadKey($true)
-            if ($Key.Key -eq [ConsoleKey]::Enter) { Write-Host ""; return $Buffer }
-            elseif ($Key.Key -eq [ConsoleKey]::Backspace) {
-                if ($Buffer.Length -gt 0) {
-                    $Buffer = $Buffer.Substring(0, $Buffer.Length - 1)
-                    Write-Host ([char]8 + " " + [char]8) -NoNewline
-                }
-            }
-            elseif (-not [char]::IsControl($Key.KeyChar)) {
-                $Buffer += $Key.KeyChar
-                Write-Host $Key.KeyChar -NoNewline
-            }
-        }
-        if (([DateTime]::UtcNow - $LastRefresh).TotalSeconds -ge $RefreshSeconds) {
-            Show-QueueScreen -TypedText $Buffer
-            $LastRefresh = [DateTime]::UtcNow
-        }
-        Start-Sleep -Milliseconds 100
-    }
-}
-) {
+        if ($Key.KeyChar -match '^(?i:n)$') {
             Write-Host "N"
             return $true
         }
-        if ($Key.KeyChar -match '^(?i:q)
-    param([Parameter(Mandatory)][string]$PromptText)
-    $Buffer = ""
-    $LastRefresh = [DateTime]::UtcNow
-    Show-QueueScreen -TypedText $Buffer
-    while ($true) {
-        if ([Console]::KeyAvailable) {
-            $Key = [Console]::ReadKey($true)
-            if ($Key.Key -eq [ConsoleKey]::Enter) { Write-Host ""; return $Buffer }
-            elseif ($Key.Key -eq [ConsoleKey]::Backspace) {
-                if ($Buffer.Length -gt 0) {
-                    $Buffer = $Buffer.Substring(0, $Buffer.Length - 1)
-                    Write-Host ([char]8 + " " + [char]8) -NoNewline
-                }
-            }
-            elseif (-not [char]::IsControl($Key.KeyChar)) {
-                $Buffer += $Key.KeyChar
-                Write-Host $Key.KeyChar -NoNewline
-            }
-        }
-        if (([DateTime]::UtcNow - $LastRefresh).TotalSeconds -ge $RefreshSeconds) {
-            Show-QueueScreen -TypedText $Buffer
-            $LastRefresh = [DateTime]::UtcNow
-        }
-        Start-Sleep -Milliseconds 100
-    }
-}
-) {
+        if ($Key.KeyChar -match '^(?i:q)$') {
             Write-Host "Q"
             return $false
         }
