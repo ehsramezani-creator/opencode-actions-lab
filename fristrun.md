@@ -134,7 +134,7 @@ if ($ParseFailures.Count) {
     $ParseFailures | Format-List
     throw "PowerShell syntax validation failed."
 }
-"PASS: all local-agent PowerShell files parse"
+"PASS: all required PowerShell files parse"
 ```
 
 **Pass when:** no required file is missing and every `local-agent\*.ps1` file passes the PowerShell parser. This is a static syntax check; it does not execute scripts or test a live model request.
@@ -159,7 +159,7 @@ The guard checks all of the following without making a model request or GitHub i
 - No active Windows managed registry configuration or higher-priority system configuration.
 - No unreviewed parent/project OpenCode configuration, instruction files, or global Agent/plugin/skill/command files.
 - Exact versioned native rules and matching security manifest.
-- The global config directory reported by opencode --standalone debug paths.
+- The global config directory reported by `opencode --standalone debug paths config`.
 - Effective build Agent permissions from opencode --standalone debug agents, plus the loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
 - No persisted project-scoped saved permission approvals, checked read-only through `opencode --standalone api permission.saved.list`. This API check briefly starts a private standalone server and the CLI closes it when the request finishes; no model is invoked.
 
@@ -205,8 +205,6 @@ if (@($VerifyResponse.data | Where-Object { $_.id -ceq $ApprovalId }).Count -ne 
 ```
 
 Then rerun the security guard. It must print `SECURITY_PREFLIGHT=PASS`. If other saved approvals remain, review them individually; do not bulk-delete them or weaken the project policy.
-
-The initial setup above is not a recurring manual setup task. Once the clone and local environment pass this checklist, do not repeat installation, authentication, or cleanup steps unless the relevant tool, account, machine configuration, or clone changes. The Runner still performs its own fail-closed security checks automatically before approval and immediately before model execution; those runtime checks are intentional and must not be disabled.
 
 If the guard fails, record NO-GO. Do not bypass the check, remove a deny rule, or substitute another configuration source. A configured global MCP server may still appear in the local configuration; the project policy must block its use. Existing saved approvals are not deleted; if any are found, the guard stops and requires manual review.
 
