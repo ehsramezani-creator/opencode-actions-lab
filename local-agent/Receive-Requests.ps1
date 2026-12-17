@@ -25,4 +25,8 @@ while ($true) {
         Write-Error -ErrorAction Continue "Runner failed for Issue #$($IssueNumber): $($_.Exception.Message)"
         Write-Host "Receiver remains active. Investigate the error before submitting another Issue." -ForegroundColor Yellow
     }
+    if (-not (Wait-ForQueueRefresh)) {
+        Write-Host "Receive loop stopped."
+        break
+    }
 }
