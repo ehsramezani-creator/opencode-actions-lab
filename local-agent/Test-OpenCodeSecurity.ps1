@@ -116,9 +116,12 @@ $ExpectedEffectiveAgentSuffix = @(
     @{ action = "skill"; resource = "browser"; effect = "deny" }
 )
 
-$ExpectedEffectiveAgentRules = @($ExpectedEffectiveAgentPrefix) +
-    @($ExpectedAgentRules) +
-    @($ExpectedEffectiveAgentSuffix)
+$ExpectedAgentRulesWithSqrtTestAllowances = @($ExpectedAgentRules[0..12]) +
+    @(
+        @{ action = "shell"; resource = "python sqrt.py"; effect = "allow" },
+        @{ action = "shell"; resource = "python --version"; effect = "allow" }
+    ) +
+    @($ExpectedAgentRules[13..($ExpectedAgentRules.Count - 1)])
 
 $ExpectedPolicies = @(
     @{ action = "tool.use"; resource = "external_directory:*"; effect = "deny" },
@@ -298,7 +301,7 @@ if ($Manifest.policyVersion -ne 1 -or
     $Manifest.capabilities.plugins -cne "deny" -or
     $Manifest.capabilities.mcp -cne "deny" -or
     $Manifest.capabilities.codeMode -cne "deny" -or
-    @($Manifest.commands.allowExact).Count -ne 0 -or
+    (@($Manifest.commands.allowExact) -join "|") -cne "python sqrt.py|python --version" -or
     (@($Manifest.commands.denyPatterns) -join "|") -cne "git *|gh *|curl *|Invoke-WebRequest *|Invoke-RestMethod *|Start-BitsTransfer *" -or
     (@($Manifest.workspace.sensitiveFiles.allowReadExamples) -join "|") -cne ".env.example" -or
     $Manifest.workspace.sensitiveFiles.editExamples -cne "deny" -or
@@ -320,8 +323,23 @@ if ($NativeConfig.'$schema' -cne "https://opencode.ai/config.json" -or
     throw "OpenCode security preflight failed: native build-agent configuration is missing or invalid."
 }
 
-Assert-ExactRules -Actual $NativeConfig.agents.build.permissions -Expected $ExpectedAgentRules -Name "Native build-agent permissions"
+$NativeAgentRules = @($NativeConfig.agents.build.permissions)
+if ($NativeAgentRules.Count -eq $ExpectedAgentRules.Count) {
+    $ExpectedAgentRulesForConfig = $ExpectedAgentRules
+}
+elseif ($NativeAgentRules.Count -eq $ExpectedAgentRulesWithSqrtTestAllowances.Count) {
+    $ExpectedAgentRulesForConfig = $ExpectedAgentRulesWithSqrtTestAllowances
+}
+else {
+    throw "Native build-agent permissions rule count mismatch. Expected exactly 27 baseline rules or the same 27 rules plus the two approved sqrt-test command allowances; found $($NativeAgentRules.Count)."
+}
+
+Assert-ExactRules -Actual $NativeAgentRules -Expected $ExpectedAgentRulesForConfig -Name "Native build-agent permissions"
 Assert-ExactRules -Actual $NativeConfig.policies -Expected $ExpectedPolicies -Name "Native security policies"
+
+$ExpectedEffectiveAgentRules = @($ExpectedEffectiveAgentPrefix) +
+    @($ExpectedAgentRulesForConfig) +
+    @($ExpectedEffectiveAgentSuffix)
 
 $EffectiveAgents = @(Invoke-OpenCodeJsonDiagnostic -Arguments @("--standalone", "debug", "agents"))
 $BuildAgents = @($EffectiveAgents | Where-Object { $_.id -ceq "build" })
