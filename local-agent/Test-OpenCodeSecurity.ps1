@@ -258,17 +258,16 @@ if ($VersionExitCode -ne 0 -or $VersionOutput -cne "opencode v2.5.1") {
     throw "OpenCode security preflight failed: exact OpenCode version 2.5.1 is required."
 }
 
-$GlobalConfigRoot = Join-Path $HOME ".config\\opencode"
 $PathsOutput = @(& $OpenCodeCli --standalone debug paths 2>&1)
 $PathsExitCode = $LASTEXITCODE
 if ($PathsExitCode -ne 0) {
     throw "OpenCode security preflight failed: global path diagnostics did not complete."
 }
-$ConfigPathLines = @($PathsOutput | Where-Object { [string]$_ -match '^\\s*config\\s+' })
+$ConfigPathLines = @($PathsOutput | Where-Object { [string]$_ -match '^\s*config\s+' })
 if ($ConfigPathLines.Count -ne 1) {
     throw "OpenCode security preflight failed: actual OpenCode config directory could not be identified."
 }
-$ReportedConfigRoot = ([string]$ConfigPathLines[0] -replace '^\\s*config\\s+', '').Trim()
+$ReportedConfigRoot = ([string]$ConfigPathLines[0] -replace '^\s*config\s+', '').Trim()
 if ([IO.Path]::GetFullPath($ReportedConfigRoot) -ine [IO.Path]::GetFullPath($GlobalConfigRoot)) {
     throw "OpenCode security preflight failed: OpenCode is using an unreviewed global config directory."
 }
