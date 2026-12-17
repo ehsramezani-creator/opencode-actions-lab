@@ -145,7 +145,7 @@ The guard checks all of the following without making a model request or GitHub i
 - Exact versioned native rules and matching security manifest.
 - The global config directory reported by opencode --standalone debug paths.
 - Effective build Agent permissions from opencode --standalone debug agents, plus the loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
-- No persisted project-scoped Allow always approvals, checked read-only through opencode --standalone api permission.saved.list.
+- No persisted project-scoped Allow always approvals, checked read-only through opencode --standalone api permission.saved.list. This API check briefly starts a private standalone server and the CLI closes it when the request finishes; no model is invoked.
 
 The effective policy permits workspace file reading/editing and code search, denies external-directory access and sensitive .env files (except read-only .env.example), asks before shell commands, and denies Git/GitHub CLI commands, common direct network commands, subagents, web tools, browser, Code Mode, MCP, plugins, and skills.
 
