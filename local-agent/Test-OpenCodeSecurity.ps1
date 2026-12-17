@@ -103,6 +103,23 @@ $ExpectedAgentRules = @(
     @{ action = "opencode_read_mcp_resource"; resource = "*"; effect = "deny" }
 )
 
+$ExpectedEffectiveAgentPrefix = @(
+    @{ action = "*"; resource = "*"; effect = "allow" },
+    @{ action = "read"; resource = "*.env"; effect = "ask" },
+    @{ action = "read"; resource = "*.env.*"; effect = "ask" },
+    @{ action = "read"; resource = "*.env.example"; effect = "allow" },
+    @{ action = "question"; resource = "*"; effect = "allow" }
+)
+
+$ExpectedEffectiveAgentSuffix = @(
+    @{ action = "browser"; resource = "*"; effect = "deny" },
+    @{ action = "skill"; resource = "browser"; effect = "deny" }
+)
+
+$ExpectedEffectiveAgentRules = @($ExpectedEffectiveAgentPrefix) +
+    @($ExpectedAgentRules) +
+    @($ExpectedEffectiveAgentSuffix)
+
 $ExpectedPolicies = @(
     @{ action = "tool.use"; resource = "external_directory:*"; effect = "deny" },
     @{ action = "tool.use"; resource = "shell:git *"; effect = "deny" },
@@ -312,11 +329,7 @@ if ($BuildAgents.Count -ne 1) {
     throw "OpenCode security preflight failed: effective build agent could not be identified uniquely."
 }
 $EffectiveBuildRules = @($BuildAgents[0].permissions)
-if ($EffectiveBuildRules.Count -lt $ExpectedAgentRules.Count) {
-    throw "OpenCode security preflight failed: effective build-agent permissions are incomplete."
-}
-$EffectiveBuildSuffix = @($EffectiveBuildRules | Select-Object -Last $ExpectedAgentRules.Count)
-Assert-ExactRules -Actual $EffectiveBuildSuffix -Expected $ExpectedAgentRules -Name "Effective build-agent permission suffix"
+Assert-ExactRules -Actual $EffectiveBuildRules -Expected $ExpectedEffectiveAgentRules -Name "Complete effective build-agent permissions"
 
 $EffectiveConfig = @(Invoke-OpenCodeJsonDiagnostic -Arguments @("--standalone", "debug", "config"))
 $ConfigDocuments = @($EffectiveConfig | Where-Object { $_.type -eq "document" })
