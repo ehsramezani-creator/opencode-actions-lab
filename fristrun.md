@@ -120,9 +120,20 @@ if ($ParseFailures.Count) {
 
 **Pass when:** no required file is missing and every `local-agent\*.ps1` file passes the PowerShell parser. This is a static syntax check; it does not execute scripts or test a live model request.
 
-## Step 6 — Review Local Machine Configuration
+## Step 6 — Review Local Machine Configuration and Effective Permissions
 
-A fresh clone does not reproduce machine-specific OpenCode settings or permission rules. Before considering the machine ready, inspect the local OpenCode configuration and confirm that its permissions match the project's intended restrictions.
+This is a required preflight step. A fresh clone does not reproduce machine-specific OpenCode settings or permission rules. Inspect the configuration sources that can affect this OpenCode installation, including user/global, project, agent-specific, and managed settings where applicable. Review the effective configuration rather than assuming that one file contains every active rule.
+
+Confirm these behavioral restrictions for the Local Agent workflow:
+
+- File access and edits remain limited to the intended repository workspace; access to external directories is denied or requires explicit approval.
+- Reading and editing within the workspace are permitted only as intended by the project workflow. Sensitive environment files (including .env variants) remain denied.
+- Shell/command execution requires approval by default. Only narrowly scoped, non-mutating inspection commands may be pre-approved.
+- Git write operations (including commit, push, and merge) are denied; OpenCode must not publish to GitHub.
+- Subagents, web access, skills, plugins, and MCP tools are denied unless a specific capability is explicitly required and separately reviewed for this workflow.
+- No broad allow rule, saved approval, agent override, or managed setting silently weakens these restrictions.
+
+Use the permission terminology and configuration behavior supported by the installed OpenCode version; this checklist specifies the required behavior, not a version-specific JSON syntax. If the effective rules cannot be identified or any restriction cannot be confirmed, record **NO-GO**. A connected MCP server or an existing executable only proves that the integration is available; it does not prove that its use is permitted or appropriately restricted.
 
 Do not copy credentials, local configuration, state, or logs into the repository. For the security model and component responsibilities, see [Technical Overview](doc/TOOL-OVERVIEW.md).
 
@@ -136,7 +147,7 @@ Mark this preflight **GO** only if every required step above passes:
 - [ ] The exact configured model is listed and the required CLI options are available.
 - [ ] Current provider access, pricing, quota, and data terms have been checked.
 - [ ] Required repository files are present and all Local Agent PowerShell files parse.
-- [ ] Local OpenCode configuration and permission policy have been reviewed.
+- [ ] Effective local OpenCode configuration and permissions have been reviewed against every required restriction in Step 6.
 
 If any required item fails or cannot be verified, record **NO-GO** and do not start Runner. Passing this checklist is only an initial environment check; it is not a model execution test or authorization to execute a request.
 
