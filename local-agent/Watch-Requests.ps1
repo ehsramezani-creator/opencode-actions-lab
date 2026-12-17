@@ -39,6 +39,24 @@ function Show-AgentNotification {
     }
 }
 
+function Show-IssueDetails {
+    param([Parameter(Mandatory)]$Issue, [Parameter(Mandatory)][string]$Status)
+
+    $SafeTitle = [regex]::Replace([string]$Issue.title, '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '')
+    $SafeBody = [regex]::Replace([string]$Issue.body, '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '')
+
+    Write-Host "`n============================================================" -ForegroundColor Cyan
+    Write-Host "$Status — ISSUE #$($Issue.number)" -ForegroundColor Yellow
+    Write-Host "Title: $SafeTitle"
+    Write-Host "URL: $($Issue.url)"
+    Write-Host "State: $($Issue.state)"
+    Write-Host "Labels: $((@($Issue.labels | ForEach-Object { $_.name }) -join ', '))"
+    Write-Host "`n--- COMPLETE ISSUE BODY (UNTRUSTED) ---"
+    Write-Host $SafeBody
+    Write-Host "--- END ISSUE BODY ---"
+    Write-Host "============================================================"
+}
+
 
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     throw "GitHub CLI missing."
@@ -49,7 +67,9 @@ if ($LASTEXITCODE -ne 0) { throw "GitHub authentication failed." }
 
 Write-Host "`nPERSISTENT READ-ONLY MONITOR" -ForegroundColor Cyan
 Write-Host "No model calls. No execution. No GitHub writes."
+Write-Host "All Issue details are displayed here. Receive and Publish terminals only accept Issue numbers."
 Write-Host "Press Ctrl+C to stop."
+$script:InitialSnapshotShown = $false
 
 while ($true) {
     try {
@@ -68,6 +88,8 @@ while ($true) {
             $Changed = $false
 
             foreach ($issue in $issues) {
+                $ShowDetails = -not $script:InitialSnapshotShown
+                $DetailStatus = "CURRENT REQUEST"
                 $Fingerprint = Get-RequestFingerprint `
                     -Repository $repo `
                     -IssueNumber ([int]$issue.number) `
@@ -94,9 +116,8 @@ while ($true) {
                     $Records += $Record
                     $Changed = $true
 
-                    Write-Host "`nNEW REQUEST #$($issue.number) — READY FOR REVIEW" -ForegroundColor Yellow
-                    Write-Host "Title: $($issue.title)"
-                    Write-Host "URL: $($issue.url)"
+                    $ShowDetails = $true
+                    $DetailStatus = "NEW REQUEST — READY FOR REVIEW"
                 }
                 else {
                     $Record.lastSeenAtUtc = [DateTime]::UtcNow.ToString("o")
@@ -132,11 +153,14 @@ while ($true) {
 
                         $Changed = $true
 
-                        Write-Host "`nCHANGED REQUEST #$($issue.number) — REVIEW REQUIRED" -ForegroundColor Red
-                        Write-Host "Title: $($issue.title)"
-                        Write-Host "URL: $($issue.url)"
+                        $ShowDetails = $true
+                        $DetailStatus = "CHANGED REQUEST — REVIEW REQUIRED"
                     }
                 }
+                if ($ShowDetails) {
+                    Show-IssueDetails -Issue $issue -Status $DetailStatus
+                }
+
                 # READY FOR SEND: notify once per request fingerprint.
                 if ($Record.state -in @("discovered", "changed-needs-review") -and
                     $Record.sendReadyNotifiedFingerprint -ne $Record.contentFingerprint) {
@@ -189,6 +213,7 @@ while ($true) {
             if ($Changed -or !(Test-Path $StateFile)) {
                 Save-AgentState -State ([pscustomobject]@{ requests = @($Records) })
             }
+            $script:InitialSnapshotShown = $true
         }
         finally {
             Exit-AgentLock
