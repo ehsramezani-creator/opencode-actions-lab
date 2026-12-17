@@ -139,12 +139,12 @@ Pass only when the command completes and prints:
 The guard checks all of the following without making a model request or GitHub issue/comment write:
 
 - Exact OpenCode CLI version 2.5.1.
-- No OPENCODE_CONFIG, OPENCODE_CONFIG_DIR, or OPENCODE_CONFIG_CONTENT environment override.
+- No OPENCODE_CONFIG, OPENCODE_CONFIG_DIR, OPENCODE_CONFIG_CONTENT, or XDG_CONFIG_HOME environment override.
 - No active Windows managed registry configuration or higher-priority system configuration.
 - No unreviewed parent/project OpenCode configuration, instruction files, or global Agent/plugin/skill/command files.
 - Exact versioned native rules and matching security manifest.
-- Effective build Agent permissions from opencode --standalone debug agents.
-- Loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
+- The global config directory reported by opencode --standalone debug paths.
+- Effective build Agent permissions from opencode --standalone debug agents, plus the loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
 
 The effective policy permits workspace file reading/editing and code search, denies external-directory access and sensitive .env files (except read-only .env.example), asks before shell commands, and denies Git/GitHub CLI commands, common direct network commands, subagents, web tools, browser, Code Mode, MCP, plugins, and skills.
 
