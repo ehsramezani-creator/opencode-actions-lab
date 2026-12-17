@@ -7,8 +7,8 @@ Last updated: 2026-12-16
 ## New task — activate the OpenCode security preflight
 
 - [ ] Update the test clone from the security-enabled `mini` branch and confirm its working tree is clean before pulling.
-- [ ] Run `tests/Test-OpenCodeSecurity-Policy.ps1` and the isolated Runner test.
-- [ ] Run `local-agent/Test-OpenCodeSecurity.ps1` against the pinned OpenCode 2.5.1 CLI. This is a no-model, no-issue-write diagnostic.
+- [ ] Run `tests/Test-OpenCodeSecurity-Policy.ps1` and `tests/Test-Runner-Isolated.ps1` from a main-branch checkout (the minimal mini branch intentionally does not carry the test suite).
+- [ ] Run `local-agent/Test-OpenCodeSecurity.ps1` against the pinned OpenCode 2.5.1 CLI from the updated mini clone. It checks the effective project permissions and saved approvals using read-only diagnostics; no model or issue/comment write occurs.
 - [ ] Require `SECURITY_PREFLIGHT=PASS`. If the guard fails, preserve the output and keep Runner at **NO-GO**; do not bypass or weaken the guard.
 - [ ] Keep shell-bypass resistance and provider-internal model fallback recorded as **NOT VERIFIED**. The new policy is not an OS sandbox.
 

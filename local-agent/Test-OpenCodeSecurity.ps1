@@ -289,6 +289,7 @@ if ($Manifest.policyVersion -ne 1 -or
     $Manifest.enforcement.failureMode -cne "deny" -or
     $Manifest.enforcement.nativeConfig -cne "opencode.jsonc" -or
     $Manifest.enforcement.runnerGuard -cne "local-agent/Test-OpenCodeSecurity.ps1" -or
+    (@($Manifest.enforcement.verification) -join "|") -cne "opencode --standalone debug paths|opencode --standalone debug agents|opencode --standalone debug config|opencode --standalone api permission.saved.list" -or
     $Manifest.workspace.externalDirectories -cne "deny" -or
     $Manifest.workspace.sensitiveFiles.default -cne "deny" -or
     $Manifest.commands.default -cne "ask" -or
@@ -348,6 +349,18 @@ if ($ProjectDocuments.Count -ne 1) {
 }
 
 Assert-ExactRules -Actual $ProjectDocuments[0].info.policies -Expected $ExpectedPolicies -Name "Loaded project policies"
+
+$SavedPermissionResponse = Invoke-OpenCodeJsonDiagnostic -Arguments @(
+    "--standalone", "api", "permission.saved.list", "--param", "location[directory]=$RepoPath"
+)
+if ($null -eq $SavedPermissionResponse -or
+    $null -eq $SavedPermissionResponse.PSObject.Properties["data"]) {
+    throw "OpenCode security preflight failed: saved project permissions could not be inspected."
+}
+$SavedPermissionRows = @($SavedPermissionResponse.data)
+if ($SavedPermissionRows.Count -gt 0) {
+    throw "OpenCode security preflight failed: persistent project-level saved approvals exist; review them before execution."
+}
 
 $SensitiveSections = @(
     "agents", "agent", "permissions", "permission",

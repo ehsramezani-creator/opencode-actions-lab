@@ -124,6 +124,9 @@ foreach ($RequiredGuardPattern in @(
     'agents',
     'config',
     'SECURITY_PREFLIGHT=PASS',
+    'permission.saved.list',
+    'location[directory]',
+    'persistent project-level saved approvals',
     '--standalone'
 )) {
     if ($GuardText -notmatch [regex]::Escape($RequiredGuardPattern)) {
