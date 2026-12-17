@@ -25,7 +25,7 @@ Use exactly two separate **PowerShell 7** windows for the complete local workflo
 - **Terminal 1 — Watcher:** dedicated to running `Watch-Requests.ps1`. Keep it open and do not use it for Runner or Publisher commands.
 - **Terminal 2 — Runner / Publisher:** used for repository checks, Runner, reviewing execution output, Publisher, and recovery when needed. OpenCode is launched by Runner; it does not require a third terminal.
 
-At the beginning of **each practical workflow**, open both PowerShell 7 windows. In both windows, enter the repository clone. For this setup, the local clone path is:
+At the beginning of each **work session/day** (which may contain many practical requests), open both PowerShell 7 windows. Keep these same two windows available for all requests during that session. In both windows, enter the repository clone. For this setup, the local clone path is:
 
 ```powershell
 Set-Location "C:\Users\ehsra\Documents\GitHub\opencode-actions-lab"
@@ -37,11 +37,13 @@ Then, immediately start Watcher in **Terminal 1 — Watcher**:
 pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
 ```
 
-Keep Terminal 1 running and leave it open throughout the workflow. Use **Terminal 2 — Runner / Publisher** for all remaining commands. Starting Watcher here is part of the first operational stage for every practical request; it is not a one-time installation step. Do not configure automatic Windows sign-in startup or a Scheduled Task. If the clone is moved, update the path in both terminals to its actual location.
+Keep Terminal 1 running and leave it open while processing multiple requests during the work session. Use **Terminal 2 — Runner / Publisher** for all remaining commands. Start Watcher once at the beginning of the work session, not once per Issue. If it stops, restart it before continuing. Do not configure automatic Windows sign-in startup or a Scheduled Task. If the clone is moved, update the path in both terminals to its actual location.
 
-## 2. Check the Current Work Context
+## 2. Work-Session Startup Checks (Once Per Day)
 
-The repository location was already set in **Terminal 2 — Runner / Publisher** during Stage 1. Do not repeat `Set-Location` here. Run only these checks in Terminal 2:
+Run these checks in **Terminal 2 — Runner / Publisher** once at the beginning of the work session/day, before the first Issue. Do not repeat them for every request during the same session.
+
+The repository location was already set in Terminal 2 during Stage 1. Do not repeat `Set-Location` here.
 
 ```powershell
 git branch --show-current
@@ -49,7 +51,22 @@ git remote get-url origin
 git status --short
 ```
 
-Confirm the intended clone and `mini` branch. Review `git status --short` so existing local changes are known and preserved.
+Confirm that the clone is the intended repository, the branch is `mini`, and the origin is `https://github.com/ehsramezani-creator/opencode-actions-lab.git`. Review and preserve any existing local changes. Record the initial status as the day's baseline.
+
+Also verify the fixed OpenCode CLI and inspect the available OpenCode models once at the beginning of the work session/day:
+
+```powershell
+$OpenCodeCli = Join-Path $env:APPDATA "ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
+& $OpenCodeCli models opencode --verbose
+```
+
+Confirm that the exact configured model `opencode/deepseek-v4.1-flash-free` is listed. This listing is a local availability/catalog check; it does **not** prove that the account can currently run the model, that quota remains, or that pricing and data-retention terms are unchanged.
+
+Do not repeat the branch, remote, status, CLI-path, or model-listing checks for each Issue during the same work session. Repeat only the relevant check if the computer/account, clone, branch, remote, CLI installation/version, provider configuration, or model configuration changes, or if a related runtime error occurs. Check `git status --short` again when you need to audit changes made during the session, before treating the worktree as unchanged, or before a Git operation.
+
+**Before the first actual model execution of each work session/day:** verify current account/model access, input/output pricing, available quota/rate limits, and data-retention terms. Do not assume a previous day's verification or stored credentials guarantee current access or free service. During the day, recheck quota/access when a rate-limit, quota, billing, or authentication warning occurs, or when provider/account/model conditions change. Do not substitute another model; stop if the required current conditions cannot be verified.
+
+Runner's automatic Security Guard checks remain required for every request at their designated runtime checkpoints; these are not replaced by the once-per-day startup checks.
 
 ## 3. Create a Request in GitHub
 
@@ -99,7 +116,7 @@ This is the standard conversation-starting and workflow-initiation draft. Descri
 
 ## 4. Start Watcher (Required Before Runner)
 
-Watcher must have been started in **Stage 1 — Prerequisites and One-Time Setup** for the current practical workflow. Before proceeding, ChatGPT must wait for the user to confirm that **Terminal 1 — Watcher** is still running. Do not start a second Watcher instance here.
+Watcher must have been started in **Stage 1 — Prerequisites and One-Time Setup** for the current work session. It may monitor multiple Issues during that session. Before the first Runner execution, ChatGPT must wait for the user to confirm that **Terminal 1 — Watcher** is running. For later requests in the same session, confirm that the existing Watcher is still running; do not start a second instance.
 
 Keep **Terminal 1 — Watcher** open throughout the request workflow, including execution and publication review. Watcher checks the queue every 15 seconds and may display these notifications:
 
@@ -290,10 +307,17 @@ is only a manually triggered check that installs and verifies a specified OpenCo
 
 The actual workflow described in this guide is performed by manually running the PowerShell scripts on the Windows computer.
 
-## 14. Short Checklist for Each Run
+## 14. Work-Session Startup and Per-Request Checklists
 
-- [ ] The clone, branch, and existing local changes have been reviewed.
-- [ ] Current exact-model access, pricing, quota/rate limits, and data-retention terms have been checked.
+### Once at the beginning of each work session/day
+
+- [ ] The intended clone, `mini` branch, origin URL, and initial local changes have been checked.
+- [ ] The fixed OpenCode CLI path and exact model listing have been checked.
+- [ ] Current exact-model/account access, pricing, available quota/rate limits, and data-retention terms have been checked before the first model execution.
+
+### For each Issue/request
+
+- [ ] Watcher is running (reuse the same instance during the work session).
 - [ ] Runner's automatic runtime security checks passed.
 - [ ] The Issue is open and has the `opencode:ready` label.
 - [ ] The Issue text, scope, and stop conditions are precise and contain no secrets.
