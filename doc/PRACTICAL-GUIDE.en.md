@@ -15,10 +15,9 @@ The following must be available on the computer where OpenCode will run:
 Current Runner values:
 
 - CLI path: `$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
-- Exact model: `opencode/deepseek-v4.1-flash-free`
 - Execution timeout: 900 seconds
 
-**Important:** Do not guess the model name or CLI path, and do not substitute another model. Before every model run, verify that the CLI and exact model exist, that input and output are explicitly priced at zero, and check availability, rate limits, and data-retention terms. The values above are settings recorded in the code; they do not guarantee that the service is still free or available. If the exact model cannot be verified, stop.
+**Important:** The Local Agent does not select or pin a specific model. The Runner does not force a model argument on the CLI; OpenCode uses the default/selected model in its local configuration. To change providers or models, change the selection in OpenCode; the tool code does not need to change. Confirm that the selected model is available and review its pricing, quotas, and data-retention terms. If OpenCode cannot run the configured model, execution fails; the Local Agent does not choose a substitute.
 
 ## 2. Open the Repository and Perform Initial Checks
 
@@ -242,7 +241,7 @@ After recovery, the state becomes `interrupted-needs-review`. This script neithe
 | Condition | Action |
 |---|---|
 | GitHub CLI is not authenticated | Fix GitHub CLI authentication; do not continue until it succeeds. |
-| OpenCode CLI cannot be found | Check the CLI installation/path; do not substitute another model or path without authorization. |
+| OpenCode CLI cannot be found | Check the CLI installation/path. Model selection is managed in OpenCode configuration, not in the Local Agent. |
 | Issue is closed or lacks the label | Correct the Issue in GitHub and review it again. |
 | Issue changed after SEND | Approval was rejected; review the new version from the beginning. |
 | Runner ends with an error or timeout | Inspect the result file and State; do not claim success. |
@@ -282,7 +281,7 @@ The actual workflow described in this guide is performed by manually running the
 ## 14. Short Checklist for Each Run
 
 - [ ] GitHub CLI is authenticated and OpenCode CLI is present.
-- [ ] The exact model and current service terms have been checked.
+- [ ] The intended model is selected in OpenCode and available; its pricing and service terms have been reviewed.
 - [ ] The Issue is open and has the `opencode:ready` label.
 - [ ] The Issue text, scope, and stop conditions are precise and contain no secrets.
 - [ ] Runner displayed the Issue details and the user explicitly entered `SEND`.
