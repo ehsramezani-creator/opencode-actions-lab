@@ -42,7 +42,7 @@ Terminal 1 runs:
 pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
 ```
 
-Terminal 2 runs Receive-Requests.ps1; Terminal 3 runs Publish-Requests.ps1. All three tabs start in the repository root. Both receiver scripts load `local-agent/Queue-Display.ps1`, which reads the local State file without writing to it or calling GitHub. Its 60-second refresh clears and redraws only the waiting screen; it preserves typed input. During Runner or Publisher execution, their normal output is not cleared or overwritten.
+Terminal 2 runs Receive-Requests.ps1; Terminal 3 runs Publish-Requests.ps1. All three tabs start in the repository root. Both receiver scripts load `local-agent/Queue-Display.ps1`, which reads the local State file without writing to it or calling GitHub. Its 60-second refresh clears and redraws only the waiting screen; it preserves typed input. During Runner or Publisher execution, their normal output is not cleared or overwritten. After each Runner/Publisher operation returns, the terminal preserves all operation output and waits for a single key: press `N` to refresh and return to the queue (no Enter required), or `Q` to stop the loop. Other keys are ignored.
 
 Keep all three tabs open for the work session. Do not start duplicate Watcher, Receive, or Publish loops. Type Q at the Receive or Publish number prompt to stop that loop; use Ctrl+C in Terminal 1 to stop Watcher. Do not close a tab while its Runner or Publisher operation is active.
 
@@ -124,7 +124,7 @@ SEND
 
 The full Issue body is not printed again in Terminal 2; use the details already displayed in Terminal 1 to review the request. Runner still displays the fingerprint and the approval prompt. If the Issue is wrong, changed, ambiguous, or out of scope, do not enter SEND.
 
-After SEND, Runner re-fetches the Issue and rejects approval if its title, body, state, or required label changed. It then repeats the required runtime Security Guard checks and executes only the configured exact model. The Receive loop returns to its Issue-number prompt after Runner completes, is cancelled, or reports an error. Investigate errors before submitting another Issue.
+After SEND, Runner re-fetches the Issue and rejects approval if its title, body, state, or required label changed. It then repeats the required runtime Security Guard checks and executes only the configured exact model. After Runner completes, is cancelled, or reports an error, Terminal 2 preserves the full output and waits for `N` (refresh queue and continue) or `Q` (stop); no automatic screen clear occurs during this pause. Investigate errors before submitting another Issue.
 
 SEND authorizes execution of that reviewed request only. It does not authorize GitHub publication or Git operations.
 
@@ -170,7 +170,7 @@ Any other input cancels publication. After approval, Publisher rechecks the Issu
 Published and verified: <GitHub comment URL>
 ```
 
-The Publish loop returns to its number prompt after successful publication or cancellation. Once Publisher records `publishedAttemptId` matching the current `attemptId`, that Issue is excluded from the Publish queue on its next 60-second refresh. On any Publisher error, Terminal 3 stops rather than accepting another Issue number; investigate the error before restarting it. An error or an unverified/uncertain publication is not treated as published and must remain under investigation. If read-back fails after a comment was created, inspect the existing comment independently and do not publish the same Issue again.
+After Publisher returns successfully or publication is cancelled, Terminal 3 preserves the complete output and waits for `N` (refresh queue and continue) or `Q` (stop); no automatic screen clear occurs during this pause. Once Publisher records `publishedAttemptId` matching the current `attemptId`, that Issue is excluded from the Publish queue on the next refresh. On any Publisher error, Terminal 3 preserves the error output and waits for `N` or `Q`; either key then stops the loop rather than accepting another Issue number. Investigate the error and publication state before restarting it. An error or an unverified/uncertain publication is not treated as published and must remain under investigation. If read-back fails after a comment was created, inspect the existing comment independently and do not publish the same Issue again.
 
 PUBLISH authorizes one result comment on the same Issue only; it does not authorize commit, push, merge, or publication of project files.
 
