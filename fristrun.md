@@ -84,6 +84,8 @@ Run:
 
 A listed model is not proof of provider access, successful execution, zero cost, available quota, or acceptable data terms. Confirm those current service conditions before any actual run. See [Practical Operating Guide](doc/PRACTICAL-GUIDE.md) for operational requirements. Do not substitute another model.
 
+You may inspect locally stored provider credentials without making a model request by running `& $OpenCodeCli auth list`. A provider shown as `stored` means only that authentication data is saved locally; it does not verify that the credentials are valid, that this specific model is accessible, or that quota is available. Treat provider access and quota as **UNVERIFIED** unless independently confirmed. Do not send a test prompt merely to make this checklist pass; if confirmation would require a model request, keep the preflight at **NO-GO / PROVIDER ACCESS UNVERIFIED** until an explicitly approved execution is appropriate.
+
 ## Step 5 — Verify Required Files and PowerShell Syntax
 
 From the repository root, run:
