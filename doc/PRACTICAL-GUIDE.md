@@ -120,7 +120,9 @@ The repository location was already set in **Terminal 2 — Runner / Publisher**
 pwsh -NoProfile -File .\\local-agent\\Invoke-ApprovedRequest.ps1 -IssueNumber 123
 ```
 
-Runner displays:
+Runner first executes the Security Preflight. **If the preflight fails, stop immediately:** do not enter `SEND`, do not retry Runner, and do not start OpenCode. Preserve the complete error output and investigate the policy/configuration mismatch before another attempt. Do not weaken or bypass the Security Guard, and do not modify `opencode.jsonc` merely to make the count check pass; any policy change must be reviewed and explicitly authorized first.
+
+Only after the Security Preflight passes does Runner display:
 
 - Repository and Issue number
 - Request fingerprint
@@ -256,6 +258,7 @@ After recovery, the state becomes `interrupted-needs-review`. This script neithe
 |---|---|
 | GitHub CLI is not authenticated | Fix GitHub CLI authentication; do not continue until it succeeds. |
 | OpenCode CLI cannot be found | Check the CLI installation/path; do not substitute another model or path without authorization. |
+| Security Preflight reports a native build-agent permissions rule-count mismatch (for example, expected 27 but found 29) | Stop before `SEND`. Do not rerun Runner or edit `opencode.jsonc` to silence the check. Preserve the error and inspect the approved security policy/configuration discrepancy; resume only after the Security Guard passes. |
 | Issue is closed or lacks the label | Correct the Issue in GitHub and review it again. |
 | Issue changed after SEND | Approval was rejected; review the new version from the beginning. |
 | Runner ends with an error or timeout | Inspect the result file and State; do not claim success. |
