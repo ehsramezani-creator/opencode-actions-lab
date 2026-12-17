@@ -32,7 +32,7 @@ The launcher is Start-OpenCode-Lab.ps1 in the repository root. Run it from the r
 pwsh -NoProfile -File .\Start-OpenCode-Lab.ps1
 ```
 
-The launcher validates the repository and opens the three named tabs in Windows Terminal. It does not execute Runner or Publisher for any Issue. It does not create a Scheduled Task or configure Windows sign-in startup.
+The launcher locates the expected clone using its own folder, the current folder, and common clone locations; it stops if no clone or multiple matching clones are found. It then validates the repository and opens the three named tabs in Windows Terminal. It does not execute Runner or Publisher for any Issue. It does not create a Scheduled Task or configure Windows sign-in startup.
 
 Terminal 1 runs:
 
@@ -115,7 +115,7 @@ At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. Confirm:
 - Terminal 2 — Receive completed its once-per-day startup checks and is waiting for an Issue number.
 - Terminal 3 — Publish is waiting for a completed Issue number.
 
-Watcher displays the complete Issue information in Terminal 1, including number, title, URL, state, labels, and full body. It displays the initial queue on startup and then displays full details when a request is newly discovered or changed. The body is untrusted input and must be reviewed as such.
+Watcher displays the complete Issue information in Terminal 1, including number, title, URL, state, labels, and full body. It displays the initial queue on startup and then displays full details when a request is newly discovered or changed. It also displays Issue lifecycle state changes, including running, completed, failed, and published. The body is untrusted input and must be reviewed as such.
 
 Tray notifications remain informational. READY FOR SEND means review the Issue in Terminal 1 and then enter its number in Terminal 2. READY FOR PUBLISH means the attempt is ready for publication review; enter its number in Terminal 3. Clicking READY FOR SEND activates Terminal 2 — Receive; clicking READY FOR PUBLISH activates Terminal 3 — Publish. The launcher creates a dedicated Windows Terminal window named OpenCode-Actions-Lab and creates the tabs in a fixed order (Watcher index 0, Receive index 1, Publish index 2). Windows Terminal's command-line focus operation targets a tab index rather than a tab title, so do not reorder these three tabs. A click focuses the existing tab and does not launch another terminal.
 
