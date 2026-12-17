@@ -16,7 +16,7 @@ while ($true) {
         Write-Host "Publisher returned for Issue #$IssueNumber. Waiting for another number." -ForegroundColor Green
     }
     catch {
-        Write-Error -ErrorAction Continue "Publisher failed for Issue #$IssueNumber: $($_.Exception.Message)"
+        Write-Error -ErrorAction Continue "Publisher failed for Issue #${IssueNumber}: $($_.Exception.Message)"
         Write-Host "Publisher receiver remains active. Investigate before submitting another Issue." -ForegroundColor Yellow
     }
 }
