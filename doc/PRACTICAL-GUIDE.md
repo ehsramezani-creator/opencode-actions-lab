@@ -25,13 +25,19 @@ Use exactly two separate **PowerShell 7** windows for the complete local workflo
 - **Terminal 1 — Watcher:** dedicated to running `Watch-Requests.ps1`. Keep it open and do not use it for Runner or Publisher commands.
 - **Terminal 2 — Runner / Publisher:** used for repository checks, Runner, reviewing execution output, Publisher, and recovery when needed. OpenCode is launched by Runner; it does not require a third terminal.
 
-Before the first practical request on this computer, open both PowerShell 7 windows. In each window, enter the prepared repository clone:
+At the beginning of **each practical workflow**, open both PowerShell 7 windows. In both windows, enter the repository clone. For this setup, the local clone path is:
 
 ```powershell
-Set-Location "$HOME\\opencode-actions-lab"
+Set-Location "C:\Users\ehsra\Documents\GitHub\opencode-actions-lab"
 ```
 
-Keep both windows available. Start Watcher only in Terminal 1 and run all other workflow commands in Terminal 2. Do not configure automatic Windows sign-in startup or a Scheduled Task; Watcher is started manually for each workflow. If the clone is not located at `$HOME\\opencode-actions-lab`, use its actual local path in both terminals.
+Then, immediately start Watcher in **Terminal 1 — Watcher**:
+
+```powershell
+pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
+```
+
+Keep Terminal 1 running and leave it open throughout the workflow. Use **Terminal 2 — Runner / Publisher** for all remaining commands. Starting Watcher here is part of the first operational stage for every practical request; it is not a one-time installation step. Do not configure automatic Windows sign-in startup or a Scheduled Task. If the clone is moved, update the path in both terminals to its actual location.
 
 ## 2. Open the Repository and Check the Current Work Context
 
@@ -97,14 +103,7 @@ This is the standard conversation-starting and workflow-initiation draft. Descri
 
 ## 4. Start Watcher (Required Before Runner)
 
-Starting Watcher is a mandatory step for every practical request. It must be running before ChatGPT gives the user the Runner command and before the user starts the Runner or enters `SEND`. ChatGPT must wait for the user to confirm that Watcher is running before proceeding to the Runner instructions.
-
-In **Terminal 1 — Watcher** (the dedicated first PowerShell window):
-
-```powershell
-Set-Location "$HOME\\opencode-actions-lab"
-pwsh -NoProfile -File .\\local-agent\\Watch-Requests.ps1
-```
+Watcher must have been started in **Stage 1 — Prerequisites and One-Time Setup** for the current practical workflow. Before proceeding, ChatGPT must wait for the user to confirm that **Terminal 1 — Watcher** is still running. Do not start a second Watcher instance here.
 
 Keep **Terminal 1 — Watcher** open throughout the request workflow, including execution and publication review. Watcher checks the queue every 15 seconds and may display these notifications:
 
