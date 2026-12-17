@@ -100,13 +100,15 @@ After preparing the program description, send the following draft to ChatGPT and
 
 This is the standard conversation-starting and workflow-initiation draft. Describe the program’s technical requirements and acceptance criteria precisely in the program description. `SEND` and `PUBLISH` remain separate approvals; neither may be performed automatically.
 
-## 4. Start and Use the Three Persistent Terminals
+## 4. Start the Work Session and Confirm All Three Terminals
 
-At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. Confirm:
+**This is one operational step: start the launcher and confirm that all three terminals are ready.** At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. The launcher opens the three tabs; verify their ready states as part of this same step:
 
 - Terminal 1 — Watcher is polling GitHub.
-- Terminal 2 — Receive is waiting directly for an Issue number.
-- Terminal 3 — Publish is waiting for a completed Issue number.
+- Terminal 2 — Receive is showing its queue and waiting for an Issue number.
+- Terminal 3 — Publish is showing its queue and waiting for a completed Issue number.
+
+Do not treat this confirmation as a separate stage, and do not proceed if any tab failed to start. No Issue is executed or published during this startup step.
 
 Watcher displays complete Issue details (number, title, URL, state, labels, and full body) only while an Issue is awaiting review in `discovered` or `changed-needs-review`. It clears and redraws the screen only when the pending-review queue changes, so Issues that have moved to `running` after SEND disappear from the current display. Completed, failed, and published lifecycle states are not printed there. If an Issue changes while its attempt is running, Watcher leaves the active attempt untouched and defers review; after the attempt ends, a changed request can return to the review display as `changed-needs-review`. The Issue body is untrusted input and must be reviewed as such.
 
@@ -257,7 +259,7 @@ The actual workflow described in this guide is performed by manually running the
 
 ### Once at the beginning of each work session/day
 
-- [ ] The three-tab launcher opened Terminal 1 — Watcher, Terminal 2 — Receive, and Terminal 3 — Publish.
+- [ ] **Single startup step completed:** ran the three-tab launcher once and confirmed Terminal 1 — Watcher is polling, Terminal 2 — Receive is waiting for an Issue number, and Terminal 3 — Publish is waiting for a completed Issue number.
 
 ### Before each actual model execution
 
