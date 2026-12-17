@@ -253,7 +253,7 @@ The Python test workflow:
 - Executes the repository's test code, so only run it on a ref whose test files you trust.
 - Does not test uncommitted files that exist only on the Windows computer. The code and tests must first be present on the selected GitHub ref.
 
-To run it, open **Actions → Python tests → Run workflow**, select the intended branch/ref, and start the workflow manually. Review the run and its logs; a successful workflow means the discovered tests passed, not that the entire application is correct.
+The workflow file is currently committed on the `mini` branch. GitHub only enables `workflow_dispatch` for workflows present on the repository's default branch (`main`), so this workflow must first be reviewed and merged/copied to `main` before it can be started manually from the Actions tab. The current `mini` branch does not yet contain a `tests/` directory; add trusted `unittest` files under `tests/` before expecting a passing run. Once enabled, open **Actions → Python tests → Run workflow**, select the intended branch/ref, and start it manually. Review the run and its logs; a successful workflow means the discovered tests passed, not that the entire application is correct.
 
 This is a separate test stage. The Local Agent lifecycle and its SEND/PUBLISH approvals remain unchanged; this workflow does not replace them.
 
