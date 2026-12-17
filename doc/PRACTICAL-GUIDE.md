@@ -2,40 +2,37 @@
 
 This guide explains the operational workflow, from preparing the computer through retrieving and publishing a result. Commands are written for PowerShell on Windows.
 
-## 1. Prerequisites
+## 1. Prerequisites and One-Time Setup
 
-The following must be available on the computer where OpenCode will run:
+**If the initial setup for this clone has already been completed successfully according to [First-Run Repository Preflight](../fristrun.md), do not repeat those steps for each practical request.** Tool installation, initial GitHub CLI authentication, verification of the fixed OpenCode CLI path/version, repository-file checks, and the initial Security Preflight belong to the one-time setup for that clone and computer.
 
-- Windows and PowerShell; the environment has previously been used with PowerShell 7.7.1.
-- Git and a local clone of `ehsramezani-creator/opencode-actions-lab`.
-- GitHub CLI, authenticated as an account with access to the repository.
-- OpenCode CLI installed at the path expected by Runner.
-- Network access to GitHub and the model service.
+If you create a fresh clone, change computers or accounts, modify a relevant tool or configuration, or a runtime control reports a failure, return to [First-Run Repository Preflight](../fristrun.md) and repeat only the checks relevant to that change or failure.
 
-Current Runner values:
+Current fixed Runner values (reference only; they are not instructions to repeat setup):
 
 - CLI path: `$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
 - Exact model: `opencode/deepseek-v4.1-flash-free`
 - Execution timeout: 900 seconds
 
-**Important:** Do not guess the model name or CLI path, and do not substitute another model. Before every model run, verify that the CLI and exact model exist, that input and output are explicitly priced at zero, and check availability, rate limits, and data-retention terms. The values above are settings recorded in the code; they do not guarantee that the service is still free or available. If the exact model cannot be verified, stop.
+**Required before every actual model run:** Check current access to the exact model, input/output pricing, quota/rate limits, and data-retention terms. A successful first-run check or locally stored credentials do not guarantee current provider access or that the service remains free. Do not substitute another model; stop if current conditions cannot be verified.
 
-## 2. Open the Repository and Perform Initial Checks
+Runner automatically invokes the Security Guard at its designated runtime checkpoints. Do not bypass these controls or confuse them with one-time installation and setup tasks.
 
-Open a PowerShell window:
+## 2. Open the Repository and Check the Current Work Context
+
+For each practical task, open PowerShell and enter the prepared clone:
 
 ```powershell
 Set-Location "$HOME\\opencode-actions-lab"
 
-gh --version
-gh auth status
-
-$cli = "$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe"
-Test-Path $cli
-& $cli --version
+git branch --show-current
+git remote get-url origin
+git status --short
 ```
 
-If `gh auth status` is unsuccessful, complete GitHub CLI authentication first. If `Test-Path` returns `False` or the CLI does not run, do not start Runner; reconcile the installation or CLI path with the actual environment.
+Confirm that you are in the intended clone and on the expected `mini` branch. Review `git status --short` so existing local changes are known and are not mistaken for changes made by the new task.
+
+**This is not a request to reinstall or reauthenticate.** Under normal conditions, you do not need to rerun `gh auth login`, recheck PowerShell/Git versions, or manually reinstall and re-verify OpenCode CLI for every request. If Runner reports a GitHub authentication failure, or an execution control reports that the CLI is unavailable/invalid, stop and troubleshoot only that failed prerequisite by following `fristrun.md`.
 
 ## 3. Create a Request in GitHub
 
@@ -281,8 +278,9 @@ The actual workflow described in this guide is performed by manually running the
 
 ## 14. Short Checklist for Each Run
 
-- [ ] GitHub CLI is authenticated and OpenCode CLI is present.
-- [ ] The exact model and current service terms have been checked.
+- [ ] The clone, branch, and existing local changes have been reviewed.
+- [ ] Current exact-model access, pricing, quota/rate limits, and data-retention terms have been checked.
+- [ ] Runner's automatic runtime security checks passed.
 - [ ] The Issue is open and has the `opencode:ready` label.
 - [ ] The Issue text, scope, and stop conditions are precise and contain no secrets.
 - [ ] Runner displayed the Issue details and the user explicitly entered `SEND`.
