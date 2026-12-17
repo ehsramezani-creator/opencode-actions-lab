@@ -12,13 +12,14 @@ foreach ($Path in @($WatcherScript, $ReceiveScript, $PublishLoopScript)) { if (!
 $WindowsTerminal = Get-Command "wt.exe" -ErrorAction SilentlyContinue
 if (!$WindowsTerminal) { throw "Windows Terminal (wt.exe) was not found. Install or enable Windows Terminal, then retry." }
 $Arguments = @(
-    "new-tab", "--title", "Terminal 1 — Watcher", "--startingDirectory", $RepoPath,
+    "-w", "OpenCode-Actions-Lab",
+    "new-tab", "--title", "Terminal 1 — Watcher", "--suppressApplicationTitle", "--startingDirectory", $RepoPath,
     "pwsh", "-NoProfile", "-NoExit", "-File", $WatcherScript,
     ";",
-    "new-tab", "--title", "Terminal 2 — Receive", "--startingDirectory", $RepoPath,
+    "new-tab", "--title", "Terminal 2 — Receive", "--suppressApplicationTitle", "--startingDirectory", $RepoPath,
     "pwsh", "-NoProfile", "-NoExit", "-File", $ReceiveScript,
     ";",
-    "new-tab", "--title", "Terminal 3 — Publish", "--startingDirectory", $RepoPath,
+    "new-tab", "--title", "Terminal 3 — Publish", "--suppressApplicationTitle", "--startingDirectory", $RepoPath,
     "pwsh", "-NoProfile", "-NoExit", "-File", $PublishLoopScript
 )
 Write-Host "Opening three Windows Terminal tabs for: $RepoPath" -ForegroundColor Cyan
