@@ -1,7 +1,9 @@
 param(
     [Parameter(Mandatory)]
     [ValidateRange(1,2147483647)]
-    [int]$IssueNumber
+    [int]$IssueNumber,
+
+    [switch]$HideIssueDetails
 )
 
 $ErrorActionPreference = "Stop"
@@ -180,20 +182,26 @@ finally { Exit-AgentLock }
 $SafeTitle = [regex]::Replace([string]$Issue.title, '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '')
 $SafeBody = [regex]::Replace([string]$Issue.body, '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]', '')
 
-Write-Host "`n=== REQUEST REVIEW ===" -ForegroundColor Cyan
-Write-Host "Repository: $ExpectedRepo"
-Write-Host "Issue: #$IssueNumber"
-Write-Host "Fingerprint: $Fingerprint"
-Write-Host "Title: $SafeTitle"
-Write-Host "URL: $($Issue.url)"
-Write-Host "`n--- UNTRUSTED ISSUE BODY ---"
-Write-Host $SafeBody
+if (-not $HideIssueDetails) {
+    Write-Host "`n=== REQUEST REVIEW ===" -ForegroundColor Cyan
+    Write-Host "Repository: $ExpectedRepo"
+    Write-Host "Issue: #$IssueNumber"
+    Write-Host "Fingerprint: $Fingerprint"
+    Write-Host "Title: $SafeTitle"
+    Write-Host "URL: $($Issue.url)"
+    Write-Host "`n--- UNTRUSTED ISSUE BODY ---"
+    Write-Host $SafeBody
+}
+else {
+    Write-Host "`nIssue #$IssueNumber details are displayed in Terminal 1 — Watcher." -ForegroundColor Cyan
+    Write-Host "Fingerprint: $Fingerprint"
+}
 
 $Approval = Read-Host "`nType exact SEND to approve this fingerprint"
 if ($Approval -cne "SEND") {
     Write-Audit "approval" "cancelled"
     Write-Host "Cancelled. No model request sent."
-    exit 0
+    return
 }
 
 # Re-fetch from GitHub after approval; reject any content change.
