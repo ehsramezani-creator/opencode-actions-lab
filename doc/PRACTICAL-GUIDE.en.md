@@ -1,0 +1,268 @@
+# OpenCode Actions Lab — Practical Operating Guide
+
+This guide explains the operational workflow, from preparing the computer through retrieving and publishing a result. Commands are written for PowerShell on Windows.
+
+## 1. Prerequisites
+
+The following must be available on the computer where OpenCode will run:
+
+- Windows and PowerShell; the environment has previously been used with PowerShell 7.7.1.
+- Git and a local clone of `ehsramezani-creator/opencode-actions-lab`.
+- GitHub CLI, authenticated as an account with access to the repository.
+- OpenCode CLI installed at the path expected by Runner.
+- Network access to GitHub and the model service.
+
+Current Runner values:
+
+- CLI path: `$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
+- Exact model: `opencode/deepseek-v4.1-flash-free`
+- Execution timeout: 900 seconds
+
+**Important:** Do not guess the model name or CLI path, and do not substitute another model. Before every model run, verify that the CLI and exact model exist, that input and output are explicitly priced at zero, and check availability, rate limits, and data-retention terms. The values above are settings recorded in the code; they do not guarantee that the service is still free or available. If the exact model cannot be verified, stop.
+
+## 2. Open the Repository and Perform Initial Checks
+
+Open a PowerShell window:
+
+```powershell
+Set-Location "$HOME\\opencode-actions-lab"
+
+gh --version
+gh auth status
+
+$cli = "$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe"
+Test-Path $cli
+& $cli --version
+```
+
+If `gh auth status` is unsuccessful, complete GitHub CLI authentication first. If `Test-Path` returns `False` or the CLI does not run, do not start Runner; reconcile the installation or CLI path with the actual environment.
+
+## 3. Create a Request in GitHub
+
+Create a new GitHub Issue in `ehsramezani-creator/opencode-actions-lab` and add this label:
+
+```text
+opencode:ready
+```
+
+The request body must be clear and bounded and should specify at least:
+
+1. The objective and expected deliverable.
+2. The permitted repository and file/folder scope.
+3. Whether creating or editing files is allowed.
+4. Whether build, test, or other commands may be run.
+5. Prohibited actions, such as accessing secrets, environment files, external paths, the network, or performing Git operations.
+6. Success criteria and stop conditions.
+7. An explicit statement that OpenCode must not publish the result to GitHub.
+
+Do not put passwords, tokens, private keys, or confidential information in the Issue. After creating it, note the Issue number and confirm that the Issue is open and has the exact `opencode:ready` label.
+
+## 4. Start Watcher (Optional, for Monitoring and Notifications)
+
+Watcher is not required to run Runner, but it is useful for seeing new requests and receiving notifications. In a separate PowerShell window:
+
+```powershell
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Watch-Requests.ps1
+```
+
+Keep this window open. Watcher checks the queue every 15 seconds and may display these notifications:
+
+- `READY FOR SEND`: a new or changed request is ready for user review.
+- `READY FOR PUBLISH`: an attempt has ended and its result is ready for publication review.
+
+Watcher only monitors; it neither runs the model nor publishes anything to GitHub. Press `Ctrl+C` in that window to stop it. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
+
+## 5. Review the Request and Run Runner with SEND
+
+In another PowerShell window, run the command from the repository root. Replace the example number with the actual Issue number:
+
+```powershell
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Invoke-ApprovedRequest.ps1 -IssueNumber 123
+```
+
+Runner displays:
+
+- Repository and Issue number
+- Request fingerprint
+- Issue title and URL
+- Full Issue body, marked as untrusted input
+
+Read everything carefully. In particular, verify the Issue number, repository, objective, change scope, and prohibited actions.
+
+If the request is wrong or ambiguous, do not enter the approval phrase. To start execution, type this exact text:
+
+```text
+SEND
+```
+
+Any other input cancels execution. After approval, Runner retrieves the Issue from GitHub again. If its title, body, state, or label has changed, approval is rejected.
+
+**SEND authorizes execution of that reviewed request only. It does not authorize result publication or commit/push/merge.**
+
+## 6. Monitor OpenCode and Inspect Output Files
+
+During execution:
+
+- Standard output and standard error are displayed in the Runner window with the labels `STDOUT` and `STDERR`.
+- The Live Output file is written incrementally.
+- State records the Issue number, attempt ID, PID, and live-output path.
+- Runner waits for at most 900 seconds and then attempts to clean up the OpenCode process and its child processes.
+
+Default data paths:
+
+```text
+State:
+%USERPROFILE%\\opencode-actions-lab-state\\requests.json
+
+Audit:
+%USERPROFILE%\\opencode-actions-lab-logs\\audit.jsonl
+
+Live output:
+%USERPROFILE%\\opencode-actions-lab-logs\\issue-<ISSUE>-<ATTEMPT>.live.txt
+
+Final result:
+%USERPROFILE%\\opencode-actions-lab-logs\\issue-<ISSUE>-<ATTEMPT>.txt
+```
+
+The exact result-file path is displayed by Runner. Use that path; do not guess the attempt identifier.
+
+When execution ends, the state should be `completed` or `failed`. `completed` means the process exited with code zero; it does not by itself guarantee that the content is correct. Inspect the result file:
+
+```powershell
+Get-Content "<EXACT_RESULT_FILE_PATH>" -Raw
+```
+
+Check that:
+
+1. The Issue number and Attempt ID are correct.
+2. The exit code is zero, if success was expected.
+3. The output matches the request objective.
+4. Any errors in Standard Error have been reviewed.
+5. No out-of-scope changes or prohibited operations occurred.
+
+If the result file is incomplete, inconsistent, or missing, do not publish it. If execution failed, investigate the cause first. Publisher can also summarize a failed attempt, but publishing a failure still requires separate approval.
+
+## 7. Review and Publish the Result with PUBLISH
+
+Only after reviewing the result file, run Publisher for the same Issue number:
+
+```powershell
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Publish-ExecutionResult.ps1 -IssueNumber 123
+```
+
+Publisher checks the request, fingerprint, attempt, and result file, then displays a redacted summary. Read the proposed text in full and ensure that it contains no confidential information or out-of-scope content.
+
+To publish, type this exact text:
+
+```text
+PUBLISH
+```
+
+Any other input cancels publication. After approval, Publisher rechecks the Issue, creates one comment, and reads that comment back from GitHub to verify its content. The expected success message is:
+
+```text
+Published and verified: <GitHub comment URL>
+```
+
+If that attempt has already been published, Publisher should report `Already published` rather than creating a duplicate comment.
+
+**PUBLISH authorizes one result comment on the same Issue only; it does not authorize commit, push, merge, or publication of project files.**
+
+## 8. Independently Retrieve the Result in ChatGPT
+
+After receiving `Published and verified`, provide the Issue number or URL to ChatGPT and ask it to retrieve the Issue comments from GitHub.
+
+Check that:
+
+- Exactly one result comment exists for the intended attempt.
+- The comment marker, Issue number, and Attempt ID are correct.
+- The status and result summary match the local result file and Publisher output.
+- The comment ID and URL match Publisher's success message.
+
+Publisher's read-back verification and ChatGPT's independent retrieval are two separate checks.
+
+## 9. If the Request Changes
+
+If the Issue title or body changes after it has been recorded in State, its SHA-256 fingerprint changes and its state becomes `changed-needs-review`. In that case:
+
+1. Read the new Issue text in GitHub.
+2. Confirm that the change was intentional and is approved by you.
+3. Run Runner again so it displays the updated request.
+4. Only after reviewing it fully, enter `SEND` for that new version.
+
+Approval for the previous version is not valid for the changed request. While an attempt is active, Watcher does not interfere with it; it defers review of the change until the attempt ends.
+
+## 10. Recover an Interrupted Execution
+
+If the terminal was closed or execution was interrupted and State remains `running`, first investigate the process status. To record recovery:
+
+```powershell
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Recover-InterruptedRequest.ps1 -IssueNumber 123
+```
+
+If the main process is still active, the recovery script rejects the operation. It also stops if process identity cannot be verified. Only after confirming that the main process is no longer active will it request this exact text:
+
+```text
+RECOVER
+```
+
+After recovery, the state becomes `interrupted-needs-review`. This script neither reruns the model nor writes anything to GitHub. It does not terminate an active process.
+
+## 11. Important Errors and Correct Responses
+
+| Condition | Action |
+|---|---|
+| GitHub CLI is not authenticated | Fix GitHub CLI authentication; do not continue until it succeeds. |
+| OpenCode CLI cannot be found | Check the CLI installation/path; do not substitute another model or path without authorization. |
+| Issue is closed or lacks the label | Correct the Issue in GitHub and review it again. |
+| Issue changed after SEND | Approval was rejected; review the new version from the beginning. |
+| Runner ends with an error or timeout | Inspect the result file and State; do not claim success. |
+| Result is incomplete or out of scope | Do not enter PUBLISH. |
+| Publisher fails before creating a comment | Investigate and correct the cause; do not bypass controls. |
+| Comment was created but read-back failed | **Stop. Do not run Publisher again or create a second comment.** Inspect the existing comment independently in GitHub. |
+| State is locked or another process is active | Do not start a parallel run; inspect the process and lock state. |
+
+## 12. Local Data and New Clones
+
+These paths are outside the repository and specific to the computer:
+
+- `$HOME\\opencode-actions-lab-state`
+- `$HOME\\opencode-actions-lab-logs`
+
+A new clone does not automatically receive State, Logs, GitHub credentials, local OpenCode settings, or computer-specific files. Do not copy this data without review, and never commit credentials to the repository.
+
+Do not use destructive commands such as `git reset --hard`, `git clean -fd`, or pull/rebase on a working tree containing unreviewed local changes.
+
+## 13. GitHub Actions Scope
+
+The workflow below:
+
+```text
+.github/workflows/opencode-install-check.yml
+```
+
+is only a manually triggered check that installs and verifies a specified OpenCode CLI version on a Linux GitHub Actions runner. This workflow:
+
+- Does not connect to the Windows computer.
+- Does not run the Local Agent.
+- Does not forward an Issue to local OpenCode.
+- Does not publish the result of a local execution.
+
+The actual workflow described in this guide is performed by manually running the PowerShell scripts on the Windows computer.
+
+## 14. Short Checklist for Each Run
+
+- [ ] GitHub CLI is authenticated and OpenCode CLI is present.
+- [ ] The exact model and current service terms have been checked.
+- [ ] The Issue is open and has the `opencode:ready` label.
+- [ ] The Issue text, scope, and stop conditions are precise and contain no secrets.
+- [ ] Runner displayed the Issue details and the user explicitly entered `SEND`.
+- [ ] OpenCode execution ended and the result file was reviewed.
+- [ ] The Publisher summary was reviewed and the user separately entered `PUBLISH`.
+- [ ] The comment URL was received and the result was independently checked in GitHub/ChatGPT.
+
+For architecture and security boundaries, see the [Technical Overview](TOOL-OVERVIEW.en.md).
