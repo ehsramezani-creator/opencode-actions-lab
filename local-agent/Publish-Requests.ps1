@@ -35,3 +35,4 @@ while ($true) {
         Write-Warning "Terminal 3 stopped after the Publisher error. Restart only after investigating the publication state."
         break
     }
+}
