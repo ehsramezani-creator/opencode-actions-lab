@@ -24,7 +24,9 @@ Use exactly three tabs in one Windows Terminal window, all running PowerShell 7:
 
 - **Terminal 1 — Watcher:** monitors GitHub and displays the complete details of every new, changed, or currently open queued Issue. It is read-only.
 - **Terminal 2 — Receive:** runs Receive-Requests.ps1. It starts directly at the Issue-number prompt and invokes Runner when a number is entered. Runner's full Issue details are suppressed here because they are displayed in Terminal 1. The exact SEND approval remains manual.
+  While waiting for input, it displays the read-only Receive queue from local State and refreshes the screen every 60 seconds. It lists only `discovered` and `changed-needs-review` requests. The refresh preserves any partially typed Issue number.
 - **Terminal 3 — Publish:** runs Publish-Requests.ps1. It repeatedly asks only for the number of a completed Issue and invokes Publisher. Publisher still displays the redacted publication summary and requires the exact manual PUBLISH approval.
+  While waiting for input, it displays the read-only publication queue from local State and refreshes every 60 seconds. It lists only `completed` or `failed` attempts whose current attempt has not been recorded as published. Completed attempts are listed only when their result artifact exists. After successful publication is recorded in State, that attempt disappears from the next queue refresh. Failed or unverified publication attempts remain visible.
 
 The launcher is Start-OpenCode-Lab.ps1 in the repository root. Run it from the repository clone:
 
@@ -40,7 +42,7 @@ Terminal 1 runs:
 pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
 ```
 
-Terminal 2 runs Receive-Requests.ps1; Terminal 3 runs Publish-Requests.ps1. All three tabs start in the repository root.
+Terminal 2 runs Receive-Requests.ps1; Terminal 3 runs Publish-Requests.ps1. All three tabs start in the repository root. Both receiver scripts load `local-agent/Queue-Display.ps1`, which reads the local State file without writing to it or calling GitHub. Its 60-second refresh clears and redraws only the waiting screen; it preserves typed input. During Runner or Publisher execution, their normal output is not cleared or overwritten.
 
 Keep all three tabs open for the work session. Do not start duplicate Watcher, Receive, or Publish loops. Type Q at the Receive or Publish number prompt to stop that loop; use Ctrl+C in Terminal 1 to stop Watcher. Do not close a tab while its Runner or Publisher operation is active.
 
@@ -170,7 +172,7 @@ Any other input cancels publication. After approval, Publisher rechecks the Issu
 Published and verified: <GitHub comment URL>
 ```
 
-The Publish loop returns to its number prompt after successful publication or cancellation. On any Publisher error, Terminal 3 stops rather than accepting another Issue number; investigate the error before restarting it. If read-back fails after a comment was created, inspect the existing comment independently and do not publish the same Issue again.
+The Publish loop returns to its number prompt after successful publication or cancellation. Once Publisher records `publishedAttemptId` matching the current `attemptId`, that Issue is excluded from the Publish queue on its next 60-second refresh. On any Publisher error, Terminal 3 stops rather than accepting another Issue number; investigate the error before restarting it. An error or an unverified/uncertain publication is not treated as published and must remain under investigation. If read-back fails after a comment was created, inspect the existing comment independently and do not publish the same Issue again.
 
 PUBLISH authorizes one result comment on the same Issue only; it does not authorize commit, push, merge, or publication of project files.
 
