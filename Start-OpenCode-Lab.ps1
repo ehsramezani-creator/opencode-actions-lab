@@ -46,7 +46,9 @@ $Arguments = @(
     "pwsh", "-NoProfile", "-NoExit", "-File", $ReceiveScript,
     ";",
     "new-tab", "--title", "Terminal 3 — Publish", "--suppressApplicationTitle", "--startingDirectory", $RepoPath,
-    "pwsh", "-NoProfile", "-NoExit", "-File", $PublishLoopScript
+    "pwsh", "-NoProfile", "-NoExit", "-File", $PublishLoopScript,
+    ";",
+    "focus-tab", "-t", "0"
 )
 Write-Host "Opening three Windows Terminal tabs for: $RepoPath" -ForegroundColor Cyan
 & $WindowsTerminal.Source @Arguments
