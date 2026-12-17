@@ -133,8 +133,8 @@ if (Test-Path $Publisher) {
 if ($null -ne $ConfigObject) {
     $PermissionJson = $ConfigObject.agents.build.permissions | ConvertTo-Json -Depth 10 -Compress
     $PolicyJson = $ConfigObject.policies | ConvertTo-Json -Depth 10 -Compress
-    $StaticOk = (Test-Contains $PermissionJson '"action":"\\*"') -and
-        (Test-Contains $PermissionJson '"resource":"\\*"') -and
+    $StaticOk = (Test-Contains $PermissionJson '"action":"\*"') -and
+        (Test-Contains $PermissionJson '"resource":"\*"') -and
         (Test-Contains $PermissionJson '"effect":"deny"') -and
         (Test-Contains $PermissionJson '"action":"shell"') -and
         (Test-Contains $PermissionJson '"effect":"ask"') -and
