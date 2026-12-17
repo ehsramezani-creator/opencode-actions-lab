@@ -153,6 +153,7 @@ while ($true) {
                         # Do not invalidate the active attempt while its process is running.
                         if ($Record.state -eq "running") {
                             Write-Host "ISSUE CHANGED WHILE RUNNING — review after completion." -ForegroundColor Yellow
+                            Show-IssueDetails -Issue $issue -Status "ISSUE CHANGED WHILE RUNNING — REVIEW AFTER COMPLETION"
                             continue
                         }
 
@@ -249,6 +250,9 @@ while ($true) {
         Exit-AgentLock
     }
 
-    Start-Sleep -Seconds $pollSeconds
+    for ($Tick = 0; $Tick -lt ($pollSeconds * 10); $Tick++) {
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 100
+    }
 }
 
