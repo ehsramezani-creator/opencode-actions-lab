@@ -300,3 +300,25 @@ The captured execution trace also contains `Glob "*"` with 17 matches. This is b
 The recorded run used Python 3.14.7. Representative successful outputs included `4 → 2.0`, `2.25 → 1.5`, `0 → 0.0`, and `1e308 → 1e+154`. Negative, non-numeric, empty, non-finite, overflow, and EOF inputs were reported as errors; the execution report states invalid cases returned exit code 1.
 
 This records the observed run; it does not replace review of the current local files or working-tree status after execution.
+
+## 16. Recent Recorded Runs — 18 December 2026
+
+These entries record the observed Runner and Publisher outcomes. A `completed` Runner state and a verified GitHub comment do not, by themselves, prove that every requested test or acceptance criterion passed.
+
+### Issue #38 — Python Square Root Calculator
+
+- Runner completed with exit code 0 and created `sqrt.py`.
+- The requested runtime checks for positive values, zero, a fractional value, a negative value, and non-numeric input were not executed: the non-interactive permission gate rejected the shell request.
+- The execution report described a manual logic trace; this is not a substitute for running those tests.
+- The result was separately approved for publication. Publisher reported **Published and verified**.
+- Published result: [Issue #38 execution comment](https://github.com/ehsramezani-creator/opencode-actions-lab/issues/38#issuecomment-7823188518).
+
+### Issue #7 — Restricted OpenCode Workspace Access
+
+- Runner completed with exit code 0, without timeout. Attempt ID: `12a3dafc-c4c1-49ba-8499-343fa8002879`.
+- Created `local-agent/workspace-access-probe.md` with the exact requested content. The execution summary reported no other files modified.
+- The allowlisted command `Write-Output "Restricted shell access verified."` was rejected by the non-interactive permission gate. It was not retried; therefore, the shell-access probe did **not** pass.
+- The result was separately approved for publication. Publisher reported **Published and verified**.
+- Published result: [Issue #7 execution comment](https://github.com/ehsramezani-creator/opencode-actions-lab/issues/7#issuecomment-7823260741).
+
+**Interpretation:** Issue #7 confirms file creation within the reported workspace scope, but does not confirm successful shell execution. Issue #38 confirms creation of the calculator file, but its listed runtime cases remain unverified. Do not mark either test set as passed until the required commands are actually executed and their outputs reviewed.
