@@ -155,6 +155,45 @@ Security limitation: this is OpenCode policy enforcement, not an operating-syste
 
 This step does not authorize SEND, start Runner, or execute a model.
 
+### Handling Persistent Project-Level Saved Approvals
+
+The guard checks saved OpenCode permissions for this project. This is intentional: an old `Allow always` decision can survive a configuration change and weaken the reviewed policy.
+
+Inspect saved approvals read-only:
+
+```powershell
+$SavedPermissions = & $OpenCodeCli --standalone api `
+    --param "location[directory]=$((Get-Location).Path)" `
+    permission.saved.list 2>&1
+
+$SavedPermissions
+```
+
+Review every returned record, including its `id`, `action`, `resource`, and project association. Do not assume that every record is safe or obsolete. Do not remove approvals automatically or in bulk.
+
+If a record is not acceptable for this project, decide explicitly whether it should be removed. Only after that decision, remove the specific reviewed ID:
+
+```powershell
+$ApprovalId = "PASTE_THE_REVIEWED_ID_HERE"
+
+& $OpenCodeCli --standalone api --param "id=$ApprovalId" permission.saved.remove
+if ($LASTEXITCODE -ne 0) {
+    throw "Could not remove the specified saved approval."
+}
+
+$Remaining = & $OpenCodeCli --standalone api `
+    --param "location[directory]=$((Get-Location).Path)" `
+    permission.saved.list 2>&1
+
+$Result = ($Remaining | Out-String | ConvertFrom-Json)
+if (@($Result.data | Where-Object { $_.id -eq $ApprovalId }).Count -ne 0) {
+    throw "The saved approval still exists."
+}
+"Saved approval removal verified."
+```
+
+Replace the placeholder only with the ID you reviewed and decided to remove. If you do not authorize removal, stop and keep the preflight at NO-GO. Never remove a record merely to make the guard pass. After reviewing/removing the specific record, rerun Step 6. A clean result is an empty `data` array and then `SECURITY_PREFLIGHT=PASS`.
+
 ## Step 7 — Record the Preflight Decision
 
 Mark this preflight **GO** only if every required step above passes:
