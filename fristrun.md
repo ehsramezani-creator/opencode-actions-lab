@@ -65,6 +65,8 @@ Get-Command opencode -ErrorAction SilentlyContinue | Select-Object Name, Source
 
 If the expected executable is missing or cannot run, stop. Do not silently substitute another path or version.
 
+**Important distinction:** `.github/workflows/opencode-install-check.yml` is a separate GitHub Actions workflow. It currently installs `@opencode/cli@2.2.6` on an Ubuntu runner; it does not install, update, or validate the Windows Desktop CLI used by the Local Agent. The Local Agent requirement remains the pinned Windows executable above, at version `2.5.1`. Do not use the workflow's version as a substitute for the local requirement.
+
 ## Step 4 — Verify the Configured Model and CLI Interface
 
 The model identifier currently configured by this branch is:
