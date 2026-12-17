@@ -22,7 +22,7 @@ Runner automatically invokes the Security Guard at its designated runtime checkp
 
 Use exactly three tabs in one Windows Terminal window, all running PowerShell 7:
 
-- **Terminal 1 — Watcher:** monitors GitHub and displays the complete details of every new, changed, or currently open queued Issue. It is read-only.
+- **Terminal 1 — Watcher:** monitors GitHub but displays complete details only for Issues awaiting review (`discovered` or `changed-needs-review`). Once SEND starts an attempt, the Issue disappears from this window; completed, failed, and published work is handled by the Receive/Publish terminals and is not retained in the Watcher display. It is read-only.
 - **Terminal 2 — Receive:** runs Receive-Requests.ps1. It starts directly at the Issue-number prompt and invokes Runner when a number is entered. Runner's full Issue details are suppressed here because they are displayed in Terminal 1. The exact SEND approval remains manual.
   While waiting for input, it displays the read-only Receive queue from local State and refreshes the screen every 60 seconds. It lists only `discovered` and `changed-needs-review` requests. The refresh preserves any partially typed Issue number.
 - **Terminal 3 — Publish:** runs Publish-Requests.ps1. It repeatedly asks only for the number of a completed Issue and invokes Publisher. Publisher still displays the redacted publication summary and requires the exact manual PUBLISH approval.
@@ -108,11 +108,9 @@ At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. Confirm:
 - Terminal 2 — Receive is waiting directly for an Issue number.
 - Terminal 3 — Publish is waiting for a completed Issue number.
 
-Watcher displays the complete Issue information in Terminal 1, including number, title, URL, state, labels, and full body. It displays the initial queue on startup and then displays full details when a request is newly discovered or changed. It also displays Issue lifecycle state changes, including running, completed, failed, and published. The body is untrusted input and must be reviewed as such.
+Watcher displays complete Issue details (number, title, URL, state, labels, and full body) only while an Issue is awaiting review in `discovered` or `changed-needs-review`. On startup, it displays only those pending review items. After an Issue enters `running` following SEND, it disappears from the Watcher display; completed, failed, and published lifecycle states are not printed there. If an Issue changes while its attempt is running, Watcher leaves the active attempt untouched and defers review; after the attempt ends, a changed request can return to the review display as `changed-needs-review`. The Issue body is untrusted input and must be reviewed as such.
 
-Tray notifications remain informational. READY FOR SEND means review the Issue in Terminal 1 and then enter its number in Terminal 2. READY FOR PUBLISH means the attempt is ready for publication review; enter its number in Terminal 3. Clicking READY FOR SEND activates Terminal 2 — Receive; clicking READY FOR PUBLISH activates Terminal 3 — Publish. The launcher creates a dedicated Windows Terminal window named OpenCode-Actions-Lab and creates the tabs in a fixed order (Watcher index 0, Receive index 1, Publish index 2). Windows Terminal's command-line focus operation targets a tab index rather than a tab title, so do not reorder these three tabs. A click focuses the existing tab and does not launch another terminal.
-
-Watcher remains read-only: no model calls, no execution, and no GitHub writes. It polls every 15 seconds. A transient GitHub query/network error is reported and retried on the next polling cycle.
+Windows notifications are not used. All operational queues and prompts are visible in the three terminal tabs. The launcher creates a dedicated Windows Terminal window named OpenCode-Actions-Lab and creates the tabs in a fixed order (Watcher index 0, Receive index 1, Publish index 2). Watcher remains read-only: no model calls, no execution, and no GitHub writes. It polls every 15 seconds. A transient GitHub query/network error is reported and retried on the next polling cycle.
 
 ## 5. Receive an Issue and Run Runner with SEND
 
@@ -191,7 +189,7 @@ Publisher's read-back verification and ChatGPT's independent retrieval are two s
 
 ## 9. If the Request Changes
 
-If the Issue title or body changes after it has been recorded in State, its SHA-256 fingerprint changes and its state becomes changed-needs-review. Watcher displays the complete changed Issue in Terminal 1 and sends READY FOR SEND again.
+If the Issue title or body changes after it has been recorded in State, its SHA-256 fingerprint changes and its state becomes changed-needs-review. Watcher displays the complete changed Issue in Terminal 1 for review. No Windows notification is sent.
 
 1. Read the changed Issue in Terminal 1.
 2. Confirm that the change was intentional and approved by you.
