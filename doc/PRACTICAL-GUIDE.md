@@ -211,9 +211,9 @@ Approval for the previous version is not valid for the changed request. While an
 
 If Terminal 2 — Receive was closed or execution was interrupted and State remains running, first investigate the process status. Reopen the three-tab launcher only after confirming that no duplicate Runner or Watcher process is active. In Terminal 2 — Receive, run:
 
-\`\`\`powershell
+```powershell
 pwsh -NoProfile -File .\local-agent\Recover-InterruptedRequest.ps1 -IssueNumber 123
-\`\`\`
+```
 
 Replace 123 with the actual Issue number. If the main process is still active, the recovery script rejects the operation. It also stops if process identity cannot be verified. Only after confirming that the main process is no longer active will it request the exact text RECOVER.
 
