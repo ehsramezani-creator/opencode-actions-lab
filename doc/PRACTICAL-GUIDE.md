@@ -89,7 +89,7 @@ After preparing the program description, send the following draft to ChatGPT and
 > 3. Add the `opencode:ready` label and verify that it was applied.
 > 4. Report the Issue number and its direct URL.
 > 5. Instruct me to start **Terminal 1 — Watcher** and wait for my confirmation that it is running.
-> 6. Only after I confirm that **Terminal 1 — Watcher** is running, provide the Runner command for **Terminal 2 — Runner / Publisher** and guide me through reviewing the Issue and entering `SEND` manually.
+> 6. Only after I confirm that **Terminal 1 — Watcher** is running, provide the Runner command for **Terminal 2 — Runner / Publisher**, using the actual Issue number returned by GitHub. Do not provide or run the command before the Issue number is known and reported to me. Then guide me through reviewing the Issue and entering `SEND` manually.
 > 7. Wait for my separate `PUBLISH` approval before publishing the result to GitHub.
 > 8. After publication, retrieve and analyze the result from GitHub.
 > 9. Check whether the files and changes match the original request.
@@ -114,10 +114,9 @@ Watcher only monitors; it neither runs the model nor publishes anything to GitHu
 
 ## 5. Review the Request and Run Runner with SEND
 
-In **Terminal 2 — Runner / Publisher** (the second PowerShell window), run the command from the repository root. Replace the example number with the actual Issue number:
+The repository location was already set in **Terminal 2 — Runner / Publisher** during Stage 1. Do not repeat `Set-Location` here. First, ChatGPT must report the actual Issue number returned by GitHub after creating and verifying the Issue. Only then, in **Terminal 2 — Runner / Publisher**, run the command with that exact number (the example below uses `123`; replace it with the reported Issue number):
 
 ```powershell
-Set-Location "$HOME\\opencode-actions-lab"
 pwsh -NoProfile -File .\\local-agent\\Invoke-ApprovedRequest.ps1 -IssueNumber 123
 ```
 
