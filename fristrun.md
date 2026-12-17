@@ -112,15 +112,20 @@ if ($Missing) {
 "PASS: required files are present"
 
 $ParseFailures = @()
-Get-ChildItem ".\local-agent" -Filter "*.ps1" -File | ForEach-Object {
+$PowerShellFiles = @(
+    Get-Item ".\Apply-Runner-Secret-Redaction.ps1"
+) + @(
+    Get-ChildItem ".\local-agent" -Filter "*.ps1" -File
+)
+foreach ($File in $PowerShellFiles) {
     $Tokens = $null
     $Errors = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile(
-        $_.FullName, [ref]$Tokens, [ref]$Errors
+        $File.FullName, [ref]$Tokens, [ref]$Errors
     )
     if ($Errors.Count) {
         $ParseFailures += [pscustomobject]@{
-            File = $_.Name
+            File = $File.FullName
             Errors = ($Errors | ForEach-Object Message) -join "; "
         }
     }
@@ -156,9 +161,52 @@ The guard checks all of the following without making a model request or GitHub i
 - Exact versioned native rules and matching security manifest.
 - The global config directory reported by opencode --standalone debug paths.
 - Effective build Agent permissions from opencode --standalone debug agents, plus the loaded project configuration and absence of higher-priority policy, permission, Agent, plugin, skill, command, or instruction overrides from opencode --standalone debug config.
-- No persisted project-scoped Allow always approvals, checked read-only through opencode --standalone api permission.saved.list. This API check briefly starts a private standalone server and the CLI closes it when the request finishes; no model is invoked.
+- No persisted project-scoped saved permission approvals, checked read-only through `opencode --standalone api permission.saved.list`. This API check briefly starts a private standalone server and the CLI closes it when the request finishes; no model is invoked.
 
 The effective policy permits workspace file reading/editing and code search, denies external-directory access and sensitive .env files (except read-only .env.example), asks before shell commands, and denies Git/GitHub CLI commands, common direct network commands, subagents, web tools, browser, Code Mode, MCP, plugins, and skills. If a shell prompt is needed, approve only that invocation with Allow once; never select Allow always.
+
+If the guard reports saved project approvals, inspect them before deciding what to do. Do not delete them automatically or remove all records as a batch. From the repository root, list the records read-only:
+
+```powershell
+$RepoPath = (Get-Location).Path
+$SavedOutput = & $OpenCodeCli --standalone api `
+    --param "location[directory]=$RepoPath" `
+    permission.saved.list 2>&1
+if ($LASTEXITCODE -ne 0) { throw "Could not inspect saved OpenCode permissions." }
+$SavedResponse = ($SavedOutput | Out-String) | ConvertFrom-Json
+$SavedResponse.data | Format-Table id, action, resource, time -AutoSize
+```
+
+Review each record's action and resource. A broad saved shell approval (for example, a resource such as `pwsh *`) defeats the intended per-invocation approval boundary. If a record is not clearly understood, stop and investigate; do not remove it merely to make the guard pass.
+
+Only after you have identified a specific unwanted record and explicitly decided to remove that exact record, run the following targeted procedure. Replace the ID with the exact ID from the reviewed output:
+
+```powershell
+$ApprovalId = "PASTE-EXACT-REVIEWED-ID-HERE"
+$Selected = @($SavedResponse.data | Where-Object { $_.id -ceq $ApprovalId })
+if ($Selected.Count -ne 1) { throw "The selected approval ID was not found uniquely." }
+
+$Selected | Format-List id, action, resource, time
+$Confirmation = Read-Host "Type REMOVE to delete only this exact saved approval"
+if ($Confirmation -cne "REMOVE") { throw "Removal cancelled." }
+
+& $OpenCodeCli --standalone api --param "id=$ApprovalId" permission.saved.remove
+if ($LASTEXITCODE -ne 0) { throw "Could not remove the selected saved approval." }
+
+$VerifyOutput = & $OpenCodeCli --standalone api `
+    --param "location[directory]=$RepoPath" `
+    permission.saved.list 2>&1
+if ($LASTEXITCODE -ne 0) { throw "Could not verify saved approvals after removal." }
+$VerifyResponse = ($VerifyOutput | Out-String) | ConvertFrom-Json
+if (@($VerifyResponse.data | Where-Object { $_.id -ceq $ApprovalId }).Count -ne 0) {
+    throw "The selected saved approval still exists."
+}
+"SAVED_APPROVAL_REMOVAL=VERIFIED"
+```
+
+Then rerun the security guard. It must print `SECURITY_PREFLIGHT=PASS`. If other saved approvals remain, review them individually; do not bulk-delete them or weaken the project policy.
+
+The initial setup above is not a recurring manual setup task. Once the clone and local environment pass this checklist, do not repeat installation, authentication, or cleanup steps unless the relevant tool, account, machine configuration, or clone changes. The Runner still performs its own fail-closed security checks automatically before approval and immediately before model execution; those runtime checks are intentional and must not be disabled.
 
 If the guard fails, record NO-GO. Do not bypass the check, remove a deny rule, or substitute another configuration source. A configured global MCP server may still appear in the local configuration; the project policy must block its use. Existing saved approvals are not deleted; if any are found, the guard stops and requires manual review.
 
