@@ -13,7 +13,6 @@ $Utf8NoBom = [Text.UTF8Encoding]::new($false)
 $OutputEncoding = $Utf8NoBom
 $ExpectedRepo = "ehsramezani-creator/opencode-actions-lab"
 $RequiredLabel = "opencode:ready"
-$Model = "opencode/deepseek-v4.1-flash-free"
 $MaxTitleLength = 300
 $MaxBodyLength = 12000
 $MaxSummaryLength = 5000
@@ -349,7 +348,7 @@ function New-PublicationBody {
         "- Issue: #$IssueNumber"
         "- Attempt: $AttemptId"
         "- State: $State"
-        "- Model: $Model"
+        "- Model selection: OpenCode configuration (not pinned by Local Agent)"
         "- Published: $PublishedAtUtc"
         ''
         '<details>'
