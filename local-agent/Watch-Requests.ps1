@@ -99,6 +99,7 @@ Write-Host "No model calls. No execution. No GitHub writes."
 Write-Host "All Issue details are displayed here. Receive and Publish terminals only accept Issue numbers."
 Write-Host "Press Ctrl+C to stop."
 $script:InitialSnapshotShown = $false
+$script:LastDisplayedIssueStatus = @{}
 
 while ($true) {
     try {
@@ -189,6 +190,20 @@ while ($true) {
                 }
                 if ($ShowDetails) {
                     Show-IssueDetails -Issue $issue -Status $DetailStatus
+                }
+
+                $DisplayStatus = if ($Record.attemptId -and
+                    [string]$Record.publishedAttemptId -eq [string]$Record.attemptId) {
+                    "published"
+                }
+                else {
+                    [string]$Record.state
+                }
+
+                $StatusKey = [string]$issue.number
+                if ($script:LastDisplayedIssueStatus[$StatusKey] -ne $DisplayStatus) {
+                    Write-Host "ISSUE #$($issue.number) STATUS: $DisplayStatus" -ForegroundColor Cyan
+                    $script:LastDisplayedIssueStatus[$StatusKey] = $DisplayStatus
                 }
 
                 # READY FOR SEND: notify once per request fingerprint.
