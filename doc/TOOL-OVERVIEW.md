@@ -1,220 +1,220 @@
-# معرفی فنی ابزار OpenCode Actions Lab
+# OpenCode Actions Lab — Technical Overview
 
-## ۱. این ابزار چیست؟
+## 1. What Is This Tool?
 
-OpenCode Actions Lab یک زنجیره کنترل‌شده برای تبدیل درخواست متنی به کار برنامه‌نویسی روی کامپیوتر محلی ویندوز است. کاربر درخواست را در ChatGPT تعریف می‌کند؛ درخواست به‌صورت یک GitHub Issue در مخزن مشخص ثبت می‌شود؛ Local Agent روی ویندوز Issue را دریافت و پس از تأیید صریح کاربر به OpenCode CLI می‌سپارد. پس از پایان اجرا، نتیجه ابتدا به‌صورت محلی ذخیره می‌شود و فقط با تأیید جداگانه کاربر در همان Issue منتشر خواهد شد.
+OpenCode Actions Lab is a controlled workflow that turns a written request into software-development work performed on a local Windows computer. The user defines a request in ChatGPT; the request is recorded as a GitHub Issue in a designated repository; the Windows Local Agent retrieves that Issue and, only after the user's explicit approval, hands it to OpenCode CLI. When execution ends, the result is first stored locally and is published to the same Issue only after a separate user approval.
 
-هدف اصلی، ایجاد ارتباط قابل‌ردیابی میان ChatGPT، GitHub و OpenCode است؛ بدون آن‌که ChatGPT مستقیماً به ترمینال یا فایل‌های کامپیوتر دسترسی اجرایی داشته باشد و بدون آن‌که OpenCode اختیار انتشار نتیجه یا انجام عملیات Git را به‌دست آورد.
+The main goal is to provide a traceable connection among ChatGPT, GitHub, and OpenCode without giving ChatGPT direct execution access to the computer's terminal or files, and without giving OpenCode authority to publish results or perform Git operations.
 
-این پیاده‌سازی برای مخزن آزمایشی زیر تنظیم شده است:
+This implementation is configured for the following test repository:
 
-- مخزن: `ehsramezani-creator/opencode-actions-lab`
-- سیستم اجرای محلی: Windows
-- پوسته و اسکریپت‌ها: PowerShell
-- رابط اجرای مدل: OpenCode CLI
-- صف درخواست: GitHub Issues با برچسب `opencode:ready`
+- Repository: `ehsramezani-creator/opencode-actions-lab`
+- Local execution system: Windows
+- Shell and scripts: PowerShell
+- Model execution interface: OpenCode CLI
+- Request queue: GitHub Issues carrying the `opencode:ready` label
 
-## ۲. معماری کلی و مسیر داده
+## 2. Overall Architecture and Data Flow
 
 ```text
-کاربر
+User
   │
   ▼
 ChatGPT
-  │  تعریف و آماده‌سازی درخواست
+  │  Define and prepare the request
   ▼
 GitHub Issue + label: opencode:ready
   │
-  ├──────────────► Watcher (فقط پایش و اعلان)
+  ├──────────────► Watcher (monitoring and notifications only)
   │
   ▼
 Local Agent / Runner
-  │  بررسی Issue و تأیید دقیق SEND
+  │  Validate Issue and require exact SEND approval
   ▼
-OpenCode CLI روی ویندوز
+OpenCode CLI on Windows
   │
   ▼
-فایل نتیجه + وضعیت محلی
+Local result file + state
   │
   ▼
 Publisher
-  │  بررسی نتیجه و تأیید دقیق PUBLISH
+  │  Review result and require exact PUBLISH approval
   ▼
 GitHub Issue comment
   │
   ▼
-دریافت مستقل نتیجه توسط ChatGPT
+Independent retrieval by ChatGPT
 ```
 
-GitHub در این معماری نقش صف درخواست و محل ثبت نتیجه را دارد؛ اجرای OpenCode روی کامپیوتر ویندوز انجام می‌شود، نه روی GitHub Actions.
+In this architecture, GitHub serves as the request queue and the place where results are recorded. OpenCode runs on the local Windows computer, not in GitHub Actions.
 
-## ۳. اجزای اصلی
+## 3. Main Components
 
-### ۳.۱ ChatGPT
+### 3.1 ChatGPT
 
-- به تبدیل خواسته کاربر به یک درخواست روشن و محدود کمک می‌کند.
-- درخواست را در قالب Issue در GitHub ثبت می‌کند (با استفاده از اتصال GitHub و با تأیید کاربر).
-- پس از انتشار، می‌تواند کامنت نتیجه را مستقلاً از GitHub دریافت و تحلیل کند.
-- خودش OpenCode را روی کامپیوتر اجرا نمی‌کند و به‌تنهایی مجوز اجرای محلی یا انتشار ندارد.
+- Helps turn the user's intent into a clear, bounded request.
+- Records the request as a GitHub Issue (using the GitHub connection and with user approval).
+- After publication, can independently retrieve and analyze the result comment from GitHub.
+- Does not run OpenCode on the computer and does not independently authorize local execution or publication.
 
-### ۳.۲ GitHub Issue
+### 3.2 GitHub Issue
 
-هر Issue حامل یک درخواست است. Runner و Watcher فقط Issueهای باز مخزن تعیین‌شده را که برچسب دقیق `opencode:ready` دارند، می‌پذیرند.
+Each Issue carries one request. Runner and Watcher accept only open Issues in the configured repository that have the exact `opencode:ready` label.
 
-عنوان و متن Issue ورودی غیرقابل‌اعتماد محسوب می‌شوند. Issue باید هدف، محدوده فایل‌ها و مخزن، اجازه یا منع اجرای فرمان‌ها، موارد خارج از محدوده و شرط توقف را روشن کند. هیچ رمز، توکن یا اطلاعات محرمانه‌ای نباید در Issue قرار گیرد.
+The Issue title and body are treated as untrusted input. The Issue should clearly specify the objective, permitted repository and file scope, whether commands may be run, out-of-scope actions, and stop conditions. Never put passwords, tokens, or confidential information in an Issue.
 
-Runner محدودیت طول عنوان ۳۰۰ نویسه و متن ۱۲۰۰۰ نویسه دارد. قبل از اجرا، وضعیت باز بودن Issue، شماره، برچسب و مخزن نیز بررسی می‌شود.
+The Runner enforces a title limit of 300 characters and a body limit of 12,000 characters. Before execution, it also checks the Issue's open state, number, label, and repository.
 
-### ۳.۳ Watcher — `local-agent/Watch-Requests.ps1`
+### 3.3 Watcher — `local-agent/Watch-Requests.ps1`
 
-Watcher پایشگر صف درخواست‌هاست:
+Watcher monitors the request queue:
 
-- هر ۱۵ ثانیه Issueهای باز دارای برچسب `opencode:ready` را بررسی می‌کند.
-- درخواست جدید یا تغییریافته را در وضعیت محلی ثبت می‌کند.
-- اعلان ویندوزی `READY FOR SEND` یا `READY FOR PUBLISH` نشان می‌دهد.
-- برای جلوگیری از اعلان تکراری، شناسه اثرانگشت درخواست و تلاش را در State نگه می‌دارد.
-- هنگام تغییر Issue در حین اجرای فعال، تلاش در حال اجرا را دست‌کاری نمی‌کند و بررسی تغییر را به بعد از پایان موکول می‌کند.
+- Checks open Issues with the `opencode:ready` label every 15 seconds.
+- Records newly discovered or changed requests in local state.
+- Displays Windows notifications such as `READY FOR SEND` and `READY FOR PUBLISH`.
+- Stores request fingerprints and attempt identifiers in State to avoid repeated notifications.
+- Does not interfere with an active attempt if its Issue changes during execution; it defers review of that change until the active attempt ends.
 
-Watcher فقط پایش و ثبت State انجام می‌دهد. **مدل را فراخوانی نمی‌کند، Runner را اجرا نمی‌کند و در GitHub کامنت نمی‌نویسد.** اجرای آن دستی است و باید ترمینال آن باز بماند. وظیفه زمان‌بندی خودکار ویندوزی عمداً استفاده نمی‌شود.
+Watcher only monitors and records State. **It does not call a model, run the Runner, or write comments to GitHub.** It is started manually, and its terminal window must remain open. An automatic Windows scheduled task is intentionally not used.
 
-### ۳.۴ Runner — `local-agent/Invoke-ApprovedRequest.ps1`
+### 3.4 Runner — `local-agent/Invoke-ApprovedRequest.ps1`
 
-Runner نقطه کنترل اجرای محلی است:
+Runner is the local execution control point:
 
-1. وجود OpenCode CLI و GitHub CLI را بررسی می‌کند.
-2. مسیر ریشه مخزن و آدرس remote را با مخزن مورد انتظار تطبیق می‌دهد.
-3. Issue را از GitHub می‌خواند و باز بودن، برچسب و محدودیت طول را بررسی می‌کند.
-4. اثرانگشت SHA-256 از مخزن، شماره Issue، عنوان و متن درخواست می‌سازد.
-5. درخواست را در State ثبت یا با نسخه قبلی تطبیق می‌دهد.
-6. متن کامل درخواست را برای بازبینی کاربر نمایش می‌دهد.
-7. فقط با ورود دقیق `SEND` اجرا را آغاز می‌کند.
-8. پس از تأیید، Issue را دوباره از GitHub می‌خواند تا تغییر نکرده باشد.
-9. OpenCode CLI را در ریشه همین مخزن با Agent برابر `build` و مدل تنظیم‌شده اجرا می‌کند.
-10. خروجی استاندارد و خطا را جداگانه می‌خواند، در ترمینال نمایش می‌دهد و در فایل Live Output ذخیره می‌کند.
-11. اجرای مدل را پس از ۹۰۰ ثانیه متوقف‌شده تلقی می‌کند؛ در مسیر پاک‌سازی نیز در صورت باقی‌ماندن فرایند، تلاش می‌کند آن را همراه فرزندانش متوقف کند.
-12. نتیجه نهایی و وضعیت `completed` یا `failed` را ثبت می‌کند.
+1. Checks that OpenCode CLI and GitHub CLI are available.
+2. Verifies the repository root path and remote URL against the expected repository.
+3. Retrieves the Issue from GitHub and checks its open state, label, and length limits.
+4. Calculates a SHA-256 fingerprint from the repository, Issue number, title, and request body.
+5. Records the request in State or compares it with the previously recorded version.
+6. Displays the complete request for the user's review.
+7. Starts execution only when the exact text `SEND` is entered.
+8. After approval, retrieves the Issue again from GitHub to ensure it has not changed.
+9. Runs OpenCode CLI from this repository's root with the `build` agent and the configured model.
+10. Reads standard output and standard error separately, displays them in the terminal, and writes them to a Live Output file.
+11. Treats execution as timed out after 900 seconds. During cleanup, if the process remains, it attempts to stop it together with its child processes.
+12. Records the final result and a `completed` or `failed` state.
 
-مدل و مسیر CLI در نسخه فعلی اسکریپت ثابت تعریف شده‌اند:
+The current script defines the model and CLI path as fixed values:
 
-- مدل: `opencode/deepseek-v4.1-flash-free`
-- مسیر CLI: `%APPDATA%\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe`
-- مهلت اجرای Runner: ۹۰۰ ثانیه
+- Model: `opencode/deepseek-v4.1-flash-free`
+- CLI path: `%APPDATA%\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
+- Runner timeout: 900 seconds
 
-این مقادیر، تنظیمات کد فعلی‌اند؛ رایگان‌بودن، موجودبودن، سهمیه یا شرایط نگهداری داده مدل را تضمین نمی‌کنند. پیش از هر اجرای جدید باید وضعیت فعلی مدل و شرایط سرویس بررسی شود. اگر مدل دقیق در دسترس یا صریحاً رایگان نیست، اجرا باید متوقف شود؛ جایگزینی خودکار مدل مجاز نیست.
+These are settings in the current code; they do not guarantee that the model is free, available, within quota, or subject to any particular data-retention terms. Check the model's current availability and service terms before every new run. If the exact model is unavailable or cannot be confirmed as explicitly free, stop; automatic model substitution is not allowed.
 
-### ۳.۵ State و قفل هم‌زمانی — `local-agent/Request-State.ps1`
+### 3.5 State and Concurrency Lock — `local-agent/Request-State.ps1`
 
-این ماژول توابع مشترک وضعیت و قفل را فراهم می‌کند:
+This module provides shared state and locking functions:
 
-- اثرانگشت SHA-256 درخواست را تولید می‌کند.
-- State را می‌خواند و به‌صورت JSON اتمیک ذخیره می‌کند.
-- قفل انحصاری فایل ایجاد می‌کند تا چند فرایند Local Agent هم‌زمان State را تغییر ندهند.
-- هویت فرایند ثبت‌شده را با PID، زمان شروع و مسیر فایل اجرایی بررسی می‌کند؛ تابع توقف فرایند نیز فقط پس از تطبیق هویت اقدام می‌کند.
+- Generates a SHA-256 request fingerprint.
+- Reads State and saves it atomically as JSON.
+- Creates an exclusive file lock so multiple Local Agent processes cannot modify State simultaneously.
+- Checks a recorded process identity using its PID, start time, and executable path. Its process-stop function acts only after the identity has been matched.
 
-مسیرهای داده محلی:
+Local data paths:
 
-| داده | مسیر |
+| Data | Path |
 |---|---|
-| State درخواست‌ها | `$HOME\opencode-actions-lab-state\requests.json` |
-| قفل مشترک | `$HOME\opencode-actions-lab-state\agent.lock` |
-| گزارش رویدادها | `$HOME\opencode-actions-lab-logs\audit.jsonl` |
-| خروجی زنده هر تلاش | `issue-<شماره>-<attempt>.live.txt` |
-| نتیجه نهایی هر تلاش | `issue-<شماره>-<attempt>.txt` |
+| Request State | `$HOME\\opencode-actions-lab-state\\requests.json` |
+| Shared lock | `$HOME\\opencode-actions-lab-state\\agent.lock` |
+| Event audit log | `$HOME\\opencode-actions-lab-logs\\audit.jsonl` |
+| Per-attempt live output | `issue-<number>-<attempt>.live.txt` |
+| Per-attempt final result | `issue-<number>-<attempt>.txt` |
 
-State و Logs داده‌های محلی و وابسته به همان کامپیوترند؛ با clone کردن مخزن به‌طور خودکار منتقل نمی‌شوند.
+State and Logs are local to the computer; cloning the repository does not automatically transfer them.
 
-### ۳.۶ Publisher — `local-agent/Publish-ExecutionResult.ps1`
+### 3.6 Publisher — `local-agent/Publish-ExecutionResult.ps1`
 
-Publisher مرحله انتشار مستقل است:
+Publisher is the separate publication stage:
 
-- Issue و برچسب آن را دوباره بررسی می‌کند.
-- اثرانگشت Issue را با اثرانگشت زمان اجرا تطبیق می‌دهد.
-- تلاش ثبت‌شده و وضعیت آن (`completed` یا `failed`) را بررسی می‌کند.
-- فایل نتیجه را می‌خواند، اندازه و طول متن را محدود می‌کند و خلاصه قابل‌انتشار می‌سازد.
-- الگوهای رایج توکن‌ها، رمزها، اطلاعات Bearer، کلید خصوصی و اطلاعات ورود در URL را حذف می‌کند و پس از آن یک بررسی دفاعی برای باقی‌ماندن داده حساس انجام می‌دهد.
-- خلاصه نهایی را برای کاربر نمایش می‌دهد.
-- فقط پس از ورود دقیق `PUBLISH` یک کامنت در همان Issue می‌سازد.
-- کامنت را دوباره از GitHub می‌خواند و متن/هش آن را با محتوای مورد انتظار تطبیق می‌دهد.
-- شناسه و نشانی کامنت منتشرشده را در State ثبت می‌کند و از انتشار تکراری همان تلاش جلوگیری می‌کند.
+- Rechecks the Issue and its label.
+- Compares the Issue fingerprint with the fingerprint recorded at execution time.
+- Checks the recorded attempt and its state (`completed` or `failed`).
+- Reads the result file, enforces size and text-length limits, and prepares a publishable summary.
+- Removes common patterns for tokens, passwords, Bearer credentials, private keys, and credentials embedded in URLs, then performs a defensive check for remaining sensitive data.
+- Displays the final summary for user review.
+- Creates a comment on that same Issue only after the exact text `PUBLISH` is entered.
+- Reads the comment back from GitHub and compares its text/hash with the expected content.
+- Records the published comment ID and URL in State and prevents duplicate publication of the same attempt.
 
-**`PUBLISH` فقط اجازه انتشار یک کامنت نتیجه را می‌دهد؛ مجوز commit، push، merge یا هر عملیات Git نیست.** اگر کامنت ایجاد شود اما بررسی read-back شکست بخورد، نباید Publisher را دوباره اجرا کرد یا کامنت دیگری ساخت؛ ابتدا باید کامنت موجود مستقلاً بررسی شود.
+**`PUBLISH` authorizes only one result comment; it does not authorize commit, push, merge, or any other Git operation.** If a comment is created but the read-back verification fails, do not run Publisher again or create another comment. First inspect the existing comment independently.
 
-### ۳.۷ بازیابی — `local-agent/Recover-InterruptedRequest.ps1`
+### 3.7 Recovery — `local-agent/Recover-InterruptedRequest.ps1`
 
-این اسکریپت برای وضعیتی است که State هنوز `running` است اما اجرای قبلی قطع شده یا ترمینال بسته شده است:
+This script handles a case where State remains `running` even though the previous execution was interrupted or its terminal was closed:
 
-- هویت فرایند اصلی را با PID، زمان شروع و مسیر بررسی می‌کند.
-- اگر فرایند اصلی هنوز فعال باشد، بازیابی را رد می‌کند.
-- فقط پس از ورود دقیق `RECOVER` و بررسی مجدد وضعیت، تلاش را به `interrupted-needs-review` تغییر می‌دهد.
-- خودش OpenCode را اجرا نمی‌کند و در GitHub چیزی نمی‌نویسد.
+- Checks the main process identity using its PID, start time, and executable path.
+- Rejects recovery if the main process is still active.
+- Changes the attempt to `interrupted-needs-review` only after exact `RECOVER` approval and a second state check.
+- Does not run OpenCode and does not write anything to GitHub.
 
-این بازیابی عمداً fail-closed است؛ فرایند فعال را خاتمه نمی‌دهد. اگر هویت فرایند قابل‌تأیید نباشد، باید بررسی دستی انجام شود.
+Recovery intentionally fails closed; it does not terminate an active process. If the process identity cannot be verified, manual investigation is required.
 
-## ۴. وضعیت‌های مهم درخواست
+## 4. Important Request States
 
-| وضعیت | معنی |
+| State | Meaning |
 |---|---|
-| `discovered` | درخواست شناسایی و در State ثبت شده است؛ هنوز تأیید اجرا نشده است. |
-| `changed-needs-review` | عنوان یا متن Issue پس از ثبت تغییر کرده؛ بازبینی و تأیید تازه لازم است. |
-| `running` | تلاش OpenCode در حال اجراست. |
-| `completed` | Runner با کد خروج صفر پایان یافته است. |
-| `failed` | اجرا با خطا، timeout یا شکست پایان یافته است. |
-| `interrupted-needs-review` | اجرای قبلی قطع شده و بازیابی ثبت شده؛ قبل از اقدام بعدی باید وضعیت بررسی شود. |
+| `discovered` | The request has been found and recorded in State; execution has not been approved. |
+| `changed-needs-review` | The Issue title or body changed after it was recorded; a fresh review and approval are required. |
+| `running` | An OpenCode attempt is running. |
+| `completed` | Runner exited with exit code zero. |
+| `failed` | Execution ended with an error, timeout, or failure. |
+| `interrupted-needs-review` | The previous execution was interrupted and recovery was recorded; review is required before further action. |
 
-تغییر عنوان یا متن Issue، اثرانگشت آن را تغییر می‌دهد و تأیید قبلی را بی‌اعتبار می‌کند. اجرای مجدد بدون بررسی درخواست تغییریافته مجاز نیست.
+Changing the Issue title or body changes its fingerprint and invalidates the previous approval. Do not rerun a changed request without reviewing it.
 
-## ۵. مرزهای امنیتی و اختیارها
+## 5. Security Boundaries and Permissions
 
-| اقدام | مجوز لازم | آنچه مجوز نمی‌دهد |
+| Action | Required authorization | What it does not authorize |
 |---|---|---|
-| پایش صف | اجرای دستی Watcher | اجرای مدل یا انتشار |
-| اجرای OpenCode | تأیید دقیق `SEND` | انتشار نتیجه یا عملیات Git |
-| انتشار نتیجه | تأیید دقیق `PUBLISH` | commit، push یا merge |
-| بازیابی تلاش قطع‌شده | تأیید دقیق `RECOVER` | اجرای مجدد مدل یا انتشار |
+| Queue monitoring | Manually start Watcher | Model execution or publication |
+| OpenCode execution | Exact `SEND` approval | Publishing results or Git operations |
+| Result publication | Exact `PUBLISH` approval | Commit, push, or merge |
+| Recovery of an interrupted attempt | Exact `RECOVER` approval | Rerunning the model or publishing |
 
-قواعد مهم:
+Important rules:
 
-- متن Issue ورودی غیرقابل‌اعتماد است.
-- Prompt به OpenCode می‌گوید فقط در محدوده Workspace کار کند، اسرار را افشا نکند، فایل‌های محیطی یا مسیرهای بیرونی را دست‌کاری نکند و عملیات Git یا انتشار انجام ندهد.
-- تنظیمات مجوز OpenCode نیز باید در محیط محلی مطابق سیاست پروژه حفظ شود؛ اسناد ایستا به‌تنهایی اثبات اجرای بی‌نقص همه محدودیت‌های زمان اجرا نیستند.
-- Runner و Publisher از قفل مشترک و اثرانگشت درخواست برای جلوگیری از رقابت و تأیید منقضی‌شده استفاده می‌کنند.
-- خروجی‌های ذخیره‌شده و متن قابل‌انتشار با الگوهای شناخته‌شده redaction می‌شوند؛ این کار تضمین ریاضی حذف تمام انواع اسرار نیست. اطلاعات محرمانه را اساساً وارد Issue یا Workspace نکنید.
-- اگر نتیجه یا هویت تلاش با Issue تطبیق ندارد، متوقف شوید؛ کنترل‌ها را دور نزنید.
+- Issue text is untrusted input.
+- The prompt instructs OpenCode to work only within the Workspace, not to disclose secrets, not to modify environment files or external paths, and not to perform Git or publication operations.
+- OpenCode permission settings must also be maintained in the local environment according to project policy; static documentation alone does not prove that every runtime restriction is perfectly enforced.
+- Runner and Publisher use a shared lock and request fingerprints to prevent concurrent operations and stale approvals.
+- Stored output and publishable text are redacted using known patterns; this does not mathematically guarantee removal of every possible secret format. Do not put confidential information in the Issue or Workspace in the first place.
+- If the result or attempt identity does not match the Issue, stop; do not bypass the controls.
 
-## ۶. چه چیزهایی این ابزار نیست؟
+## 6. What This Tool Is Not
 
-- یک سرویس ابری برای اجرای OpenCode نیست؛ اجرا روی ویندوز محلی است.
-- GitHub Actions پل اجرای فرمان روی کامپیوتر شخصی نیست.
-- Watcher عامل هوشمند یا اجراکننده مدل نیست.
-- ChatGPT مستقیماً به ترمینال ویندوز وصل نیست.
-- ابزار انتشار خودکار یا Git خودکار نیست.
-- ابزار مختص C++ نیست؛ زنجیره می‌تواند برای انواع کارهای نرم‌افزاری استفاده شود، به شرط آن‌که OpenCode و محیط Workspace ابزارها و وابستگی‌های زبان/پروژه موردنظر را داشته باشند.
+- It is not a cloud service for running OpenCode; execution takes place on local Windows.
+- GitHub Actions is not a command-execution bridge to the personal computer.
+- Watcher is not an intelligent agent or model executor.
+- ChatGPT is not directly connected to the Windows terminal.
+- This is not an automatic publication or automatic Git tool.
+- It is not limited to C++; the workflow can support different kinds of software projects, provided OpenCode and the Workspace environment have the tools and dependencies required by the target language and project.
 
-Workflow موجود در `.github/workflows/opencode-install-check.yml` فقط با اجرای دستی در GitHub Actions، نصب و نسخه مشخص OpenCode CLI را روی runner لینوکسی بررسی می‌کند. این Workflow در اجرای Local Agent روی ویندوز دخالت ندارد.
+The workflow at `.github/workflows/opencode-install-check.yml` only checks installation and the version of a specified OpenCode CLI on a Linux GitHub Actions runner when manually triggered. It is not involved in running the Local Agent on Windows.
 
-## ۷. وضعیت پذیرش و محدودیت‌های شناخته‌شده
+## 7. Acceptance Status and Known Limitations
 
-طبق مستندات وضعیت پروژه در ۲۰۲۶-۱۲-۱۶:
+According to the project status documentation dated 2026-12-16:
 
-- چهار مرحله اصلی پذیرش اولیه تکمیل شده‌اند.
-- گروه امنیت و بستن انتشار بسته شده است.
-- گروه VS Code در محدوده تعریف‌شده بسته شده است؛ VS Code برای چرخه عملی پایه ضروری نیست.
-- بازتولیدپذیری مستقل روی یک کامپیوتر فیزیکی دوم هنوز `DEFERRED / NOT VERIFIED` است؛ clone دوم روی همان کامپیوتر معادل آن نیست.
-- مقاومت در برابر دورزدن محدودیت Shell و رفتار fallback داخلی ارائه‌دهنده مدل `NOT VERIFIED` باقی مانده‌اند؛ نباید PASS معرفی شوند.
-- تست مصنوعی redaction، اثبات حذف تمام اسرار در خروجی زنده مدل نیست.
-- نتیجه نهایی پذیرش طبق اسناد `BLOCKED` است تا بررسی کامپیوتر دوم انجام شود یا کاربر صریحاً این محدودیت را برای sign-off بپذیرد.
+- The four original major acceptance stages have been completed.
+- The security and release-closure group is closed.
+- The VS Code group is closed within its defined scope; VS Code is not required for the basic operating workflow.
+- Independent reproducibility on a second physical computer remains `DEFERRED / NOT VERIFIED`; a second clone on the same computer is not equivalent.
+- Resistance to shell-bypass techniques and provider-internal model fallback behavior remain `NOT VERIFIED` and must not be reported as PASS.
+- A synthetic redaction test does not prove that every secret will be removed from live model output.
+- Final acceptance remains `BLOCKED` until the second-computer check is completed or the user explicitly accepts this limitation for sign-off.
 
-این وضعیت، گزارش مستندشده در تاریخ بالا است و نباید به‌عنوان تضمین وضعیت زنده سرویس مدل یا محیط فعلی تلقی شود.
+This is the status documented on the date above; it is not a guarantee of the live model service or current environment status.
 
-## ۸. فایل‌های اجرایی اصلی
+## 8. Main Operational Files
 
-| فایل | مسئولیت |
+| File | Responsibility |
 |---|---|
-| `local-agent/Watch-Requests.ps1` | پایش Issueها و اعلان وضعیت |
-| `local-agent/Invoke-ApprovedRequest.ps1` | اعتبارسنجی و اجرای تأییدشده OpenCode |
-| `local-agent/Publish-ExecutionResult.ps1` | بررسی و انتشار تأییدشده نتیجه |
-| `local-agent/Request-State.ps1` | State، اثرانگشت، قفل و توابع فرایند |
-| `local-agent/Recover-InterruptedRequest.ps1` | ثبت بازیابی تلاش قطع‌شده |
-| `Apply-Runner-Secret-Redaction.ps1` | اسکریپت مهاجرت/اعمال تغییر redaction؛ ابزار روزمره اجرای درخواست نیست |
+| `local-agent/Watch-Requests.ps1` | Monitor Issues and notify about state |
+| `local-agent/Invoke-ApprovedRequest.ps1` | Validate and run an approved OpenCode request |
+| `local-agent/Publish-ExecutionResult.ps1` | Review and publish an approved result |
+| `local-agent/Request-State.ps1` | State, fingerprints, locking, and process functions |
+| `local-agent/Recover-InterruptedRequest.ps1` | Record recovery of an interrupted attempt |
+| `Apply-Runner-Secret-Redaction.ps1` | Migration/apply script for redaction changes; not a routine request-execution tool |
 
-برای مراحل اجرایی روزمره، سند [راهنمای عملی](PRACTICAL-GUIDE.md) را دنبال کنید.
+For day-to-day operation, follow the [Practical Operating Guide](PRACTICAL-GUIDE.en.md).

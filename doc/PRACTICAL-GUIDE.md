@@ -1,293 +1,293 @@
-# راهنمای عملی اجرای OpenCode Actions Lab
+# OpenCode Actions Lab — Practical Operating Guide
 
-این راهنما چرخه عملی ابزار را از آماده‌سازی کامپیوتر تا دریافت نتیجه و انتشار آن توضیح می‌دهد. دستورات برای PowerShell در ویندوز نوشته شده‌اند.
+This guide explains the operational workflow, from preparing the computer through retrieving and publishing a result. Commands are written for PowerShell on Windows.
 
-## ۱. پیش‌نیازها
+## 1. Prerequisites
 
-روی همان کامپیوتری که قرار است OpenCode اجرا شود، موارد زیر لازم است:
+The following must be available on the computer where OpenCode will run:
 
-- Windows و PowerShell؛ محیط قبلاً با PowerShell 7.7.1 استفاده شده است.
-- Git و clone محلی مخزن `ehsramezani-creator/opencode-actions-lab`.
-- GitHub CLI با ورود معتبر به حسابی که به مخزن دسترسی دارد.
-- OpenCode CLI نصب‌شده در مسیری که Runner انتظار دارد.
-- دسترسی شبکه به GitHub و سرویس مدل.
+- Windows and PowerShell; the environment has previously been used with PowerShell 7.7.1.
+- Git and a local clone of `ehsramezani-creator/opencode-actions-lab`.
+- GitHub CLI, authenticated as an account with access to the repository.
+- OpenCode CLI installed at the path expected by Runner.
+- Network access to GitHub and the model service.
 
-مقادیر فعلی Runner:
+Current Runner values:
 
-- مسیر CLI: `$env:APPDATA\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe`
-- مدل دقیق: `opencode/deepseek-v4.1-flash-free`
-- مهلت اجرا: ۹۰۰ ثانیه
+- CLI path: `$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe`
+- Exact model: `opencode/deepseek-v4.1-flash-free`
+- Execution timeout: 900 seconds
 
-**مهم:** نام مدل یا مسیر CLI را حدس نزنید و مدل دیگری را جایگزین نکنید. پیش از هر اجرای مدل، وجود CLI و مدل دقیق، قیمت صفر ورودی/خروجی، دسترس‌پذیری، محدودیت نرخ و شرایط نگهداری داده را بررسی کنید. مقادیر بالا تنظیمات ثبت‌شده در کد هستند و تضمین نمی‌کنند سرویس هنوز رایگان یا در دسترس باشد. اگر مدل دقیق قابل تأیید نیست، متوقف شوید.
+**Important:** Do not guess the model name or CLI path, and do not substitute another model. Before every model run, verify that the CLI and exact model exist, that input and output are explicitly priced at zero, and check availability, rate limits, and data-retention terms. The values above are settings recorded in the code; they do not guarantee that the service is still free or available. If the exact model cannot be verified, stop.
 
-## ۲. ورود به پوشه مخزن و بررسی اولیه
+## 2. Open the Repository and Perform Initial Checks
 
-یک پنجره PowerShell باز کنید:
+Open a PowerShell window:
 
 ```powershell
-Set-Location "$HOME\opencode-actions-lab"
+Set-Location "$HOME\\opencode-actions-lab"
 
 gh --version
 gh auth status
 
-$cli = "$env:APPDATA\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
+$cli = "$env:APPDATA\\ai.opencode.desktop\\cli\\2.5.1-x64\\opencode-cli.exe"
 Test-Path $cli
 & $cli --version
 ```
 
-اگر `gh auth status` موفق نیست، ابتدا ورود GitHub CLI را تکمیل کنید. اگر `Test-Path` مقدار `False` داد یا CLI اجرا نشد، Runner را اجرا نکنید؛ نصب یا مسیر OpenCode باید با نسخه واقعی محیط تطبیق داده شود.
+If `gh auth status` is unsuccessful, complete GitHub CLI authentication first. If `Test-Path` returns `False` or the CLI does not run, do not start Runner; reconcile the installation or CLI path with the actual environment.
 
-## ۳. ثبت درخواست در GitHub
+## 3. Create a Request in GitHub
 
-در مخزن `ehsramezani-creator/opencode-actions-lab` یک GitHub Issue جدید بسازید و برچسب زیر را به آن اضافه کنید:
+Create a new GitHub Issue in `ehsramezani-creator/opencode-actions-lab` and add this label:
 
 ```text
 opencode:ready
 ```
 
-متن درخواست باید روشن و محدود باشد و دست‌کم این موارد را مشخص کند:
+The request body must be clear and bounded and should specify at least:
 
-1. هدف و خروجی مورد انتظار.
-2. محدوده مخزن و فایل‌ها/پوشه‌های مجاز.
-3. آیا ایجاد یا ویرایش فایل مجاز است؟
-4. آیا اجرای build، test یا فرمان‌های دیگر مجاز است؟
-5. کارهای ممنوع، مانند دسترسی به اسرار، فایل‌های محیطی، مسیرهای بیرونی، شبکه یا عملیات Git.
-6. معیار موفقیت و شرط توقف.
-7. تصریح این‌که OpenCode نباید نتیجه را در GitHub منتشر کند.
+1. The objective and expected deliverable.
+2. The permitted repository and file/folder scope.
+3. Whether creating or editing files is allowed.
+4. Whether build, test, or other commands may be run.
+5. Prohibited actions, such as accessing secrets, environment files, external paths, the network, or performing Git operations.
+6. Success criteria and stop conditions.
+7. An explicit statement that OpenCode must not publish the result to GitHub.
 
-رمز، توکن، کلید خصوصی یا اطلاعات محرمانه را در Issue قرار ندهید. پس از ساخت Issue، شماره آن را یادداشت کنید و مطمئن شوید Issue باز است و برچسب دقیق `opencode:ready` را دارد.
+Do not put passwords, tokens, private keys, or confidential information in the Issue. After creating it, note the Issue number and confirm that the Issue is open and has the exact `opencode:ready` label.
 
-### متن استاندارد برای ارسال به ChatGPT
+### Standard Draft to Send to ChatGPT
 
-پس از آماده‌کردن توضیحات برنامه، متن زیر را در ChatGPT ارسال کنید و بخش «توضیحات برنامه» را با نیاز واقعی خود جایگزین کنید:
+After preparing the program description, send the following draft to ChatGPT and replace the “Program description” placeholder with your actual requirements:
 
-> **می‌خواهم برنامه زیر را بسازم:**
+> **I want to build the following program:**
 >
-> توضیحات برنامه:
+> Program description:
 >
-> پس از نهایی‌شدن درخواست:
-> ۱. در مخزن `ehsramezani-creator/opencode-actions-lab` یک GitHub Issue ایجاد کن.
-> ۲. عنوان و متن کامل درخواست را ثبت کن.
-> ۳. برچسب `opencode:ready` را اضافه و ثبت آن را بررسی کن.
-> ۴. شماره Issue و لینک مستقیم آن را اعلام کن.
-> ۵. برای اجرای درخواست منتظر تأیید `SEND` بمان.
-> ۶. برای انتشار نتیجه در GitHub منتظر تأیید جداگانه `PUBLISH` بمان.
-> ۷. پس از انتشار، نتیجه را از GitHub دریافت و تحلیل کن.
-> ۸. مطابقت فایل‌ها و تغییرات با درخواست اولیه را بررسی کن.
-> ۹. در صورت وجود خطا، درخواست اصلاحی آماده کن.
+> After the request has been finalized:
+> 1. Create a GitHub Issue in the `ehsramezani-creator/opencode-actions-lab` repository.
+> 2. Record the complete request title and body.
+> 3. Add the `opencode:ready` label and verify that it was applied.
+> 4. Report the Issue number and its direct URL.
+> 5. Wait for my `SEND` approval before executing the request.
+> 6. Wait for my separate `PUBLISH` approval before publishing the result to GitHub.
+> 7. After publication, retrieve and analyze the result from GitHub.
+> 8. Check whether the files and changes match the original request.
+> 9. If errors are found, prepare a corrective request.
 >
-> **معیار موفقیت:** دریافت، خواندن و بررسی نتیجه واقعی اجرای OpenCode توسط ChatGPT.
+> **Success criterion:** ChatGPT independently retrieves, reads, and reviews the actual result of the OpenCode execution.
 >
-> هیچ مرحله‌ای بدون تأیید دستی من انجام نشود.
+> Do not perform any step without my manual approval.
 
-این متن، الگوی استاندارد آغاز گفتگو و راه‌اندازی چرخه است؛ جزئیات فنی و معیارهای پذیرش برنامه را در بخش توضیحات برنامه دقیق بنویسید. تأییدهای `SEND` و `PUBLISH` همچنان دو مرحله مستقل هستند و هیچ‌کدام نباید خودکار انجام شوند.
+This is the standard conversation-starting and workflow-initiation draft. Describe the program’s technical requirements and acceptance criteria precisely in the program description. `SEND` and `PUBLISH` remain separate approvals; neither may be performed automatically.
 
-## ۴. اجرای Watcher (اختیاری، برای پایش و اعلان)
+## 4. Start Watcher (Optional, for Monitoring and Notifications)
 
-Watcher برای اجرای Runner الزامی نیست؛ اما برای مشاهده درخواست‌های جدید و اعلان وضعیت مفید است. در یک پنجره PowerShell جداگانه:
+Watcher is not required to run Runner, but it is useful for seeing new requests and receiving notifications. In a separate PowerShell window:
 
 ```powershell
-Set-Location "$HOME\opencode-actions-lab"
-pwsh -NoProfile -File .\local-agent\Watch-Requests.ps1
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Watch-Requests.ps1
 ```
 
-این پنجره را باز نگه دارید. Watcher هر ۱۵ ثانیه صف را بررسی می‌کند و ممکن است اعلان‌های زیر را نشان دهد:
+Keep this window open. Watcher checks the queue every 15 seconds and may display these notifications:
 
-- `READY FOR SEND`: درخواست جدید یا تغییریافته آماده بازبینی کاربر است.
-- `READY FOR PUBLISH`: تلاش پایان یافته و نتیجه برای بررسی انتشار آماده است.
+- `READY FOR SEND`: a new or changed request is ready for user review.
+- `READY FOR PUBLISH`: an attempt has ended and its result is ready for publication review.
 
-Watcher فقط پایش می‌کند؛ نه مدل را اجرا می‌کند و نه چیزی در GitHub منتشر می‌کند. برای توقف، در همان پنجره `Ctrl+C` بزنید. اجرای خودکار هنگام ورود ویندوز یا ساخت Scheduled Task جزو روش عملی این پروژه نیست.
+Watcher only monitors; it neither runs the model nor publishes anything to GitHub. Press `Ctrl+C` in that window to stop it. Automatic startup at Windows sign-in or a Scheduled Task is not part of this project's operating procedure.
 
-## ۵. بررسی درخواست و اجرای Runner با SEND
+## 5. Review the Request and Run Runner with SEND
 
-در پنجره PowerShell دیگری، از ریشه مخزن اجرا کنید. عدد نمونه را با شماره واقعی Issue عوض کنید:
+In another PowerShell window, run the command from the repository root. Replace the example number with the actual Issue number:
 
 ```powershell
-Set-Location "$HOME\opencode-actions-lab"
-pwsh -NoProfile -File .\local-agent\Invoke-ApprovedRequest.ps1 -IssueNumber 123
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Invoke-ApprovedRequest.ps1 -IssueNumber 123
 ```
 
-Runner اطلاعات زیر را نشان می‌دهد:
+Runner displays:
 
-- مخزن و شماره Issue
-- اثرانگشت درخواست
-- عنوان و نشانی Issue
-- متن کامل Issue با برچسب ورودی غیرقابل‌اعتماد
+- Repository and Issue number
+- Request fingerprint
+- Issue title and URL
+- Full Issue body, marked as untrusted input
 
-همه اطلاعات را با دقت بخوانید. به‌خصوص بررسی کنید شماره Issue، مخزن، هدف، محدوده تغییرات و ممنوعیت‌ها درست باشند.
+Read everything carefully. In particular, verify the Issue number, repository, objective, change scope, and prohibited actions.
 
-اگر درخواست اشتباه یا مبهم است، چیزی جز تأیید وارد نکنید. برای شروع اجرا باید دقیقاً این عبارت را تایپ کنید:
+If the request is wrong or ambiguous, do not enter the approval phrase. To start execution, type this exact text:
 
 ```text
 SEND
 ```
 
-هر ورودی دیگر اجرا را لغو می‌کند. پس از تأیید، Runner Issue را دوباره از GitHub می‌خواند؛ اگر عنوان، متن، وضعیت یا برچسب تغییر کرده باشد، تأیید رد می‌شود.
+Any other input cancels execution. After approval, Runner retrieves the Issue from GitHub again. If its title, body, state, or label has changed, approval is rejected.
 
-**SEND فقط اجازه اجرای همان درخواست بررسی‌شده را می‌دهد. این عبارت مجوز انتشار نتیجه یا انجام commit/push/merge نیست.**
+**SEND authorizes execution of that reviewed request only. It does not authorize result publication or commit/push/merge.**
 
-## ۶. مشاهده اجرای OpenCode و فایل‌های خروجی
+## 6. Monitor OpenCode and Inspect Output Files
 
-در طول اجرا:
+During execution:
 
-- خروجی استاندارد و خطا در همان پنجره Runner با برچسب‌های `STDOUT` و `STDERR` نمایش داده می‌شوند.
-- فایل Live Output به‌صورت تدریجی نوشته می‌شود.
-- State شامل شماره Issue، شناسه تلاش، PID و مسیر خروجی زنده است.
-- Runner حداکثر ۹۰۰ ثانیه منتظر می‌ماند و در پایان تلاش می‌کند فرایند OpenCode و فرزندانش را پاک‌سازی کند.
+- Standard output and standard error are displayed in the Runner window with the labels `STDOUT` and `STDERR`.
+- The Live Output file is written incrementally.
+- State records the Issue number, attempt ID, PID, and live-output path.
+- Runner waits for at most 900 seconds and then attempts to clean up the OpenCode process and its child processes.
 
-مسیرهای پیش‌فرض:
+Default data paths:
 
 ```text
 State:
-%USERPROFILE%\opencode-actions-lab-state\requests.json
+%USERPROFILE%\\opencode-actions-lab-state\\requests.json
 
 Audit:
-%USERPROFILE%\opencode-actions-lab-logs\audit.jsonl
+%USERPROFILE%\\opencode-actions-lab-logs\\audit.jsonl
 
 Live output:
-%USERPROFILE%\opencode-actions-lab-logs\issue-<ISSUE>-<ATTEMPT>.live.txt
+%USERPROFILE%\\opencode-actions-lab-logs\\issue-<ISSUE>-<ATTEMPT>.live.txt
 
 Final result:
-%USERPROFILE%\opencode-actions-lab-logs\issue-<ISSUE>-<ATTEMPT>.txt
+%USERPROFILE%\\opencode-actions-lab-logs\\issue-<ISSUE>-<ATTEMPT>.txt
 ```
 
-مسیر دقیق فایل نتیجه در خروجی Runner نمایش داده می‌شود. همان مسیر را مبنا قرار دهید؛ شناسه تلاش را حدس نزنید.
+The exact result-file path is displayed by Runner. Use that path; do not guess the attempt identifier.
 
-پس از پایان، وضعیت باید `completed` یا `failed` باشد. `completed` یعنی فرایند با کد خروج صفر تمام شده است؛ به‌تنهایی تضمین نمی‌کند خروجی از نظر محتوایی درست است. فایل نتیجه را بررسی کنید:
+When execution ends, the state should be `completed` or `failed`. `completed` means the process exited with code zero; it does not by itself guarantee that the content is correct. Inspect the result file:
 
 ```powershell
 Get-Content "<EXACT_RESULT_FILE_PATH>" -Raw
 ```
 
-موارد بررسی:
+Check that:
 
-1. شماره Issue و Attempt ID صحیح باشند.
-2. کد خروج صفر باشد، اگر انتظار موفقیت دارید.
-3. خروجی با هدف درخواست مطابقت داشته باشد.
-4. خطاهای احتمالی در Standard Error بررسی شوند.
-5. تغییرات خارج از محدوده یا عملیات ممنوع انجام نشده باشند.
+1. The Issue number and Attempt ID are correct.
+2. The exit code is zero, if success was expected.
+3. The output matches the request objective.
+4. Any errors in Standard Error have been reviewed.
+5. No out-of-scope changes or prohibited operations occurred.
 
-اگر فایل نتیجه ناقص، نامنطبق یا مفقود است، انتشار ندهید. در اجرای ناموفق نیز ابتدا علت شکست را بررسی کنید؛ Publisher می‌تواند وضعیت failed را نیز به‌صورت خلاصه گزارش کند، اما انتشار شکست هم به تأیید مستقل نیاز دارد.
+If the result file is incomplete, inconsistent, or missing, do not publish it. If execution failed, investigate the cause first. Publisher can also summarize a failed attempt, but publishing a failure still requires separate approval.
 
-## ۷. بررسی و انتشار نتیجه با PUBLISH
+## 7. Review and Publish the Result with PUBLISH
 
-فقط پس از بررسی فایل نتیجه، Publisher را برای همان شماره Issue اجرا کنید:
+Only after reviewing the result file, run Publisher for the same Issue number:
 
 ```powershell
-Set-Location "$HOME\opencode-actions-lab"
-pwsh -NoProfile -File .\local-agent\Publish-ExecutionResult.ps1 -IssueNumber 123
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Publish-ExecutionResult.ps1 -IssueNumber 123
 ```
 
-Publisher درخواست، اثرانگشت، تلاش و فایل نتیجه را بررسی می‌کند؛ سپس خلاصه پالایش‌شده را نشان می‌دهد. متن پیشنهادی را کامل بخوانید و مطمئن شوید اطلاعات محرمانه یا محتوای خارج از محدوده ندارد.
+Publisher checks the request, fingerprint, attempt, and result file, then displays a redacted summary. Read the proposed text in full and ensure that it contains no confidential information or out-of-scope content.
 
-برای انتشار باید دقیقاً عبارت زیر را وارد کنید:
+To publish, type this exact text:
 
 ```text
 PUBLISH
 ```
 
-هر ورودی دیگر انتشار را لغو می‌کند. پس از تأیید، Publisher Issue را دوباره بررسی می‌کند، یک کامنت می‌سازد و همان کامنت را از GitHub می‌خواند تا صحت متن را کنترل کند. پیام موفقیت مورد انتظار:
+Any other input cancels publication. After approval, Publisher rechecks the Issue, creates one comment, and reads that comment back from GitHub to verify its content. The expected success message is:
 
 ```text
 Published and verified: <GitHub comment URL>
 ```
 
-اگر همان تلاش قبلاً منتشر شده باشد، Publisher باید وضعیت `Already published` را گزارش کند، نه این‌که کامنت تکراری بسازد.
+If that attempt has already been published, Publisher should report `Already published` rather than creating a duplicate comment.
 
-**PUBLISH فقط اجازه ثبت یک کامنت نتیجه در همان Issue را می‌دهد؛ مجوز commit، push، merge یا انتشار فایل‌های پروژه نیست.**
+**PUBLISH authorizes one result comment on the same Issue only; it does not authorize commit, push, merge, or publication of project files.**
 
-## ۸. دریافت مستقل نتیجه در ChatGPT
+## 8. Independently Retrieve the Result in ChatGPT
 
-پس از پیام `Published and verified`، شماره Issue یا لینک آن را در اختیار ChatGPT قرار دهید و بخواهید کامنت‌های Issue را از GitHub دریافت کند.
+After receiving `Published and verified`, provide the Issue number or URL to ChatGPT and ask it to retrieve the Issue comments from GitHub.
 
-بررسی کنید:
+Check that:
 
-- دقیقاً یک کامنت نتیجه برای Attempt موردنظر وجود داشته باشد.
-- نشانگر کامنت، شماره Issue و Attempt ID درست باشند.
-- وضعیت و خلاصه نتیجه با فایل محلی و خروجی Publisher تطابق داشته باشند.
-- شناسه و URL کامنت با پیام Publisher مطابقت داشته باشند.
+- Exactly one result comment exists for the intended attempt.
+- The comment marker, Issue number, and Attempt ID are correct.
+- The status and result summary match the local result file and Publisher output.
+- The comment ID and URL match Publisher's success message.
 
-تأیید read-back در Publisher و دریافت مستقل کامنت توسط ChatGPT دو بررسی جداگانه‌اند.
+Publisher's read-back verification and ChatGPT's independent retrieval are two separate checks.
 
-## ۹. اگر درخواست تغییر کرد
+## 9. If the Request Changes
 
-اگر عنوان یا متن Issue پس از ثبت در State تغییر کند، اثرانگشت SHA-256 تغییر می‌کند و وضعیت به `changed-needs-review` می‌رود. در این حالت:
+If the Issue title or body changes after it has been recorded in State, its SHA-256 fingerprint changes and its state becomes `changed-needs-review`. In that case:
 
-1. متن جدید Issue را در GitHub بخوانید.
-2. مطمئن شوید تغییر عمدی و مورد تأیید شماست.
-3. Runner را دوباره اجرا کنید تا درخواست جدید را نمایش دهد.
-4. فقط پس از بررسی کامل، برای همان نسخه جدید `SEND` را وارد کنید.
+1. Read the new Issue text in GitHub.
+2. Confirm that the change was intentional and is approved by you.
+3. Run Runner again so it displays the updated request.
+4. Only after reviewing it fully, enter `SEND` for that new version.
 
-تأیید قبلی برای نسخه تغییرکرده معتبر نیست. Watcher هنگام اجرای فعال، تلاش را دست‌کاری نمی‌کند و تغییر را برای بررسی پس از پایان نگه می‌دارد.
+Approval for the previous version is not valid for the changed request. While an attempt is active, Watcher does not interfere with it; it defers review of the change until the attempt ends.
 
-## ۱۰. بازیابی اجرای قطع‌شده
+## 10. Recover an Interrupted Execution
 
-اگر پس از بسته‌شدن ترمینال یا قطع اجرا، State همچنان `running` است، ابتدا وضعیت فرایند را بررسی کنید. برای ثبت بازیابی:
+If the terminal was closed or execution was interrupted and State remains `running`, first investigate the process status. To record recovery:
 
 ```powershell
-Set-Location "$HOME\opencode-actions-lab"
-pwsh -NoProfile -File .\local-agent\Recover-InterruptedRequest.ps1 -IssueNumber 123
+Set-Location "$HOME\\opencode-actions-lab"
+pwsh -NoProfile -File .\\local-agent\\Recover-InterruptedRequest.ps1 -IssueNumber 123
 ```
 
-اگر فرایند اصلی هنوز فعال باشد، اسکریپت بازیابی را رد می‌کند. اگر هویت فرایند قابل‌تأیید نباشد نیز متوقف می‌شود. فقط پس از تأیید این‌که فرایند اصلی دیگر فعال نیست، عبارت دقیق زیر درخواست می‌شود:
+If the main process is still active, the recovery script rejects the operation. It also stops if process identity cannot be verified. Only after confirming that the main process is no longer active will it request this exact text:
 
 ```text
 RECOVER
 ```
 
-پس از بازیابی، وضعیت `interrupted-needs-review` خواهد بود. این اسکریپت نه مدل را دوباره اجرا می‌کند و نه در GitHub چیزی می‌نویسد. خودش فرایند فعال را متوقف نمی‌کند.
+After recovery, the state becomes `interrupted-needs-review`. This script neither reruns the model nor writes anything to GitHub. It does not terminate an active process.
 
-## ۱۱. خطاهای مهم و واکنش صحیح
+## 11. Important Errors and Correct Responses
 
-| وضعیت | اقدام |
+| Condition | Action |
 |---|---|
-| GitHub CLI احراز هویت نشده | ورود GitHub CLI را اصلاح کنید؛ تا آن زمان ادامه ندهید. |
-| OpenCode CLI پیدا نمی‌شود | مسیر/نصب CLI را بررسی کنید؛ مدل یا مسیر جایگزین را خودسرانه وارد نکنید. |
-| Issue بسته است یا برچسب ندارد | Issue را در GitHub اصلاح و دوباره بررسی کنید. |
-| Issue بعد از SEND تغییر کرده | تأیید رد شده است؛ نسخه جدید را از ابتدا بازبینی کنید. |
-| Runner با خطا یا timeout پایان یافته | فایل نتیجه و State را بررسی کنید؛ موفقیت اعلام نکنید. |
-| نتیجه ناقص یا خارج از محدوده است | PUBLISH نکنید. |
-| Publisher پیش از ایجاد کامنت شکست خورد | خطا را بررسی و علت را اصلاح کنید؛ کنترل‌ها را دور نزنید. |
-| کامنت ساخته شد اما read-back شکست خورد | **متوقف شوید؛ Publisher را دوباره اجرا نکنید و کامنت دوم نسازید.** کامنت موجود را مستقلاً از GitHub بررسی کنید. |
-| State قفل است یا فرایند دیگری فعال است | اجرای موازی راه نیندازید؛ وضعیت فرایند و قفل را بررسی کنید. |
+| GitHub CLI is not authenticated | Fix GitHub CLI authentication; do not continue until it succeeds. |
+| OpenCode CLI cannot be found | Check the CLI installation/path; do not substitute another model or path without authorization. |
+| Issue is closed or lacks the label | Correct the Issue in GitHub and review it again. |
+| Issue changed after SEND | Approval was rejected; review the new version from the beginning. |
+| Runner ends with an error or timeout | Inspect the result file and State; do not claim success. |
+| Result is incomplete or out of scope | Do not enter PUBLISH. |
+| Publisher fails before creating a comment | Investigate and correct the cause; do not bypass controls. |
+| Comment was created but read-back failed | **Stop. Do not run Publisher again or create a second comment.** Inspect the existing comment independently in GitHub. |
+| State is locked or another process is active | Do not start a parallel run; inspect the process and lock state. |
 
-## ۱۲. داده‌های محلی و clone جدید
+## 12. Local Data and New Clones
 
-این مسیرها خارج از مخزن و وابسته به کامپیوتر هستند:
+These paths are outside the repository and specific to the computer:
 
-- `$HOME\opencode-actions-lab-state`
-- `$HOME\opencode-actions-lab-logs`
+- `$HOME\\opencode-actions-lab-state`
+- `$HOME\\opencode-actions-lab-logs`
 
-یک clone جدید، State، Logs، اعتبارنامه GitHub، تنظیمات محلی OpenCode یا فایل‌های مخصوص همان کامپیوتر را خودکار دریافت نمی‌کند. این داده‌ها را بدون بررسی کپی نکنید و هیچ‌گاه اعتبارنامه‌ها را به مخزن Commit نکنید.
+A new clone does not automatically receive State, Logs, GitHub credentials, local OpenCode settings, or computer-specific files. Do not copy this data without review, and never commit credentials to the repository.
 
-از دستورهای مخرب مانند `git reset --hard`، `git clean -fd` یا pull/rebase روی working tree دارای تغییرات محلیِ بررسی‌نشده استفاده نکنید.
+Do not use destructive commands such as `git reset --hard`, `git clean -fd`, or pull/rebase on a working tree containing unreviewed local changes.
 
-## ۱۳. محدوده GitHub Actions
+## 13. GitHub Actions Scope
 
-Workflow زیر:
+The workflow below:
 
 ```text
 .github/workflows/opencode-install-check.yml
 ```
 
-فقط یک بررسی دستی است که نسخه مشخص OpenCode CLI را روی runner لینوکسی GitHub Actions نصب و کنترل می‌کند. این Workflow:
+is only a manually triggered check that installs and verifies a specified OpenCode CLI version on a Linux GitHub Actions runner. This workflow:
 
-- به کامپیوتر ویندوز متصل نمی‌شود.
-- Local Agent را اجرا نمی‌کند.
-- Issue را به OpenCode محلی ارسال نمی‌کند.
-- نتیجه اجرای محلی را منتشر نمی‌کند.
+- Does not connect to the Windows computer.
+- Does not run the Local Agent.
+- Does not forward an Issue to local OpenCode.
+- Does not publish the result of a local execution.
 
-چرخه واقعی این راهنما با اجرای دستی اسکریپت‌های PowerShell روی کامپیوتر ویندوز انجام می‌شود.
+The actual workflow described in this guide is performed by manually running the PowerShell scripts on the Windows computer.
 
-## ۱۴. چک‌لیست کوتاه هر اجرا
+## 14. Short Checklist for Each Run
 
-- [ ] GitHub CLI احراز هویت شده و OpenCode CLI موجود است.
-- [ ] مدل دقیق و شرایط فعلی سرویس بررسی شده است.
-- [ ] Issue باز و دارای برچسب `opencode:ready` است.
-- [ ] متن Issue، محدوده و شرط توقف دقیق است و هیچ Secret ندارد.
-- [ ] Runner اطلاعات Issue را نمایش داده و کاربر دقیقاً `SEND` را تأیید کرده است.
-- [ ] اجرای OpenCode پایان یافته و فایل نتیجه بررسی شده است.
-- [ ] خلاصه Publisher بازبینی شده و کاربر جداگانه `PUBLISH` را تأیید کرده است.
-- [ ] لینک کامنت موفق دریافت شده و نتیجه مستقلاً در GitHub/ChatGPT بررسی شده است.
+- [ ] GitHub CLI is authenticated and OpenCode CLI is present.
+- [ ] The exact model and current service terms have been checked.
+- [ ] The Issue is open and has the `opencode:ready` label.
+- [ ] The Issue text, scope, and stop conditions are precise and contain no secrets.
+- [ ] Runner displayed the Issue details and the user explicitly entered `SEND`.
+- [ ] OpenCode execution ended and the result file was reviewed.
+- [ ] The Publisher summary was reviewed and the user separately entered `PUBLISH`.
+- [ ] The comment URL was received and the result was independently checked in GitHub/ChatGPT.
 
-برای جزئیات معماری و مرزهای امنیتی، سند [معرفی فنی ابزار](TOOL-OVERVIEW.md) را ببینید.
+For architecture and security boundaries, see the [Technical Overview](TOOL-OVERVIEW.en.md).
