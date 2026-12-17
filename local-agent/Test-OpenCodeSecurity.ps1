@@ -177,6 +177,15 @@ if (![string]::IsNullOrWhiteSpace($env:ProgramData)) {
 }
 
 $GlobalConfigRoot = Join-Path $HOME ".config\opencode"
+foreach ($InstructionPath in @(
+    (Join-Path $GlobalConfigRoot "AGENTS.md"),
+    (Join-Path $GlobalConfigRoot "CLAUDE.md"),
+    (Join-Path (Join-Path $HOME ".claude") "CLAUDE.md")
+)) {
+    if (Test-Path -LiteralPath $InstructionPath -PathType Leaf) {
+        throw "OpenCode security preflight failed: unreviewed global instruction file is present."
+    }
+}
 foreach ($DirectoryName in @("agents", "agent", "plugins", "skills", "commands")) {
     $GlobalDirectory = Join-Path $GlobalConfigRoot $DirectoryName
     if (Test-Path -LiteralPath $GlobalDirectory -PathType Container) {
@@ -185,6 +194,11 @@ foreach ($DirectoryName in @("agents", "agent", "plugins", "skills", "commands")
             throw "OpenCode security preflight failed: unreviewed global $DirectoryName content is present."
         }
     }
+}
+
+$NestedInstructionFiles = @(Get-ChildItem -LiteralPath $RepoPath -Recurse -File -Force -Include "AGENTS.md", "CLAUDE.md" -ErrorAction Stop)
+if ($NestedInstructionFiles.Count -gt 0) {
+    throw "OpenCode security preflight failed: nested repository instruction files are present."
 }
 
 $CurrentDirectory = $RepoPath
@@ -250,12 +264,21 @@ if ($Manifest.policyVersion -ne 1 -or
     $Manifest.capabilities.skills -cne "deny" -or
     $Manifest.capabilities.plugins -cne "deny" -or
     $Manifest.capabilities.mcp -cne "deny" -or
-    $Manifest.capabilities.codeMode -cne "deny") {
+    $Manifest.capabilities.codeMode -cne "deny" -or
+    @($Manifest.commands.allowExact).Count -ne 0 -or
+    (@($Manifest.commands.denyPatterns) -join "|") -cne "git *|gh *|curl *|Invoke-WebRequest *|Invoke-RestMethod *|Start-BitsTransfer *" -or
+    (@($Manifest.workspace.sensitiveFiles.allowReadExamples) -join "|") -cne ".env.example" -or
+    $Manifest.workspace.sensitiveFiles.editExamples -cne "deny" -or
+    $Manifest.publication.githubWritesFromRunner -cne "deny" -or
+    $Manifest.publication.requiresSeparatePublisher -ne $true -or
+    $Manifest.publication.publisherApprovalToken -cne "PUBLISH" -or
+    $Manifest.approval.executionToken -cne "SEND" -or
+    $Manifest.approval.approvalMustMatchCurrentRequestFingerprint -ne $true) {
     throw "OpenCode security preflight failed: security manifest does not match the required policy."
 }
 
 $TopLevelKeys = @($NativeConfig.PSObject.Properties.Name | Sort-Object)
-$ExpectedTopLevelKeys = @('$schema', 'agents', 'policies' | Sort-Object)
+$ExpectedTopLevelKeys = @('$schema', 'agents', 'policies') | Sort-Object
 if (Compare-Object -ReferenceObject $ExpectedTopLevelKeys -DifferenceObject $TopLevelKeys) {
     throw "OpenCode security preflight failed: unexpected native configuration sections are present."
 }

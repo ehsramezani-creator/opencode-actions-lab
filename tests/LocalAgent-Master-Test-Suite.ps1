@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param()
 
 $ErrorActionPreference = "Stop"
@@ -10,7 +10,10 @@ $Runner = Join-Path $Agent "Invoke-ApprovedRequest.ps1"
 $Recovery = Join-Path $Agent "Recover-InterruptedRequest.ps1"
 $Publisher = Join-Path $Agent "Publish-ExecutionResult.ps1"
 $PublisherTests = Join-Path $Root "tests\Test-Publisher-Isolated.ps1"
-$Config = Join-Path $Root "opencode.json"
+$SecurityCheck = Join-Path $Agent "Test-OpenCodeSecurity.ps1"
+$SecurityPolicyTests = Join-Path $Root "tests\Test-OpenCodeSecurity-Policy.ps1"
+$SecurityManifest = Join-Path $Root "config\opencode-security.json"
+$Config = Join-Path $Root "opencode.jsonc"
 $Tasks = Join-Path $Root ".vscode\tasks.json"
 $Policy = Join-Path $Root "docs\LOCAL-AGENT-POLICY.md"
 
@@ -25,7 +28,7 @@ function Test-Contains {
 }
 
 # 1. Required source files and PowerShell syntax
-$SourceFiles = @($StateScript,$Watcher,$Runner,$Recovery,$Publisher,$PublisherTests)
+$SourceFiles = @($StateScript,$Watcher,$Runner,$Recovery,$Publisher,$PublisherTests,$SecurityCheck,$SecurityPolicyTests)
 $Missing = @($SourceFiles | Where-Object { !(Test-Path -LiteralPath $_ -PathType Leaf) })
 if ($Missing.Count) {
     Add-Result "Required source files" "FAIL" ("Missing: " + ($Missing -join ", "))
@@ -46,13 +49,29 @@ $ConfigObject = $null
 $TasksObject = $null
 if (Test-Path -LiteralPath $Config -PathType Leaf) {
     try {
-        $ConfigObject = Get-Content -LiteralPath $Config -Raw | ConvertFrom-Json -ErrorAction Stop
-        Add-Result "OpenCode JSON configuration" "PASS" "opencode.json parses."
+        $ConfigObject = Get-Content -LiteralPath $Config -Raw | ConvertFrom-Json -Depth 50 -ErrorAction Stop
+        Add-Result "OpenCode native JSONC configuration" "PASS" "Versioned opencode.jsonc parses."
     } catch {
-        Add-Result "OpenCode JSON configuration" "FAIL" $_.Exception.Message
+        Add-Result "OpenCode native JSONC configuration" "FAIL" $_.Exception.Message
     }
 } else {
-    Add-Result "OpenCode JSON configuration" "NOT VERIFIED" "opencode.json is outside this source-only PR; project-level OpenCode settings were not available to this suite."
+    Add-Result "OpenCode native JSONC configuration" "FAIL" "Versioned opencode.jsonc is missing."
+}
+if (Test-Path -LiteralPath $SecurityManifest -PathType Leaf) {
+    try {
+        $ManifestObject = Get-Content -LiteralPath $SecurityManifest -Raw | ConvertFrom-Json -Depth 30 -ErrorAction Stop
+        if ($ManifestObject.enforcement.required -eq $true -and
+            $ManifestObject.enforcement.nativeConfig -eq "opencode.jsonc" -and
+            $ManifestObject.enforcement.runnerGuard -eq "local-agent/Test-OpenCodeSecurity.ps1") {
+            Add-Result "OpenCode security manifest" "PASS" "Manifest identifies the native config and Runner guard."
+        } else {
+            Add-Result "OpenCode security manifest" "FAIL" "Manifest enforcement contract is incomplete."
+        }
+    } catch {
+        Add-Result "OpenCode security manifest" "FAIL" $_.Exception.Message
+    }
+} else {
+    Add-Result "OpenCode security manifest" "FAIL" "Security manifest is missing."
 }
 if (Test-Path -LiteralPath $Tasks -PathType Leaf) {
     try {
@@ -110,23 +129,35 @@ if (Test-Path $Publisher) {
     Add-Result "Fixed publisher model ID" "NOT VERIFIED" "Publisher file missing."
 }
 
-# 4. OpenCode permissions: static policy only
+# 4. OpenCode permissions: static policy and fail-closed Runner guard
 if ($null -ne $ConfigObject) {
-    $PermissionJson = $ConfigObject.permissions | ConvertTo-Json -Depth 10 -Compress
+    $PermissionJson = $ConfigObject.agents.build.permissions | ConvertTo-Json -Depth 10 -Compress
     $PolicyJson = $ConfigObject.policies | ConvertTo-Json -Depth 10 -Compress
-    $StaticOk = ($PermissionJson -match '"effect":"deny".*"resource":"\*".*"action":"\*"') -and
-        (Test-Contains $PermissionJson '"action":"read"') -and
-        (Test-Contains $PermissionJson '"action":"edit"') -and
+    $StaticOk = (Test-Contains $PermissionJson '"action":"\\*"') -and
+        (Test-Contains $PermissionJson '"resource":"\\*"') -and
+        (Test-Contains $PermissionJson '"effect":"deny"') -and
         (Test-Contains $PermissionJson '"action":"shell"') -and
-        (Test-Contains $PolicyJson '"effect":"deny"')
-    if ($StaticOk) { Add-Result "OpenCode deny-by-default policy" "PASS" "Static config contains global deny and read-only allow with write/tool denials." }
-    else { Add-Result "OpenCode deny-by-default policy" "FAIL" "Expected deny-by-default/read-only policy markers are incomplete." }
-    Add-Result "OpenCode runtime permission enforcement" "NOT VERIFIED" "No OpenCode permission probe was run; static JSON does not prove runtime enforcement."
+        (Test-Contains $PermissionJson '"effect":"ask"') -and
+        (Test-Contains $PolicyJson '"action":"mcp.use"') -and
+        (Test-Contains $PolicyJson '"action":"plugin.use"') -and
+        (Test-Contains $PolicyJson '"action":"skill.use"')
+    if ($StaticOk) { Add-Result "OpenCode deny-by-default policy" "PASS" "Native build-agent rules and hard-deny integration policies are present." }
+    else { Add-Result "OpenCode deny-by-default policy" "FAIL" "Required native permission/policy markers are incomplete." }
 } else {
-    Add-Result "OpenCode deny-by-default policy" "NOT VERIFIED" "opencode.json is unavailable in this source-only PR."
-    Add-Result "OpenCode runtime permission enforcement" "NOT VERIFIED" "No project OpenCode config or runtime permission probe was available."
+    Add-Result "OpenCode deny-by-default policy" "FAIL" "opencode.jsonc is unavailable."
 }
-
+if (Test-Path $SecurityPolicyTests) {
+    try {
+        & $SecurityPolicyTests
+        Add-Result "OpenCode security policy regression" "PASS" "Static config, policy ordering, and Runner guard regression passed."
+    } catch {
+        Add-Result "OpenCode security policy regression" "FAIL" $_.Exception.Message
+    }
+} else {
+    Add-Result "OpenCode security policy regression" "FAIL" "Test-OpenCodeSecurity-Policy.ps1 is missing."
+}
+Add-Result "OpenCode effective runtime permission enforcement" "NOT VERIFIED" "No model or runtime tool probe is performed by this suite; run the no-model security preflight on the target Windows machine."
+ 
 # 5. Isolated persistent-state tests (never touches the user's real state directory)
 $StateTestRoot = Join-Path ([IO.Path]::GetTempPath()) ("LocalAgent-MasterTest-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $StateTestRoot -Force | Out-Null
