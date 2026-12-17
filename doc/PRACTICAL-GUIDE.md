@@ -258,7 +258,7 @@ After recovery, the state becomes `interrupted-needs-review`. This script neithe
 |---|---|
 | GitHub CLI is not authenticated | Fix GitHub CLI authentication; do not continue until it succeeds. |
 | OpenCode CLI cannot be found | Check the CLI installation/path; do not substitute another model or path without authorization. |
-| Security Preflight reports a native build-agent permissions rule-count mismatch (for example, expected 27 but found 29) | Stop before `SEND`. Do not rerun Runner or edit `opencode.jsonc` to silence the check. Preserve the error and inspect the approved security policy/configuration discrepancy; resume only after the Security Guard passes. |
+| Security Preflight reports a native build-agent permissions mismatch | Stop before `SEND`. Do not rerun Runner or edit `opencode.jsonc` to silence the check. The Guard accepts either the exact 27-rule baseline or that baseline plus only the two manifest-approved test allowances (`python sqrt.py` and `python --version`), in the exact expected order. Any other added, removed, reordered, or changed rule must be investigated; resume only after the Security Guard passes. |
 | Issue is closed or lacks the label | Correct the Issue in GitHub and review it again. |
 | Issue changed after SEND | Approval was rejected; review the new version from the beginning. |
 | Runner ends with an error or timeout | Inspect the result file and State; do not claim success. |
