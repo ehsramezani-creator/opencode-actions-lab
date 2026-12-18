@@ -18,6 +18,8 @@
         { "action": "glob", "resource": "*", "effect": "allow" },
         { "action": "grep", "resource": "*", "effect": "allow" },
         { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "shell", "resource": "python sqrt.py", "effect": "allow" },
+        { "action": "shell", "resource": "python --version", "effect": "allow" },
         { "action": "shell", "resource": "git *", "effect": "deny" },
         { "action": "shell", "resource": "gh *", "effect": "deny" },
         { "action": "shell", "resource": "curl *", "effect": "deny" },

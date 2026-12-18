@@ -1,6 +1,9 @@
 name: Python tests
 
 on:
+  push:
+    branches:
+      - run
   workflow_dispatch:
 
 permissions:
@@ -27,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ ! -d tests ]]; then
-            echo "::error::The repository has no tests/ directory. Add unittest files named test_*.py before running this workflow."
+            echo "::error::The repository has no tests/ directory."
             exit 1
           fi
           if ! find tests -type f -name 'test_*.py' -print -quit | grep -q .; then

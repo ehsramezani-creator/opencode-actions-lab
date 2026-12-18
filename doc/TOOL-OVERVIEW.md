@@ -131,13 +131,14 @@ Publisher is the separate publication stage:
 - Compares the Issue fingerprint with the fingerprint recorded at execution time.
 - Checks the recorded attempt and its state (`completed` or `failed`).
 - Reads the result file, enforces size and text-length limits, and prepares a publishable summary.
-- Removes common patterns for tokens, passwords, Bearer credentials, private keys, and credentials embedded in URLs, then performs a defensive check for remaining sensitive data.
-- Displays the final summary for user review.
+- Redacts tokens, passwords, environment-variable assignments, Bearer credentials, private keys, credentials embedded in URLs, and local absolute paths, then performs a defensive check for remaining sensitive data.
+- Displays the final summary for user review. The comment includes the issue number, attempt ID, execution state, fixed model identifier, execution/publication timestamps, and the bounded redacted summary.
 - Creates a comment on that same Issue only after the exact text `PUBLISH` is entered.
 - Reads the comment back from GitHub and compares its text/hash with the expected content.
-- Records the published comment ID and URL in State and prevents duplicate publication of the same attempt.
+- Records the published comment ID and URL in State and prevents duplicate publication of the same attempt. A comment created before a failed read-back is recorded as unverified and verified on retry instead of being reposted.
+- Records publication failures and cancellations in the audit log with redacted failure details.
 
-**`PUBLISH` authorizes only one result comment; it does not authorize commit, push, merge, or any other Git operation.** If a comment is created but the read-back verification fails, do not run Publisher again or create another comment. First inspect the existing comment independently.
+**`PUBLISH` authorizes only one result comment; it does not authorize commit, push, merge, or any other Git operation.** If a comment is created but the read-back verification fails, the failure is explicit and auditable; on retry Publisher verifies the recorded unverified comment rather than creating a duplicate. Inspect the existing comment independently if recovery cannot verify it.
 
 ### 3.7 Recovery — `local-agent/Recover-InterruptedRequest.ps1`
 
@@ -212,7 +213,8 @@ This is the status documented on the date above; it is not a guarantee of the li
 |---|---|
 | `local-agent/Watch-Requests.ps1` | Monitor Issues and notify about state |
 | `local-agent/Invoke-ApprovedRequest.ps1` | Validate and run an approved OpenCode request |
-| `local-agent/Publish-ExecutionResult.ps1` | Review and publish an approved result |
+| `local-agent/Publish-ExecutionResult.ps1` | Entry point for approved result publication |
+| `local-agent/Publication.ps1` | Publication review, redaction, GitHub comment write/read-back, and audit helpers |
 | `local-agent/Request-State.ps1` | State, fingerprints, locking, and process functions |
 | `local-agent/Recover-InterruptedRequest.ps1` | Record recovery of an interrupted attempt |
 | `Apply-Runner-Secret-Redaction.ps1` | Migration/apply script for redaction changes; not a routine request-execution tool |

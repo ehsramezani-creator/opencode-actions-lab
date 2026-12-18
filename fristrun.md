@@ -102,6 +102,7 @@ $RequiredFiles = @(
     "examples\Add-Numbers.ps1",
     "local-agent\Invoke-ApprovedRequest.ps1",
     "local-agent\Publish-ExecutionResult.ps1",
+    "local-agent\Publication.ps1",
     "local-agent\Recover-InterruptedRequest.ps1",
     "local-agent\Request-State.ps1",
     "local-agent\Watch-Requests.ps1",

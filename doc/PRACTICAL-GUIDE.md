@@ -100,15 +100,13 @@ After preparing the program description, send the following draft to ChatGPT and
 
 This is the standard conversation-starting and workflow-initiation draft. Describe the program’s technical requirements and acceptance criteria precisely in the program description. `SEND` and `PUBLISH` remain separate approvals; neither may be performed automatically.
 
-## 4. Start the Work Session and Confirm All Three Terminals
+## 4. Start and Use the Three Persistent Terminals
 
-**This is one operational step: start the launcher and confirm that all three terminals are ready.** At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. The launcher opens the three tabs; verify their ready states as part of this same step:
+At the beginning of the work session, run Start-OpenCode-Lab.ps1 once. Confirm:
 
 - Terminal 1 — Watcher is polling GitHub.
-- Terminal 2 — Receive is showing its queue and waiting for an Issue number.
-- Terminal 3 — Publish is showing its queue and waiting for a completed Issue number.
-
-Do not treat this confirmation as a separate stage, and do not proceed if any tab failed to start. No Issue is executed or published during this startup step.
+- Terminal 2 — Receive is waiting directly for an Issue number.
+- Terminal 3 — Publish is waiting for a completed Issue number.
 
 Watcher displays complete Issue details (number, title, URL, state, labels, and full body) only while an Issue is awaiting review in `discovered` or `changed-needs-review`. It clears and redraws the screen only when the pending-review queue changes, so Issues that have moved to `running` after SEND disappear from the current display. Completed, failed, and published lifecycle states are not printed there. If an Issue changes while its attempt is running, Watcher leaves the active attempt untouched and defers review; after the attempt ends, a changed request can return to the review display as `changed-needs-review`. The Issue body is untrusted input and must be reviewed as such.
 
@@ -158,7 +156,7 @@ When Runner returns, review the exact result file path it reported. Confirm the 
 
 After reviewing the result artifact, enter only that Issue number at the prompt in Terminal 3 — Publish.
 
-The Publish receiver invokes the existing Publish-ExecutionResult.ps1. Publisher validates the request fingerprint, attempt state, and result artifact; creates a bounded redacted summary; and displays the proposed publication content in Terminal 3. Review the summary carefully for confidential information and out-of-scope content.
+The Publish receiver invokes the existing Publish-ExecutionResult.ps1. Publisher validates the request fingerprint, attempt state, and result artifact; creates a bounded redacted summary containing the Issue number, attempt ID, execution state, model identifier, timestamps, and safe summary; and displays the proposed publication content in Terminal 3. Local absolute paths, environment-variable assignments, and common credential formats are redacted. Review the summary carefully for confidential information and out-of-scope content.
 
 To publish, type this exact text:
 
@@ -172,7 +170,7 @@ Any other input cancels publication. After approval, Publisher rechecks the Issu
 Published and verified: <GitHub comment URL>
 ```
 
-After Publisher returns successfully or publication is cancelled, Terminal 3 preserves the complete output and waits for `N` (refresh queue and continue) or `Q` (stop); no automatic screen clear occurs during this pause. Once Publisher records `publishedAttemptId` matching the current `attemptId`, that Issue is excluded from the Publish queue on the next refresh. On any Publisher error, Terminal 3 preserves the error output and waits for `N` or `Q`; either key then stops the loop rather than accepting another Issue number. Investigate the error and publication state before restarting it. An error or an unverified/uncertain publication is not treated as published and must remain under investigation. If read-back fails after a comment was created, inspect the existing comment independently and do not publish the same Issue again.
+After Publisher returns successfully or publication is cancelled, Terminal 3 preserves the complete output and waits for `N` (refresh queue and continue) or `Q` (stop); no automatic screen clear occurs during this pause. Once Publisher records `publishedAttemptId` matching the current `attemptId`, that Issue is excluded from the Publish queue on the next refresh. On any Publisher error, Terminal 3 preserves the error output and waits for `N` or `Q`; either key then stops the loop rather than accepting another Issue number. Investigate the error and publication state before restarting it. An error or an unverified/uncertain publication is not treated as published and must remain under investigation. Publication failures and cancellations are recorded in the local audit log with redacted error details. If read-back fails after a comment was created, the created comment is recorded as unverified; retry Publisher to verify that same comment instead of posting another. If verification cannot confirm it, inspect the existing comment independently and do not publish the same Issue again.
 
 PUBLISH authorizes one result comment on the same Issue only; it does not authorize commit, push, merge, or publication of project files.
 
@@ -224,7 +222,7 @@ After recovery, the state becomes interrupted-needs-review. This script neither 
 | Runner ends with an error or timeout | Inspect the result file and State; do not claim success. |
 | Result is incomplete or out of scope | Do not enter PUBLISH. |
 | Publisher fails before creating a comment | Investigate and correct the cause; do not bypass controls. |
-| Comment was created but read-back failed | **Stop. Do not run Publisher again or create a second comment.** Inspect the existing comment independently in GitHub. |
+| Comment was created but read-back failed | **Stop the Publish loop. Do not create a second comment.** The created comment ID is recorded as unverified and audited; restart Publish and retry the same Issue so Publisher verifies that existing comment instead of posting again. If verification still fails, inspect the existing comment independently in GitHub. |
 | State is locked or another process is active | Do not start a parallel run; inspect the process and lock state. |
 
 ## 12. Local Data and New Clones
@@ -240,28 +238,26 @@ Do not use destructive commands such as `git reset --hard`, `git clean -fd`, or 
 
 ## 13. GitHub Actions Scope
 
-Two manually triggered workflows are available on GitHub-hosted Linux runners:
+The workflow below:
 
-- `.github/workflows/opencode-install-check.yml` installs and verifies the configured OpenCode CLI version. It does not connect to the Windows computer or run the Local Agent.
-- `.github/workflows/python-tests.yml` checks out the selected repository ref, sets up Python 3.14, and runs the standard-library `unittest` suite found under `tests/`. Test files must be named `test_*.py`. The workflow fails clearly if the test directory or test files are missing.
+```text
+.github/workflows/opencode-install-check.yml
+```
 
-The Python test workflow:
+is only a manually triggered check that installs and verifies a specified OpenCode CLI version on a Linux GitHub Actions runner. This workflow:
 
-- Runs only when manually started from the GitHub Actions tab; it does not run OpenCode or the Local Agent.
-- Uses a GitHub-hosted ephemeral runner with `contents: read` permission only.
-- Does not receive repository secrets, write to the repository, create commits, push changes, modify Issues, or publish results.
-- Executes the repository's test code, so only run it on a ref whose test files you trust.
-- Does not test uncommitted files that exist only on the Windows computer. The code and tests must first be present on the selected GitHub ref.
+- Does not connect to the Windows computer.
+- Does not run the Local Agent.
+- Does not forward an Issue to local OpenCode.
+- Does not publish the result of a local execution.
 
-The workflow file is currently committed on the `mini` branch. GitHub only enables `workflow_dispatch` for workflows present on the repository's default branch (`main`), so this workflow must first be reviewed and merged/copied to `main` before it can be started manually from the Actions tab. The current `mini` branch does not yet contain a `tests/` directory; add trusted `unittest` files under `tests/` before expecting a passing run. Once enabled, open **Actions → Python tests → Run workflow**, select the intended branch/ref, and start it manually. Review the run and its logs; a successful workflow means the discovered tests passed, not that the entire application is correct.
-
-This is a separate test stage. The Local Agent lifecycle and its SEND/PUBLISH approvals remain unchanged; this workflow does not replace them.
+The actual workflow described in this guide is performed by manually running the PowerShell scripts on the Windows computer.
 
 ## 14. Work-Session Startup and Per-Request Checklists
 
 ### Once at the beginning of each work session/day
 
-- [ ] **Single startup step completed:** ran the three-tab launcher once and confirmed Terminal 1 — Watcher is polling, Terminal 2 — Receive is waiting for an Issue number, and Terminal 3 — Publish is waiting for a completed Issue number.
+- [ ] The three-tab launcher opened Terminal 1 — Watcher, Terminal 2 — Receive, and Terminal 3 — Publish.
 
 ### Before each actual model execution
 
@@ -304,25 +300,3 @@ The captured execution trace also contains `Glob "*"` with 17 matches. This is b
 The recorded run used Python 3.14.7. Representative successful outputs included `4 → 2.0`, `2.25 → 1.5`, `0 → 0.0`, and `1e308 → 1e+154`. Negative, non-numeric, empty, non-finite, overflow, and EOF inputs were reported as errors; the execution report states invalid cases returned exit code 1.
 
 This records the observed run; it does not replace review of the current local files or working-tree status after execution.
-
-## 16. Recent Recorded Runs — 18 December 2026
-
-These entries record the observed Runner and Publisher outcomes. A `completed` Runner state and a verified GitHub comment do not, by themselves, prove that every requested test or acceptance criterion passed.
-
-### Issue #38 — Python Square Root Calculator
-
-- Runner completed with exit code 0 and created `sqrt.py`.
-- The requested runtime checks for positive values, zero, a fractional value, a negative value, and non-numeric input were not executed: the non-interactive permission gate rejected the shell request.
-- The execution report described a manual logic trace; this is not a substitute for running those tests.
-- The result was separately approved for publication. Publisher reported **Published and verified**.
-- Published result: [Issue #38 execution comment](https://github.com/ehsramezani-creator/opencode-actions-lab/issues/38#issuecomment-7823188518).
-
-### Issue #7 — Restricted OpenCode Workspace Access
-
-- Runner completed with exit code 0, without timeout. Attempt ID: `12a3dafc-c4c1-49ba-8499-343fa8002879`.
-- Created `local-agent/workspace-access-probe.md` with the exact requested content. The execution summary reported no other files modified.
-- The allowlisted command `Write-Output "Restricted shell access verified."` was rejected by the non-interactive permission gate. It was not retried; therefore, the shell-access probe did **not** pass.
-- The result was separately approved for publication. Publisher reported **Published and verified**.
-- Published result: [Issue #7 execution comment](https://github.com/ehsramezani-creator/opencode-actions-lab/issues/7#issuecomment-7823260741).
-
-**Interpretation:** Issue #7 confirms file creation within the reported workspace scope, but does not confirm successful shell execution. Issue #38 confirms creation of the calculator file, but its listed runtime cases remain unverified. Do not mark either test set as passed until the required commands are actually executed and their outputs reviewed.

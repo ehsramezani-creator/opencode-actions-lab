@@ -1,0 +1,1 @@
+pwsh -NoProfile -File .\Start-OpenCode-Lab.ps1

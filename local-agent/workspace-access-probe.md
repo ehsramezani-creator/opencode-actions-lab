@@ -1,0 +1,1 @@
+OpenCode workspace write access verified.
