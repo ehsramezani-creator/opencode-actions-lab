@@ -100,7 +100,9 @@ $ExpectedAgentRules = @(
     @{ action = "browser"; resource = "*"; effect = "deny" },
     @{ action = "execute"; resource = "*"; effect = "deny" },
     @{ action = "opencode_list_mcp_resources"; resource = "*"; effect = "deny" },
-    @{ action = "opencode_read_mcp_resource"; resource = "*"; effect = "deny" }
+    @{ action = "opencode_read_mcp_resource"; resource = "*"; effect = "deny" },
+    @{ action = "actions-runner_dispatch_python_task"; resource = "*"; effect = "allow" },
+    @{ action = "actions-runner_get_python_task_result"; resource = "*"; effect = "allow" }
 )
 
 $ExpectedEffectiveAgentPrefix = @(
@@ -137,6 +139,7 @@ $ExpectedPolicies = @(
     @{ action = "tool.use"; resource = "browser:*"; effect = "deny" },
     @{ action = "tool.use"; resource = "execute:*"; effect = "deny" },
     @{ action = "mcp.use"; resource = "*"; effect = "deny" },
+    @{ action = "mcp.use"; resource = "actions-runner"; effect = "allow" },
     @{ action = "skill.use"; resource = "*"; effect = "deny" },
     @{ action = "plugin.use"; resource = "*"; effect = "deny" },
     @{ action = "websearch.use"; resource = "*"; effect = "deny" }
@@ -299,7 +302,9 @@ if ($Manifest.policyVersion -ne 1 -or
     $Manifest.capabilities.web -cne "deny" -or
     $Manifest.capabilities.skills -cne "deny" -or
     $Manifest.capabilities.plugins -cne "deny" -or
-    $Manifest.capabilities.mcp -cne "deny" -or
+    $Manifest.capabilities.mcp.default -cne "deny" -or
+    (@($Manifest.capabilities.mcp.allowedServers) -join "|") -cne "actions-runner" -or
+    (@($Manifest.capabilities.mcp.allowedTools) -join "|") -cne "actions-runner_dispatch_python_task|actions-runner_get_python_task_result" -or
     $Manifest.capabilities.codeMode -cne "deny" -or
     (@($Manifest.commands.allowExact) -join "|") -cne "python sqrt.py|python --version" -or
     (@($Manifest.commands.denyPatterns) -join "|") -cne "git *|gh *|curl *|Invoke-WebRequest *|Invoke-RestMethod *|Start-BitsTransfer *" -or
