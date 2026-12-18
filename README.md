@@ -10,6 +10,7 @@ This is **not** a GitHub Actions bridge to the Windows machine. The agent and Op
 - [LOCAL-AGENT-POLICY.md](docs/LOCAL-AGENT-POLICY.md) — security boundaries and model policy.
 - [LOCAL-AGENT-IMPLEMENTATION-STATUS.md](docs/LOCAL-AGENT-IMPLEMENTATION-STATUS.md) — verified implementation evidence and current acceptance state.
 - [REMAINING-TASKS.md](docs/REMAINING-TASKS.md) — the **only authoritative active checklist**.
+- [ISSUE-43-MCP-RECOVERY.md](docs/ISSUE-43-MCP-RECOVERY.md) — diagnosis, local MCP configuration change, read-only tool-availability evidence, and controlled next-step boundary for Issue #43.
 
 ## Architecture
 
