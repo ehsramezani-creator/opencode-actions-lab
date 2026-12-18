@@ -5,54 +5,249 @@
       "description": "Restricted Local Agent build profile. Runner preflight must verify effective permissions before every execution.",
       "mode": "primary",
       "permissions": [
-        { "action": "*", "resource": "*", "effect": "deny" },
-        { "action": "question", "resource": "*", "effect": "allow" },
-        { "action": "read", "resource": "*", "effect": "allow" },
-        { "action": "read", "resource": "*.env", "effect": "deny" },
-        { "action": "read", "resource": "*.env.*", "effect": "deny" },
-        { "action": "read", "resource": "*.env.example", "effect": "allow" },
-        { "action": "edit", "resource": "*", "effect": "allow" },
-        { "action": "edit", "resource": "*.env", "effect": "deny" },
-        { "action": "edit", "resource": "*.env.*", "effect": "deny" },
-        { "action": "external_directory", "resource": "*", "effect": "deny" },
-        { "action": "glob", "resource": "*", "effect": "allow" },
-        { "action": "grep", "resource": "*", "effect": "allow" },
-        { "action": "shell", "resource": "*", "effect": "ask" },
-        { "action": "shell", "resource": "python sqrt.py", "effect": "allow" },
-        { "action": "shell", "resource": "python --version", "effect": "allow" },
-        { "action": "shell", "resource": "git *", "effect": "deny" },
-        { "action": "shell", "resource": "gh *", "effect": "deny" },
-        { "action": "shell", "resource": "curl *", "effect": "deny" },
-        { "action": "shell", "resource": "Invoke-WebRequest *", "effect": "deny" },
-        { "action": "shell", "resource": "Invoke-RestMethod *", "effect": "deny" },
-        { "action": "shell", "resource": "Start-BitsTransfer *", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" },
-        { "action": "webfetch", "resource": "*", "effect": "deny" },
-        { "action": "websearch", "resource": "*", "effect": "deny" },
-        { "action": "skill", "resource": "*", "effect": "deny" },
-        { "action": "browser", "resource": "*", "effect": "deny" },
-        { "action": "execute", "resource": "*", "effect": "deny" },
-        { "action": "opencode_list_mcp_resources", "resource": "*", "effect": "deny" },
-        { "action": "opencode_read_mcp_resource", "resource": "*", "effect": "deny" }
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "question",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.example",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "ask"
+        },
+        {
+          "action": "shell",
+          "resource": "python sqrt.py",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "python --version",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "gh *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "curl *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "Invoke-WebRequest *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "Invoke-RestMethod *",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "Start-BitsTransfer *",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "webfetch",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "websearch",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "skill",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "browser",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "execute",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_list_mcp_resources",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "opencode_read_mcp_resource",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "actions-runner_dispatch_python_task",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "actions-runner_get_python_task_result",
+          "resource": "*",
+          "effect": "allow"
+        }
       ]
     }
   },
   "policies": [
-    { "action": "tool.use", "resource": "external_directory:*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:gh *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:curl *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:Invoke-WebRequest *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:Invoke-RestMethod *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:Start-BitsTransfer *", "effect": "deny" },
-    { "action": "tool.use", "resource": "subagent:*", "effect": "deny" },
-    { "action": "tool.use", "resource": "webfetch:*", "effect": "deny" },
-    { "action": "tool.use", "resource": "websearch:*", "effect": "deny" },
-    { "action": "tool.use", "resource": "browser:*", "effect": "deny" },
-    { "action": "tool.use", "resource": "execute:*", "effect": "deny" },
-    { "action": "mcp.use", "resource": "*", "effect": "deny" },
-    { "action": "skill.use", "resource": "*", "effect": "deny" },
-    { "action": "plugin.use", "resource": "*", "effect": "deny" },
-    { "action": "websearch.use", "resource": "*", "effect": "deny" }
+    {
+      "action": "tool.use",
+      "resource": "external_directory:*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:gh *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:curl *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:Invoke-WebRequest *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:Invoke-RestMethod *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:Start-BitsTransfer *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "subagent:*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "webfetch:*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "websearch:*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "browser:*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "execute:*",
+      "effect": "deny"
+    },
+    {
+      "action": "mcp.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "mcp.use",
+      "resource": "actions-runner",
+      "effect": "allow"
+    },
+    {
+      "action": "skill.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "plugin.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "websearch.use",
+      "resource": "*",
+      "effect": "deny"
+    }
   ]
 }
