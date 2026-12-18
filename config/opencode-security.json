@@ -51,7 +51,16 @@
     "web": "deny",
     "skills": "deny",
     "plugins": "deny",
-    "mcp": "deny",
+    "mcp": {
+      "default": "deny",
+      "allowedServers": [
+        "actions-runner"
+      ],
+      "allowedTools": [
+        "actions-runner_dispatch_python_task",
+        "actions-runner_get_python_task_result"
+      ]
+    },
     "codeMode": "deny"
   },
   "publication": {
