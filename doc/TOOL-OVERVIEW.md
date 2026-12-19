@@ -189,25 +189,11 @@ Important rules:
 - Watcher is not an intelligent agent or model executor.
 - ChatGPT is not directly connected to the Windows terminal.
 - This is not an automatic publication or automatic Git tool.
-- It is not limited to C++; the workflow can support different kinds of software projects, provided OpenCode and the Workspace environment have the tools and dependencies required by the target language and project.
+- Local OpenCode execution is not limited to C++; it can work with different software projects when the Windows Workspace has the required tools and dependencies. This does not describe the cloud Runner's profile support: the current Actions Runner supports only `python-unittest` and `python-pytest`.
 
 The workflow at `.github/workflows/opencode-install-check.yml` only checks installation and the version of a specified OpenCode CLI on a Linux GitHub Actions runner when manually triggered. It is not involved in running the Local Agent on Windows.
 
-## 7. Acceptance Status and Known Limitations
-
-According to the project status documentation dated 2026-12-16:
-
-- The four original major acceptance stages have been completed.
-- The security and release-closure group is closed.
-- The VS Code group is closed within its defined scope; VS Code is not required for the basic operating workflow.
-- Independent reproducibility on a second physical computer remains `DEFERRED / NOT VERIFIED`; a second clone on the same computer is not equivalent.
-- Resistance to shell-bypass techniques and provider-internal model fallback behavior remain `NOT VERIFIED` and must not be reported as PASS.
-- A synthetic redaction test does not prove that every secret will be removed from live model output.
-- Final acceptance remains `BLOCKED` until the second-computer check is completed or the user explicitly accepts this limitation for sign-off.
-
-This is the status documented on the date above; it is not a guarantee of the live model service or current environment status.
-
-## 8. Main Operational Files
+## 7. Acceptance Status and Known Limitations\n\n**Status reviewed: 2026-12-20.** The real Issue #43 run confirms the integrated request-to-Runner path for one `python-unittest` scenario. This closes that specific end-to-end scenario; it does not by itself constitute final acceptance of every Local Agent security and reproducibility criterion.\n\n- The four original major acceptance stages have been completed.\n- The security and release-closure group is closed within its defined scope.\n- The VS Code group is closed within its defined scope; VS Code is not required for the basic operating workflow.\n- Independent reproducibility on a second physical computer remains `DEFERRED / NOT VERIFIED`; a second clone on the same computer is not equivalent.\n- Resistance to shell-bypass techniques and provider-internal model fallback behavior remain `NOT VERIFIED` and must not be reported as PASS.\n- A synthetic redaction test does not prove that every secret will be removed from live model output.\n- **Overall Local Agent final sign-off remains `BLOCKED`** until the second-computer check is completed or the user explicitly accepts this limitation. This is separate from the successful Issue #43 end-to-end scenario and from the Runner MVP status.\n\nThese statements distinguish the completed Issue #43 integration scenario from the remaining independent Local Agent acceptance limitations; they are not a guarantee of the live model service or current environment status.\n\n## 8. Main Operational Files
 
 | File | Responsibility |
 |---|---|
