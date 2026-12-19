@@ -289,7 +289,7 @@ The actual workflow described in this guide is performed by manually running the
 - [ ] The Issue number was entered in Terminal 3 — Publish, the publication summary was reviewed, and the user separately entered `PUBLISH`.
 - [ ] The comment URL was received and the result was independently checked in GitHub/ChatGPT.
 
-For architecture and security boundaries, see the [Technical Overview](TOOL-OVERVIEW.en.md).
+For architecture and security boundaries, see the [Technical Overview](TOOL-OVERVIEW.md).
 
 
 ## 15. Verified End-to-End Run — Issue #39
@@ -319,4 +319,4 @@ This records the observed run; it does not replace review of the current local f
 
 A complete real execution was verified through Issue #43: ChatGPT → GitHub Issue → Windows Local Agent → OpenCode → actions-runner MCP → GitHub Actions → Result/Artifact → OpenCode. The Python unittest acceptance test passed, the matching artifact was independently verified, and publication to the same Issue occurred only after a separate explicit `PUBLISH` approval.
 
-Evidence, identifiers, safety boundaries, and the exact scope of this acceptance are recorded in [jobdone.md](jobdone.md). This successful scenario does not imply support for arbitrary languages or profiles, and it does not authorize automatic execution or publication.
+Evidence, identifiers, safety boundaries, and the exact scope of this acceptance are recorded in [jobdone.md](jobdone.md). The hosted Runner workflow for this run came from the Runner repository's `main` branch; branch-specific differences in Runner `dev` are tracked separately in its `doc/MVP.md`. This successful scenario does not imply support for arbitrary languages or profiles, and it does not authorize automatic execution or publication.
