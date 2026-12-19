@@ -219,4 +219,4 @@ These statements distinguish the completed Issue #43 integration scenario from t
 | `local-agent/Recover-InterruptedRequest.ps1` | Record recovery of an interrupted attempt |
 | `Apply-Runner-Secret-Redaction.ps1` | Migration/apply script for redaction changes; not a routine request-execution tool |
 
-For day-to-day operation, follow the [Practical Operating Guide](PRACTICAL-GUIDE.en.md).
+For day-to-day operation, follow the [Practical Operating Guide](PRACTICAL-GUIDE.md).
