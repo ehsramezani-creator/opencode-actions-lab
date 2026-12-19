@@ -148,10 +148,19 @@ if ($ParseFailures.Count) {
 
 A fresh clone does not reproduce machine-specific OpenCode settings. This branch now includes a native, versioned opencode.jsonc and a fail-closed Runner guard. Do not infer safety from the project file alone.
 
-Run the guard from the repository root:
+Run the guard from the repository root. Both `-RepoPath` and `-OpenCodeCli` are mandatory parameters; omitting either causes PowerShell to prompt for the missing value. Use the complete command below rather than invoking the script without its parameters:
 
-    $OpenCodeCli = Join-Path $env:APPDATA "ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
-    & .\local-agent\Test-OpenCodeSecurity.ps1 -RepoPath (Get-Location).Path -OpenCodeCli $OpenCodeCli
+```powershell
+# First, make sure the current directory is the root of this clone.
+$RepoPath = (Get-Location).Path
+$OpenCodeCli = Join-Path $env:APPDATA "ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
+
+pwsh -NoProfile -File .\local-agent\Test-OpenCodeSecurity.ps1 `
+    -RepoPath $RepoPath `
+    -OpenCodeCli $OpenCodeCli
+```
+
+If you are not already at the repository root, run `Set-Location "<full-path-to-repository-root>"` first. The script validates that the supplied repository path contains the expected project configuration and security manifest, and that the supplied CLI path points to the pinned executable.
 
 Pass only when the command completes and prints:
 
