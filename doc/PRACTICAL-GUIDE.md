@@ -18,6 +18,21 @@ Current fixed Runner values (reference only; they are not instructions to repeat
 
 Runner automatically invokes the Security Guard at its designated runtime checkpoints. Do not bypass these controls or confuse them with one-time installation and setup tasks.
 
+### Manually Running the Security Preflight
+
+The standalone diagnostic script `local-agent/Test-OpenCodeSecurity.ps1` requires **both** `-RepoPath` and `-OpenCodeCli`. If either parameter is omitted, PowerShell prompts for it; do not treat that prompt as a successful check. When a manual rerun is needed (for example, after a relevant configuration change or a failed check), run this complete command from the repository root:
+
+```powershell
+$RepoPath = (Get-Location).Path
+$OpenCodeCli = Join-Path $env:APPDATA "ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe"
+
+pwsh -NoProfile -File .\local-agent\Test-OpenCodeSecurity.ps1 `
+    -RepoPath $RepoPath `
+    -OpenCodeCli $OpenCodeCli
+```
+
+If the terminal is not already at the clone's root, first use `Set-Location "<full-path-to-repository-root>"`. A successful check must finish with `SECURITY_PREFLIGHT=PASS`; any error, missing parameter, or other output is not a pass. This is a read-only security diagnostic: it does not dispatch a task, run a model request, or authorize `SEND` or `PUBLISH`. See [Step 6 of First-Run Repository Preflight](../fristrun.md#step-6--verify-the-effective-opencode-security-policy) for the full scope of checks.
+
 ### Three-Terminal Layout and Daily Startup
 
 Use exactly three tabs in one Windows Terminal window, all running PowerShell 7:
