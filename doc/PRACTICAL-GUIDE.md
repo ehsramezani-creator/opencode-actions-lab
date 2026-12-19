@@ -315,3 +315,8 @@ The captured execution trace also contains `Glob "*"` with 17 matches. This is b
 The recorded run used Python 3.14.7. Representative successful outputs included `4 → 2.0`, `2.25 → 1.5`, `0 → 0.0`, and `1e308 → 1e+154`. Negative, non-numeric, empty, non-finite, overflow, and EOF inputs were reported as errors; the execution report states invalid cases returned exit code 1.
 
 This records the observed run; it does not replace review of the current local files or working-tree status after execution.
+## Verified End-to-End Acceptance — 2026-12-20
+
+A complete real execution was verified through Issue #43: ChatGPT → GitHub Issue → Windows Local Agent → OpenCode → actions-runner MCP → GitHub Actions → Result/Artifact → OpenCode. The Python unittest acceptance test passed, the matching artifact was independently verified, and publication to the same Issue occurred only after a separate explicit `PUBLISH` approval.
+
+Evidence, identifiers, safety boundaries, and the exact scope of this acceptance are recorded in [jobdone.md](jobdone.md). This successful scenario does not imply support for arbitrary languages or profiles, and it does not authorize automatic execution or publication.
