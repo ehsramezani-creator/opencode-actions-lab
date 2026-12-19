@@ -24,4 +24,6 @@ This document records completed work supported by execution evidence. It does no
 
 **Acceptance result:** The real chain from Issue intake through Local Agent, OpenCode, MCP dispatch, GitHub Actions execution, result/artifact retrieval, and separately authorized publication to the original Issue succeeded.
 
-**Scope limitation:** This is evidence for one real `python-unittest` scenario. It does not prove arbitrary-language support, arbitrary command execution, or automatic SEND/PUBLISH. Those approval boundaries remain separate.\n\n**Branch scope:** This run verifies the Local Agent/OpenCode-to-MCP integration against the Runner workflow deployed from `main`. It does not independently validate workflow/schema changes present only on Runner `dev`; those differences are tracked in the Runner repository's `doc/MVP.md`.\n
+**Scope limitation:** This is evidence for one real `python-unittest` scenario. It does not prove arbitrary-language support, arbitrary command execution, or automatic SEND/PUBLISH. Those approval boundaries remain separate.
+
+**Branch scope:** This run verifies the Local Agent/OpenCode-to-MCP integration against the Runner workflow deployed from `main`. It does not independently validate workflow/schema changes present only on Runner `dev`; those differences are tracked in the Runner repository's `doc/MVP.md`.
